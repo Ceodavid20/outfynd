@@ -1,0 +1,7 @@
+node_modules
+.next
+references
+outfynd-codex
+outfynd-codex.zip
+package-lock.json
+apps/web/public

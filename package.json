@@ -1,0 +1,36 @@
+{
+  "name": "outfynd",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "OUTFYND_MODE=demo npm run dev --workspace @outfynd/web",
+    "build": "npm run build --workspace @outfynd/web",
+    "start": "OUTFYND_MODE=demo npm run start --workspace @outfynd/web",
+    "db:reset": "node --import tsx scripts/reset.ts",
+    "jobs": "OUTFYND_MODE=demo node --import tsx scripts/jobs.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint apps packages scripts tests e2e",
+    "format": "prettier --write apps packages scripts tests e2e *.json *.md",
+    "format:check": "prettier --check apps packages scripts tests e2e *.json *.md",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  }
+}
