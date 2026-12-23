@@ -1,5 +1,8 @@
 node_modules
 .next
+**/.next/**
+**/.next-e2e/**
+**/.next-build/**
 references
 outfynd-codex
 outfynd-codex.zip

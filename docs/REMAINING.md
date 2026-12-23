@@ -1,0 +1,23 @@
+# Remaining scope and production dependencies
+
+The local web demo implements the main shopping, private-request, seller, fulfilment, dispute and ledger journeys. It does not complete the full long-term product brief.
+
+## Product work still outstanding
+
+- Expo React Native / Expo Router clients. The reusable TypeScript domain and request contracts are ready; the executable client here is the responsive PWA.
+- Rich creator profile pages, named collections and a repost editor. Creators can now position each tagged product ring before publishing, using photo taps, dragging, arrow keys or percentage controls. The local demo also has private saves/likes, follows, blocking and original-creator attribution records.
+- Full fit-exchange and replacement dispatch loops, return-label capture, interstate carrier legs across separate Lagos and Ibadan hubs, inspections and payout-destination change / reverification screens. Current handovers use one assigned rider and hub, and those follow-up cases remain platform-reviewed.
+- Automated OCR/QR/contact detection and image embeddings. Uploaded public/commercial content requires a human review; unknown inspiration uses manual tags. No unsupported live vision result or confidence score is shown.
+- Automated creator referral-ring investigation, evidence similarity/reuse detection and a qualified-tier review beyond the configurable local trust/cap examples. Current fraud and verification concerns can be routed to audited human support/moderation.
+- Optional styling, wardrobes, Build/Complete my fit editors, vendor plans, staff/store permissions, bulk CSV uploads, cohort-safe demand insights, sponsorships, campaigns and bulk procurement. Feature flags keep unimplemented modules out of primary navigation. Saved searches and relevant restock alerts are implemented.
+- Full offline browsing after a cold refresh. Public assets and a reconnect screen are cached; authoritative stock, orders and payments require the local server. Requests keep local drafts and the server bag survives refresh.
+
+## External and operational dependencies
+
+- No live identity, phone/email delivery, liveness, payment, transfer, logistics or notification provider has been authorised or connected. Replace the typed simulator adapters only after reviewing each provider’s actual capabilities. Do not assume a gateway offers escrow or use a database journal as regulated custody.
+- A production privacy, consumer-rights, retention/deletion and onboarding review, plus consent wording, incident handling and an actual deletion worker. The demo records deletion requests and minimises stored verification data; it does not claim legal compliance.
+- PostgreSQL migrations/driver and concurrency checks, cloud private media with signed URLs, backups, restore drills, a durable worker and job retry/dead-letter operations, observability and reconciliation with provider statements.
+- Production session/CSRF/CSP hardening for the chosen deployment origin, review of recovery delivery, upload antivirus/content scanning, least-privilege reviewer access and a full security assessment. Local passwords and role switching are synthetic demo facilities. Live actions are deliberately blocked.
+- Accessibility audit with assistive technologies and native-device performance/network testing. Automated browser checks cover 320px, 390px, 430px and desktop layouts, but that is not a full device certification.
+
+The next session should start from the recorded checks in PROGRESS.md, preserve the working local journeys, and address these items as distinct verified modules. No service account, paid integration or deployment is required to inspect the present demo.
