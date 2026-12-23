@@ -34,5 +34,5 @@ if(pack) {
 // Scalable identity: a purpose-drawn sliced o plus forward-leaning lowercase lettering.
 const icon='<path fill-rule="evenodd" d="M61 10C32 10 9 30 6 57S20 100 47 100s50-21 53-48c1-10-1-18-6-25L70 45c2 4 2 8 1 12-2 13-11 23-23 23S30 70 32 57s12-23 24-23c4 0 8 1 11 3L91 20C83 13 73 10 61 10Z"/>';
 await writeFile(new URL('../brand/icon.svg',out),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110"><rect width="110" height="110" rx="26" fill="#3D0A20"/><g transform="translate(5 5) scale(.9)" fill="#E1FF53">${icon}</g></svg>`);
-await writeFile(new URL('../brand/wordmark.svg',out),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 112" aria-label="outfynd"><g fill="#E1FF53">${icon}<text x="91" y="97" font-family="Arial, sans-serif" font-weight="900" font-size="110" letter-spacing="-7" transform="skewX(-10)">utfynd</text></g></svg>`);
+await writeFile(new URL('../brand/wordmark.svg',out),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 112" aria-label="outfynd"><g fill="#E1FF53"><g transform="translate(0 25) scale(.72)">${icon}</g><text x="100" y="97" font-family="Arial, sans-serif" font-weight="900" font-size="110" letter-spacing="-7" transform="skewX(-10)">utfynd</text></g></svg>`);
 console.log('Prepared six separate photographs, garment reference crops and brand assets.');
