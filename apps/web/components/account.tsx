@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import HostedPayment from "./hosted-payment";
 import {
   Bookmark,
   Camera,
@@ -535,59 +536,63 @@ export function OrderDetail({ id }: { id: string }) {
           </p>
         </div>
         <DemoNotice />
-        {unpaid && (
-          <section className="surface payment-simulator">
-            <h3>Local payment simulator</h3>
-            <p>
-              No real funds move. Stock reservation expires{" "}
-              {lagosDate(o.reservationUntil)}.
-            </p>
-            <Primary
-              onClick={() =>
-                void send({
-                  action: "payment",
-                  orderId: o.id,
-                  eventId: successEvent,
-                  result: "success",
-                })
-              }
-            >
-              Simulate successful payment · {money(o.total)}
-            </Primary>
-            <div className="inline-links">
-              <button
+        {unpaid && (data.serviceFlags?.payments || o.paymentProvider) ? (
+          <HostedPayment order={o} />
+        ) : (
+          unpaid && (
+            <section className="surface payment-simulator">
+              <h3>Local payment simulator</h3>
+              <p>
+                No real funds move. Stock reservation expires{" "}
+                {lagosDate(o.reservationUntil)}.
+              </p>
+              <Primary
                 onClick={() =>
                   void send({
                     action: "payment",
                     orderId: o.id,
-                    eventId: "failure-" + crypto.randomUUID(),
-                    result: "failure",
+                    eventId: successEvent,
+                    result: "success",
                   })
                 }
               >
-                Test payment failure
-              </button>
-              <button
-                onClick={() =>
-                  void send({
-                    action: "payment",
-                    orderId: o.id,
-                    eventId: "delayed-" + crypto.randomUUID(),
-                    result: "delayed",
-                  })
-                }
-              >
-                Test delayed confirmation
-              </button>
-              <button
-                onClick={() =>
-                  void send({ action: "cancelOrder", orderId: o.id })
-                }
-              >
-                Cancel reservation
-              </button>
-            </div>
-          </section>
+                Simulate successful payment · {money(o.total)}
+              </Primary>
+              <div className="inline-links">
+                <button
+                  onClick={() =>
+                    void send({
+                      action: "payment",
+                      orderId: o.id,
+                      eventId: "failure-" + crypto.randomUUID(),
+                      result: "failure",
+                    })
+                  }
+                >
+                  Test payment failure
+                </button>
+                <button
+                  onClick={() =>
+                    void send({
+                      action: "payment",
+                      orderId: o.id,
+                      eventId: "delayed-" + crypto.randomUUID(),
+                      result: "delayed",
+                    })
+                  }
+                >
+                  Test delayed confirmation
+                </button>
+                <button
+                  onClick={() =>
+                    void send({ action: "cancelOrder", orderId: o.id })
+                  }
+                >
+                  Cancel reservation
+                </button>
+              </div>
+            </section>
+          )
         )}
         {!unpaid &&
           ["paid", "delivered", "partially_refunded"].includes(o.status) && (
@@ -778,18 +783,20 @@ export function OrderDetail({ id }: { id: string }) {
           </p>
         </div>
         <div className="inline-links">
-          <button
-            onClick={() =>
-              void send({
-                action: "payment",
-                orderId: o.id,
-                eventId: successEvent,
-                result: "success",
-              })
-            }
-          >
-            Replay payment event
-          </button>
+          {!data.serviceFlags?.payments && !o.paymentProvider && (
+            <button
+              onClick={() =>
+                void send({
+                  action: "payment",
+                  orderId: o.id,
+                  eventId: successEvent,
+                  result: "success",
+                })
+              }
+            >
+              Replay payment event
+            </button>
+          )}
           <button
             onClick={() =>
               void send({

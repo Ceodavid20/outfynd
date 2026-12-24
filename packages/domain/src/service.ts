@@ -42,6 +42,7 @@ import {
   paymentAdapter,
   requireDemo,
 } from "./adapters";
+import { serviceReadiness } from "./services/config";
 type DataRow = { id: string; data: string; [key: string]: unknown };
 type ProductRow = DataRow & {
   vendor_id: string;
@@ -288,8 +289,20 @@ export class Marketplace {
   order(id: string): Order {
     const row = this.store.get<DataRow>("SELECT * FROM orders WHERE id=?", id);
     if (!row) this.fail("Order not found", 404);
+    const payment = this.store.get<{ payment_provider: string }>(
+      "SELECT payment_provider FROM service_operations WHERE kind='payment' AND subject_id=?",
+      id,
+    );
     return {
       ...parse<Order>(row.data),
+      ...(payment
+        ? {
+            paymentProvider:
+              payment.payment_provider === "opay"
+                ? ("opay-test" as const)
+                : ("paystack-test" as const),
+          }
+        : {}),
       status: String(row.status),
       lines: this.store
         .all<{ id: string }>("SELECT id FROM order_lines WHERE order_id=?", id)
@@ -1068,7 +1081,11 @@ export class Marketplace {
     if (!this.demo) requireDemo("live");
     return this.store.tx(() => this.command(actor, c));
   }
-  command(actor: User | null, c: Command): CommandResult {
+  command(
+    actor: User | null,
+    c: Command,
+    providerOperationId?: string,
+  ): CommandResult {
     if (c.action === "demoLogin") {
       if (!this.demo) this.fail("Demo role switching is disabled.", 403);
       const u = this.user(c.userId);
@@ -2387,6 +2404,15 @@ export class Marketplace {
       }
       case "payout": {
         this.auth(u, ["admin"]);
+        const external = this.store.get<{ id: string }>(
+          "SELECT id FROM service_operations WHERE kind='payout' AND subject_id=?",
+          c.id,
+        );
+        if (external && external.id !== providerOperationId)
+          this.fail(
+            "This payout is managed by its provider. Reconcile the provider transfer instead of using the simulator.",
+            409,
+          );
         const p = this.store.get<DataRow>(
           "SELECT * FROM payouts WHERE id=?",
           c.id,
@@ -2440,7 +2466,14 @@ export class Marketplace {
             c.id,
           );
         }
-        this.audit(u.id, "payout." + c.decision, c.id, "Simulated transfer");
+        this.audit(
+          u.id,
+          "payout." + c.decision,
+          c.id,
+          providerOperationId
+            ? "Paystack test transfer confirmed by server verification"
+            : "Simulated transfer",
+        );
         return {};
       }
       case "withdrawReward": {
@@ -2887,9 +2920,57 @@ export class Marketplace {
     );
     return { id };
   }
-  payment(u: User, c: Extract<Command, { action: "payment" }>): CommandResult {
+  confirmProviderPayout(payoutId: string, operationId: string) {
+    const operation = this.store.get<{ owner_id: string; status: string }>(
+      "SELECT owner_id,status FROM service_operations WHERE id=? AND kind='payout' AND subject_id=? AND environment='test'",
+      operationId,
+      payoutId,
+    );
+    if (
+      !operation ||
+      !["pending", "review", "running"].includes(operation.status)
+    )
+      this.fail(
+        "No matching provider transfer is awaiting reconciliation.",
+        409,
+      );
+    return this.command(
+      this.user(operation.owner_id),
+      { action: "payout", id: payoutId, decision: "confirm" },
+      operationId,
+    );
+  }
+  payment(
+    u: User,
+    c: Extract<Command, { action: "payment" }>,
+    provider?: { operationId: string },
+  ): CommandResult {
     const o = this.order(c.orderId);
     if (o.buyerId !== u.id) this.fail("Order not found", 404);
+    const external = this.store.get<{
+      id: string;
+      environment: string;
+      payment_provider: string;
+    }>(
+      "SELECT id,environment,payment_provider FROM service_operations WHERE kind='payment' AND subject_id=?",
+      o.id,
+    );
+    let providerPaymentsAvailable = false;
+    try {
+      providerPaymentsAvailable = !!serviceReadiness().find(
+        (service) => service.name === "payments",
+      )?.available;
+    } catch {}
+    if (
+      (external && external.id !== provider?.operationId) ||
+      (!provider && providerPaymentsAvailable)
+    )
+      this.fail(
+        "This order uses hosted checkout. Check the provider payment instead of using the simulator.",
+        409,
+      );
+    if (provider && (!external || external.environment !== "test"))
+      this.fail("No matching provider test payment is available.", 409);
     const seen = this.store.get<{ order_id: string }>(
       "SELECT order_id FROM payment_events WHERE id=?",
       c.eventId,
@@ -2910,7 +2991,9 @@ export class Marketplace {
       this.fail(
         "This reservation expired or was cancelled. Review your bag and check out again.",
       );
-    const result = paymentAdapter.confirm(o.id, c.result);
+    const result = provider
+      ? { confirmed: true }
+      : paymentAdapter.confirm(o.id, c.result);
     this.store.run(
       "INSERT INTO payment_events VALUES(?,?,?,?)",
       c.eventId,
@@ -3007,11 +3090,15 @@ export class Marketplace {
       u.id,
       "payment.confirmed",
       o.id,
-      "Local server simulator; no money charged",
+      provider
+        ? `${external?.payment_provider === "opay" ? "OPay" : "Paystack"} test transaction verified on the server; no real money charged`
+        : "Local server simulator; no money charged",
     );
     this.notice(
       u.id,
-      "Your demo order is confirmed",
+      provider
+        ? "Your provider test payment is confirmed"
+        : "Your demo order is confirmed",
       "One order, " +
         new Set(o.lines.map((l) => l.vendorId)).size +
         " vendor tasks.",
@@ -3019,7 +3106,9 @@ export class Marketplace {
     );
     return {
       id: o.id,
-      message: "Demo payment confirmed. No real money was charged.",
+      message: provider
+        ? `${external?.payment_provider === "opay" ? "OPay" : "Paystack"} test payment verified. No real money was charged.`
+        : "Demo payment confirmed. No real money was charged.",
     };
   }
   makeOffer(u: User, c: Extract<Command, { action: "offer" }>): CommandResult {

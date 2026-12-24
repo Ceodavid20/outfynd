@@ -4,6 +4,8 @@ node_modules/
 .next-build/
 .env
 .env.local
+.env.*
+!.env.example
 .data/
 test-results/
 playwright-report/

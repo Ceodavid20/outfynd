@@ -182,6 +182,7 @@ export type Order = {
   createdAt: string;
   reservationUntil: string;
   paymentId?: string;
+  paymentProvider?: "paystack-test" | "opay-test";
   lines: OrderLine[];
   packages: Parcel[];
 };
@@ -328,6 +329,7 @@ export type PricingPolicy = {
   automaticPayout: boolean;
 };
 export type Bootstrap = {
+  serviceFlags?: { payments: boolean; paymentProvider?: "opay" | "paystack" };
   demo: boolean;
   user: User | null;
   accounts: User[];

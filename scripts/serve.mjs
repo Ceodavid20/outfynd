@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const mode = process.argv[2] === "start" ? "start" : "dev";
 const children = [
   ["apps/web", "shopper", "3000"],

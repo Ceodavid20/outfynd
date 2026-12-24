@@ -4397,3 +4397,14 @@ td small {
     font-size: 19px;
   }
 }
+.provider-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.provider-payment > p {
+  font-size: 13px;
+}
+.provider-payment .primary {
+  white-space: normal;
+}

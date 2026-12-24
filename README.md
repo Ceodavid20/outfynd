@@ -30,6 +30,10 @@ The seller site has its own sign-in, registration, navigation and business accou
 
 Cookies have separate names and database sessions are bound to their website. Signing into one website does not replace the other website’s login. Old demo cookies from before the split are ignored; sign in again. See [docs/SELLER_SITE.md](docs/SELLER_SITE.md) for boundaries and local deployment details.
 
+## Provider connections
+
+The seller website now has **Connected services** at `http://127.0.0.1:3001/services`. OPay shopper checkout, separate Paystack payouts, Dojah identity checks, Resend email tests, Termii SMS tests and Shipbubble carrier quotes/bookings have server-side REST clients, saved operations and permission checks. Accounts and keys are not installed, so external services default to off. Provider testing is available after configuration; production activation remains blocked. Run `npm run services:check` and follow [docs/OPAY.md](docs/OPAY.md) for OPay or [docs/SERVICES.md](docs/SERVICES.md) for other services. Existing Paystack orders keep their original provider. No real provider action was performed during implementation.
+
 ## Local photo AI
 
 ```sh

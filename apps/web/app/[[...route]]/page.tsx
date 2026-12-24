@@ -1,17 +1,46 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Application from "../../components/application";
-export default async function Page({
-  params,
-}: {
+
+type RouteProps = {
   params: Promise<{ route?: string[] }>;
-}) {
+};
+
+function isShopperRoute(route?: string[]) {
+  const segments = route || [];
+  const singlePages = [
+    "home",
+    "explore",
+    "saved",
+    "bag",
+    "review",
+    "profile",
+    "orders",
+    "activity",
+    "find",
+    "requests",
+    "post",
+  ];
+  return (
+    segments.length === 0 ||
+    (segments.length === 1 && singlePages.includes(segments[0])) ||
+    (segments.length === 2 &&
+      ["look", "creators", "orders"].includes(segments[0]))
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: RouteProps): Promise<Metadata> {
   const { route } = await params;
-  if (
-    route &&
-    ["workspace", "seller", "vendor", "admin", "operations"].includes(route[0])
-  )
-    notFound();
+  if (!isShopperRoute(route)) notFound();
+  return {};
+}
+
+export default async function Page({ params }: RouteProps) {
+  const { route } = await params;
+  if (!isShopperRoute(route)) notFound();
   return (
     <Suspense
       fallback={

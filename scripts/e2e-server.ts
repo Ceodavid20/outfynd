@@ -25,6 +25,7 @@ const children = [
         ...process.env,
         OUTFYND_E2E: "1",
         OUTFYND_MODE: "demo",
+        OUTFYND_SERVICES_ENV: "off",
         OUTFYND_PORTAL: portal,
         OUTFYND_DATA_DIR: folder,
       },

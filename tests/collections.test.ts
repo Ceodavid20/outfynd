@@ -225,7 +225,7 @@ test("migration upgrades an existing database without losing saved looks and run
           "SELECT version FROM migrations ORDER BY version",
         )
         .map((row) => row.version),
-      [1, 2, 3, 4, 5, 6],
+      [1, 2, 3, 4, 5, 6, 7, 8],
     );
     upgraded.run(
       "INSERT INTO collections VALUES(?,?,?,?,?,?)",
@@ -247,7 +247,9 @@ test("migration upgrades an existing database without losing saved looks and run
     assert.equal(reopened.all("SELECT * FROM social").length, 1);
     assert.equal(reopened.all("SELECT * FROM collections").length, 1);
     assert.equal(reopened.all("SELECT * FROM collection_looks").length, 1);
-    assert.equal(reopened.all("SELECT * FROM migrations").length, 6);
+    assert.equal(reopened.all("SELECT * FROM migrations").length, 8);
+    assert.equal(reopened.all("SELECT * FROM service_operations").length, 0);
+    assert.equal(reopened.all("SELECT * FROM service_events").length, 0);
     reopened.close();
   } finally {
     rmSync(folder, { recursive: true, force: true });

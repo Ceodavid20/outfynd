@@ -17,11 +17,13 @@ import {
   Truck,
   X,
   Bell,
+  PlugZap,
 } from "lucide-react";
 import type { Bootstrap, Command, CommandResult } from "@outfynd/domain";
 import { AppContext } from "../../web/components/context";
 import { Field, Primary } from "../../web/components/ui";
 import Workspaces, { VendorWorkspace } from "../../web/components/workspaces";
+import ConnectedServices from "./connected-services";
 const navigation = [
   { name: "Overview", path: "/", icon: BarChart3 },
   { name: "Inventory", path: "/inventory", icon: Boxes },
@@ -261,6 +263,15 @@ export default function SellerApplication() {
               )}
             </nav>
             <div className="seller-sidebar-bottom">
+              {["admin", "vendor"].includes(user.role) && (
+                <button
+                  aria-label="Connected services"
+                  onClick={() => go("/services")}
+                >
+                  <PlugZap size={18} />
+                  Connected services
+                </button>
+              )}
               <button onClick={() => go("/account")}>
                 <Settings2 size={18} />
                 Business account
@@ -283,11 +294,13 @@ export default function SellerApplication() {
                 <h1>
                   {path === "/account"
                     ? "Business account"
-                    : path === "/activity"
-                      ? "Notifications"
-                      : user.role === "vendor"
-                        ? active.name
-                        : "Business workspace"}
+                    : path === "/services"
+                      ? "Connected services"
+                      : path === "/activity"
+                        ? "Notifications"
+                        : user.role === "vendor"
+                          ? active.name
+                          : "Business workspace"}
                 </h1>
               </div>
               <button
@@ -308,7 +321,10 @@ export default function SellerApplication() {
               </div>
             )}
             <main className="seller-content">
-              {path === "/account" ? (
+              {path === "/services" &&
+              ["admin", "vendor"].includes(user.role) ? (
+                <ConnectedServices key={user.id} data={data} />
+              ) : path === "/account" ? (
                 <SellerAccount data={data} send={send} />
               ) : path === "/activity" ? (
                 <section className="surface">

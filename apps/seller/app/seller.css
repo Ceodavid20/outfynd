@@ -584,3 +584,87 @@
     overflow: auto;
   }
 }
+.connected-services {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.services-intro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.services-intro > div {
+  flex: 1;
+  min-width: 180px;
+}
+.services-intro p {
+  margin-top: 8px;
+}
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.service-card,
+.services-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.service-card p,
+.services-form p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.service-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  width: fit-content;
+}
+.service-card .status {
+  width: fit-content;
+}
+.service-missing,
+.service-row p {
+  overflow-wrap: anywhere;
+}
+.service-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.service-row > div {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.services-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.services-form .service-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.services-form .primary,
+.services-form .secondary {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+}
+.services-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 14px;
+}
