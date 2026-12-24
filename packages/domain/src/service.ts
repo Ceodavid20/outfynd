@@ -1115,7 +1115,13 @@ export class Marketplace {
       )
         this.fail("Use sign in or recovery for this email.");
       const id = this.id("user");
-      const u: User = { id, name: c.name, role: "buyer", city: c.city, country: c.country };
+      const u: User = {
+        id,
+        name: c.name,
+        role: "buyer",
+        city: c.city,
+        country: c.country || "NG",
+      };
       this.store.run(
         "INSERT INTO users VALUES(?,?,?,?,?)",
         id,
@@ -1176,7 +1182,7 @@ export class Marketplace {
           ...u,
           name: c.name,
           city: c.city,
-          country: c.country,
+          country: c.country || u.country || "NG",
           measurements: c.measurements,
           preferences: c.preferences,
           bio: c.bio ?? u.bio,
@@ -1810,6 +1816,7 @@ export class Marketplace {
         const id = this.id("request");
         const r: FitRequest = {
           ...c,
+          country: c.country || u.country || "NG",
           id,
           buyerId: u.id,
           status: c.mediaId ? "review" : "open",
@@ -1833,7 +1840,9 @@ export class Marketplace {
               "SELECT id FROM vendors WHERE status='approved'",
             )
           : []) {
-          const products = this.inventory().filter((p) => p.vendorId === v.id);
+          const products = this.inventory().filter(
+            (p) => p.vendorId === v.id && (p.country || "NG") === r.country,
+          );
           if (
             products.some((p) =>
               c.regions.some((r) => r.category === p.category),
@@ -1947,7 +1956,7 @@ export class Marketplace {
           ...v,
           name: c.name,
           city: c.city,
-          country: c.country,
+          country: c.country || v.country || "NG",
           kind: c.kind,
           evidence: c.evidence,
           status: "pending",
@@ -2745,8 +2754,12 @@ export class Marketplace {
     this.jobs();
     const bag = this.bag(u.id);
     if (!bag.length) this.fail("Your bag is empty.");
-    if (bag.some((b) => (b.product.country || "NG") !== c.country))
-      this.fail("A cross-border delivery quote is required for these listings. Choose sellers in the delivery country.", 409);
+    const deliveryCountry = c.country || u.country || "NG";
+    if (bag.some((b) => (b.product.country || "NG") !== deliveryCountry))
+      this.fail(
+        "A cross-border delivery quote is required for these listings. Choose sellers in the delivery country.",
+        409,
+      );
     const policy = this.policy();
     for (const b of bag) {
       if (this.vendor(b.product.vendorId).status !== "approved")
@@ -2811,7 +2824,7 @@ export class Marketplace {
       delivery,
       total: subtotal + delivery,
       city: c.city,
-      country: c.country,
+      country: deliveryCountry,
       currency: "NGN",
       address: c.address,
       deliveryMode: c.deliveryMode,

@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -36,6 +37,20 @@ function validSettings(value: RegionalSettings) {
     validTimeZone(value.timeZone) &&
     validLocale(value.locale) === value.locale
   );
+}
+function initialSettings() {
+  if (typeof navigator === "undefined") return settingsForCountry("US");
+  try {
+    const preference = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (validSettings(preference)) return preference as RegionalSettings;
+  } catch {
+    /* Browser preferences work without storage. */
+  }
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return {
+    ...settingsForCountry(detectCountry(navigator.languages, zone)),
+    timeZone: zone,
+  };
 }
 async function resolveRegion(settings: RegionalSettings, automatic = false) {
   let next = settings,
@@ -71,15 +86,17 @@ async function resolveRegion(settings: RegionalSettings, automatic = false) {
   return { settings: next, rate };
 }
 export default function MarketProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState({
-    settings: settingsForCountry("US"),
+  const generation = useRef(0);
+  const [state, setState] = useState(() => ({
+    settings: initialSettings(),
     rate: null as ExchangeRate | null,
-  });
+  }));
   const [ready, setReady] = useState(false),
     [changing, setChanging] = useState(false),
     [open, setOpen] = useState(false);
   useEffect(() => {
     let active = true;
+    const current = ++generation.current;
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const country = detectCountry(navigator.languages, timeZone);
     let settings = {
@@ -99,7 +116,7 @@ export default function MarketProvider({ children }: { children: ReactNode }) {
       /* Storage may be disabled. */
     }
     void resolveRegion(settings, !stored).then((result) => {
-      if (!active) return;
+      if (!active || current !== generation.current) return;
       setState(result);
       setReady(true);
     });
@@ -109,10 +126,13 @@ export default function MarketProvider({ children }: { children: ReactNode }) {
   }, []);
   const changeRegion = useCallback(async (settings: RegionalSettings) => {
     if (!validSettings(settings)) return;
+    const current = ++generation.current;
     setChanging(true);
     try {
       const resolved = await resolveRegion(settings);
+      if (current !== generation.current) return;
       setState(resolved);
+      setReady(true);
       try {
         localStorage.setItem(storageKey, JSON.stringify(resolved.settings));
       } catch {

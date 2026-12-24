@@ -225,7 +225,7 @@ test("migration upgrades an existing database without losing saved looks and run
           "SELECT version FROM migrations ORDER BY version",
         )
         .map((row) => row.version),
-      [1, 2, 3, 4, 5, 6, 7, 8],
+      [1, 2, 3, 4, 5, 6, 7, 8, 9],
     );
     upgraded.run(
       "INSERT INTO collections VALUES(?,?,?,?,?,?)",

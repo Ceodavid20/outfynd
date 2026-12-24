@@ -1,5 +1,6 @@
 "use client";
 import { useMarket } from "./market-context";
+import { PriceNote } from "./market-provider";
 import { useState } from "react";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { type Order } from "@outfynd/domain";
@@ -7,7 +8,7 @@ import { useApp } from "./context";
 import { serviceRequest } from "./service-request";
 
 export default function HostedPayment({ order }: { order: Order }) {
-  const { money } = useMarket();
+  const { sourceMoney } = useMarket();
   const { refresh, data } = useApp();
   const provider =
     order.paymentProvider === "paystack-test"
@@ -66,8 +67,10 @@ export default function HostedPayment({ order }: { order: Order }) {
         disabled={busy}
         onClick={() => void act(true)}
       >
-        Continue to {provider} · {money(order.total)} <ExternalLink size={17} />
+        Continue to {provider} · {order.currency || "NGN"}{" "}
+        {sourceMoney(order.total)} <ExternalLink size={17} />
       </button>
+      <PriceNote total={order.total} />
       <button
         className="secondary"
         disabled={busy}

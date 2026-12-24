@@ -204,9 +204,9 @@ export function VendorWorkspace({
                 dispute review. A paid plan cannot buy a badge.
               </p>
               <p className="small-note">
-                New: 3 open orders / {money(10000000)} · Established: 15 / {money(50000000)} ·
-                Trusted: 50 / {money(200000000)} · Elite: individual review. Caps are
-                enforced atomically at checkout.
+                New: 3 open orders / {money(10000000)} · Established: 15 /{" "}
+                {money(50000000)} · Trusted: 50 / {money(200000000)} · Elite:
+                individual review. Caps are enforced atomically at checkout.
               </p>
             </section>
             <section className="surface">
@@ -563,7 +563,7 @@ function InventoryProduct({ product: p }: { product: Product }) {
   );
 }
 function NewProduct({ done }: { done: () => void }) {
- const { currency } = useMarket();
+  const { currency } = useMarket();
   const { send, upload } = useApp();
   const [media, setMedia] = useState("demo:piece-1-3");
   const [pricingModel, setPricingModel] = useState<"commission" | "fixed">(
@@ -621,11 +621,7 @@ function NewProduct({ done }: { done: () => void }) {
       </Field>
       {pricingModel === "fixed" && (
         <Field label={`Agreed private supplier net per piece (${currency})`}>
-          <MoneyInput
-            name="net"
-            required
-            defaultMinor={2400000}
-          />
+          <MoneyInput name="net" required defaultMinor={2400000} />
         </Field>
       )}
       <label className="native-check">
@@ -652,18 +648,10 @@ function NewProduct({ done }: { done: () => void }) {
           <input name="colour" required defaultValue="Dark denim" />
         </Field>
         <Field label={`Retail price (${currency})`}>
-          <MoneyInput
-            name="price"
-            required
-            defaultMinor={3000000}
-          />
+          <MoneyInput name="price" required defaultMinor={3000000} />
         </Field>
         <Field label={`Private authorised floor (${currency})`}>
-          <MoneyInput
-            name="floor"
-            required
-            defaultMinor={2700000}
-          />
+          <MoneyInput name="floor" required defaultMinor={2700000} />
         </Field>
         <Field label="Size system">
           <input
@@ -727,7 +715,7 @@ function OfferForm({
   products: Product[];
   done: () => void;
 }) {
- const { currency } = useMarket();
+  const { currency } = useMarket();
   const { send, upload } = useApp();
   const [pid, setPid] = useState(
       products.find((p) =>
@@ -798,11 +786,7 @@ function OfferForm({
           <input name="quantity" type="number" min={1} defaultValue={1} />
         </Field>
         <Field label={`Total retail price per piece (${currency})`}>
-          <MoneyInput
-            key={"price" + pid}
-            name="price"
-            defaultMinor={p.price}
-          />
+          <MoneyInput key={"price" + pid} name="price" defaultMinor={p.price} />
         </Field>
         <Field label="Lead time (hours)">
           <input name="lead" type="number" min={0} defaultValue={24} />
@@ -975,7 +959,7 @@ function VendorApplication({ vendor: v }: { vendor: Vendor }) {
             action: "onboardVendor",
             name: String(f.get("name")),
             city: String(f.get("city")),
-              country: String(f.get("country")),
+            country: String(f.get("country")),
             kind: f.get("kind") as "Tailor",
             challenge: String(f.get("challenge")),
             evidence,
@@ -987,7 +971,11 @@ function VendorApplication({ vendor: v }: { vendor: Vendor }) {
           <input name="name" defaultValue={v.name} required />
         </Field>
         <div className="form-grid">
-          <LocationFields country={v.country} city={v.city} cityLabel="Pickup city" />
+          <LocationFields
+            country={v.country}
+            city={v.city}
+            cityLabel="Pickup city"
+          />
           <Field label="Seller type">
             <select name="kind" defaultValue={v.kind}>
               {["Stockist", "Home seller", "Sourcing agent", "Tailor"].map(

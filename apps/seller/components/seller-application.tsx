@@ -160,7 +160,9 @@ export default function SellerApplication() {
             className="seller-login-story"
             aria-label="About outfynd sellers"
           >
-            <div className="seller-login-region"><CountryButton /></div>
+            <div className="seller-login-region">
+              <CountryButton />
+            </div>
             <img
               className="seller-story-photo"
               src="/images/look-2.webp"
@@ -312,14 +314,17 @@ export default function SellerApplication() {
                           : "Business workspace"}
                 </h1>
               </div>
-              <div className="seller-topbar-actions"><CountryButton /><button
-                className="seller-notifications"
-                aria-label="Business notifications"
-                onClick={() => go("/activity")}
-              >
-                <Bell size={20} />
-                {data.notices.some((n) => !n.read) && <span />}
-              </button></div>
+              <div className="seller-topbar-actions">
+                <CountryButton />
+                <button
+                  className="seller-notifications"
+                  aria-label="Business notifications"
+                  onClick={() => go("/activity")}
+                >
+                  <Bell size={20} />
+                  {data.notices.some((n) => !n.read) && <span />}
+                </button>
+              </div>
             </header>
             {error && (
               <div className="seller-error" role="alert">

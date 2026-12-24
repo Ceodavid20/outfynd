@@ -3,8 +3,16 @@ import { validCountry } from "./international";
 const id = z.string().min(1).max(120),
   text = z.string().min(1).max(1000),
   amount = z.number().int().positive().max(10000000000),
-  city = z.string().trim().min(1).max(120).regex(/^[^\u0000-\u001f\u007f]+$/, "Enter a valid city"),
-  country = z.string().refine(validCountry, "Choose a valid country").default("NG");
+  city = z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .regex(/^[^\u0000-\u001f\u007f]+$/, "Enter a valid city"),
+  country = z
+    .string()
+    .refine(validCountry, "Choose a valid country")
+    .optional();
 const region = z
   .object({
     id,
@@ -143,7 +151,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     key: id,
     city,
     country,
-    address: z.string().min(10).max(250),
+    address: z.string().trim().min(3).max(500),
     deliveryMode: z.enum(["consolidated", "split", "station"]),
   }),
   z.object({

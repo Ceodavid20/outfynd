@@ -1,5 +1,5 @@
 "use client";
-import { MoneyInput, LocationFields } from "./regional-inputs";
+import { MoneyInput } from "./regional-inputs";
 import { useMarket } from "./market-context";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {

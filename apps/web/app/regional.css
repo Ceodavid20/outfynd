@@ -1,16 +1,99 @@
-.country-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 10px; font-size: 11px; font-weight: 400; white-space: nowrap; border-radius: 6px; }
-.country-button > span { font-size: 11px; }
-.compact-country { width: 38px; padding: 8px; flex-shrink: 0; }
-.region-form { padding-top: 8px; }
-.region-form .field { font-size: 13px; }
-.region-form .primary { margin-top: 20px; background: #3d0a20; color: #fff9ef; font-size: 15px; border-radius: 6px; }
-.region-price-note { color: #6e5961; font-size: 11px; line-height: 1.8; margin: 16px 0; max-width: 85ch; }
-.region-price-note a { text-decoration: underline; text-underline-offset: 3px; }
-.profile-region { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; margin-bottom: 20px; border-block: 1px solid var(--line); gap: 16px; }
-.profile-region h3 { font-size: 16px; }
-.profile-region p { font-size: 12px; margin-top: 7px; color: var(--muted); }
-.seller-topbar-actions { display: flex; align-items: center; gap: 16px; }
-.seller-login-region { position: absolute; top: 30px; right: 26px; color: #fff9ef; }
-.delivery-unavailable { padding: 15px; margin-block: 18px; background: #f0e6e3; border: 1px solid #d8c4c9; border-radius: 6px; font-size: 13px; line-height: 1.7; }
-@media (min-width: 900px) and (max-width: 1150px) { .desktop-rail .country-button > span { display: none; } }
-@media (max-width: 599px) { .seller-topbar-actions { gap: 8px; } .seller-login-region { top: 18px; right: 16px; } .seller-login-region .country-button > span { display: none; } }
+.country-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.country-button > span {
+  font-size: 11px;
+}
+.compact-country {
+  width: 38px;
+  padding: 8px;
+  flex-shrink: 0;
+}
+.region-form {
+  padding-top: 8px;
+}
+.region-form .field {
+  font-size: 13px;
+}
+.region-form .primary {
+  margin-top: 20px;
+  background: #3d0a20;
+  color: #fff9ef;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.region-price-note {
+  color: #6e5961;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 16px 0;
+  max-width: 85ch;
+}
+.region-price-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.profile-region {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0;
+  margin-bottom: 20px;
+  border-block: 1px solid var(--line);
+  gap: 16px;
+}
+.profile-region h3 {
+  font-size: 16px;
+}
+.profile-region p {
+  font-size: 12px;
+  margin-top: 7px;
+  color: var(--muted);
+}
+.seller-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.seller-login-region {
+  position: absolute;
+  top: 30px;
+  right: 26px;
+  color: #fff9ef;
+}
+.seller-login-region .country-button { background: #3d0a20c9; border: 1px solid #fff9ef60; }
+.delivery-unavailable {
+  padding: 15px;
+  margin-block: 18px;
+  background: #f0e6e3;
+  border: 1px solid #d8c4c9;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (min-width: 900px) and (max-width: 1150px) {
+  .desktop-rail .country-button > span {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .seller-topbar-actions {
+    gap: 8px;
+  }
+  .seller-login-region {
+    top: 18px;
+    right: 16px;
+  }
+  .seller-login-region .country-button > span {
+    display: none;
+  }
+}

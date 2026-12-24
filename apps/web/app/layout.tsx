@@ -24,7 +24,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <MarketProvider><PageAccess />{children}</MarketProvider>
+        <MarketProvider>
+          <PageAccess />
+          {children}
+        </MarketProvider>
       </body>
     </html>
   );

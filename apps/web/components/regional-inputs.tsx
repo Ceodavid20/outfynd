@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import {
-  countries,
   countryCodes,
   countryName,
+  localDateInput,
 } from "../../../packages/domain/src/international";
 import { useMarket } from "./market-context";
 import { Field } from "./ui";
@@ -39,7 +39,7 @@ export function MoneyInput({
         : market.priceInput(canonical.current),
     );
     input.current?.setCustomValidity("");
-  }, [market.currency, market.quote?.rate, market.locale]); // Canonical amounts survive regional changes.
+  }, [market]); // Canonical amounts survive regional changes.
   useEffect(() => {
     if (onValueChange && valueMinor !== external.current) {
       external.current = valueMinor;
@@ -178,11 +178,13 @@ export function DateTimeInput({
   const market = useMarket();
   const [iso, setISO] = useState(defaultISO),
     [raw, setRaw] = useState(market.dateInput(defaultISO));
+  const canonicalISO = useRef(defaultISO);
   const input = useRef<HTMLInputElement>(null);
+  const timeZone = market.timeZone;
   useEffect(() => {
-    setRaw(market.dateInput(iso));
+    setRaw(localDateInput(canonicalISO.current, timeZone));
     input.current?.setCustomValidity("");
-  }, [market.timeZone]);
+  }, [timeZone]);
   return (
     <>
       <input
@@ -193,7 +195,9 @@ export function DateTimeInput({
         onChange={(event) => {
           setRaw(event.target.value);
           try {
-            setISO(market.parseDate(event.target.value));
+            const next = market.parseDate(event.target.value);
+            canonicalISO.current = next;
+            setISO(next);
             event.target.setCustomValidity("");
           } catch (error) {
             event.target.setCustomValidity(

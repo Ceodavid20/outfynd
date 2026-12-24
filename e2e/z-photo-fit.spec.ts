@@ -170,7 +170,7 @@ test("one private photo builds a complete confirmed outfit, survives refresh and
     ["L", "M", "W34 / L32", "EU 42"].sort(),
   );
   await page.getByRole("button", { name: "Review order", exact: true }).click();
-  await page.getByLabel("City", { exact: true }).selectOption("Lagos");
+  await page.getByLabel("City", { exact: true }).fill("Lagos");
   await page
     .getByLabel("Delivery address", { exact: true })
     .fill("17 Example Street, Yaba, Lagos");

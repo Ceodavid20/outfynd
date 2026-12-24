@@ -105,7 +105,7 @@ test("whole fit totals, sneakers removal, persistent size selection and ₦124,5
     await page.getByRole("button", { name, exact: true }).click();
   await page.getByRole("button", { name: "Add to bag", exact: true }).click();
   await page.getByRole("button", { name: "Review order", exact: true }).click();
-  await page.getByLabel("City", { exact: true }).selectOption("Lagos");
+  await page.getByLabel("City", { exact: true }).fill("Lagos");
   await page
     .getByLabel("Delivery address", { exact: true })
     .fill("17 Example Street, Yaba, Lagos");

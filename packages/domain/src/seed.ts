@@ -359,11 +359,22 @@ export function seed(store: Store) {
       json(initialPolicy),
     );
     store.run("INSERT INTO settings VALUES(?,?)", "clockOffset", "0");
-    for (const table of ["users", "vendors", "products", "looks", "requests", "orders"]) {
-      store.run(`UPDATE ${table} SET data=json_set(data,'$.country','NG') WHERE json_extract(data,'$.country') IS NULL`);
+    for (const table of [
+      "users",
+      "vendors",
+      "products",
+      "looks",
+      "requests",
+      "orders",
+    ]) {
+      store.run(
+        `UPDATE ${table} SET data=json_set(data,'$.country','NG') WHERE json_extract(data,'$.country') IS NULL`,
+      );
     }
     for (const table of ["products", "orders"]) {
-      store.run(`UPDATE ${table} SET data=json_set(data,'$.currency','NGN') WHERE json_extract(data,'$.currency') IS NULL`);
+      store.run(
+        `UPDATE ${table} SET data=json_set(data,'$.currency','NGN') WHERE json_extract(data,'$.currency') IS NULL`,
+      );
     }
   });
 }

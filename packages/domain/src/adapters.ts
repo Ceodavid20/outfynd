@@ -7,7 +7,7 @@ export interface IdentityAdapter {
 }
 export interface MatchingAdapter {
   match(
-    request: Pick<FitRequest, "regions" | "fixture">,
+    request: Pick<FitRequest, "regions" | "fixture" | "country">,
     inventory: Product[],
   ): FitRequest["matches"];
 }
@@ -52,6 +52,7 @@ export const matchingAdapter: MatchingAdapter = {
     return inventory
       .filter(
         (p) =>
+          (p.country || "NG") === (request.country || "NG") &&
           p.variants.some((v) => v.stock - v.reserved > 0) &&
           request.regions.some(
             (r) =>

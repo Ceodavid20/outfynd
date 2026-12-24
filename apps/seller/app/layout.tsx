@@ -21,7 +21,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <MarketProvider><PageAccess />{children}</MarketProvider>
+        <MarketProvider>
+          <PageAccess />
+          {children}
+        </MarketProvider>
       </body>
     </html>
   );

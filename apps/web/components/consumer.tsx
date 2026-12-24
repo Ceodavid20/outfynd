@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  Camera,
   Heart,
   Bookmark,
   Check,
@@ -1194,9 +1193,10 @@ export function Bag({ review }: { review: boolean }) {
                 >
                   <textarea
                     required
-                    minLength={10}
+                    minLength={3}
                     value={address}
-                    placeholder="Street, area and delivery instructions"
+                    placeholder="Address lines and delivery instructions"
+                    autoComplete="street-address"
                     onChange={(e) => setAddress(e.target.value)}
                   />
                 </Field>

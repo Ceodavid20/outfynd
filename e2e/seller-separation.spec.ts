@@ -163,6 +163,7 @@ test("seller registration starts an unapproved business application on the separ
   await page
     .getByLabel("Your business or owner name", { exact: true })
     .fill("Fresh Thread Studio");
+  await page.getByLabel("City", { exact: true }).fill("Lagos");
   await page
     .getByLabel("Business email", { exact: true })
     .fill("fresh-thread@example.test");

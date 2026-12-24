@@ -97,12 +97,14 @@ test("real photo AI retrieves stock, confirms sizes, adds to bag, refines crops 
   await page
     .getByLabel("Filter by size", { exact: true })
     .selectOption("W34 / L32");
-  await page.getByLabel("Maximum item price (₦)", { exact: true }).fill("1000");
+  await page
+    .getByLabel("Maximum item price (NGN)", { exact: true })
+    .fill("1000");
   await expect(
     page.getByText("No stock fits these filters yet.", { exact: true }),
   ).toBeVisible();
   await page
-    .getByLabel("Maximum item price (₦)", { exact: true })
+    .getByLabel("Maximum item price (NGN)", { exact: true })
     .fill("35000");
   await page
     .getByRole("button", {
