@@ -8,13 +8,14 @@ export {
 } from "./photo-fit";
 export type Role =
   "buyer" | "creator" | "vendor" | "admin" | "support" | "rider" | "hub";
-export type City = "Lagos" | "Ibadan";
+export type City = string;
 export type Money = number;
 export type User = {
   id: string;
   name: string;
   role: Role;
   city: City;
+  country?: string;
   email?: string;
   measurements?: string;
   preferences?: string;
@@ -26,6 +27,7 @@ export type Vendor = {
   ownerId: string;
   name: string;
   city: City;
+  country?: string;
   status: "pending" | "approved" | "suspended" | "rejected";
   tier: "New" | "Established" | "Trusted" | "Elite";
   completed: number;
@@ -52,6 +54,7 @@ export type Product = {
   category: string;
   colour: string;
   price: Money;
+  currency?: string;
   floor?: Money;
   vendorNet?: Money;
   pricingModel?: "commission" | "fixed";
@@ -62,6 +65,7 @@ export type Product = {
   imageKind: "demo reference" | "vendor evidence";
   condition: string;
   city: City;
+  country?: string;
   prepHours: number;
   chart: string;
   sizeSystem: string;
@@ -82,6 +86,7 @@ export type Look = {
   creatorId: string;
   creator: string;
   city: City;
+  country?: string;
   style: string;
   title: string;
   caption: string;
@@ -99,6 +104,7 @@ export type CreatorProfile = {
   id: string;
   name: string;
   city: City;
+  country?: string;
   bio: string;
   styles: string[];
   lookCount: number;
@@ -170,6 +176,7 @@ export type Parcel = {
   assignedHubId?: string;
 };
 export type Order = {
+  currency?: string;
   id: string;
   buyerId: string;
   status: string;
@@ -177,6 +184,7 @@ export type Order = {
   delivery: Money;
   total: Money;
   city: City;
+  country?: string;
   address?: string;
   deliveryMode: string;
   createdAt: string;
@@ -207,6 +215,7 @@ export type FitRequest = {
   regions: Region[];
   budget?: Money;
   city: City;
+  country?: string;
   deadline: string;
   expiresAt: string;
   intent: string;

@@ -1,7 +1,8 @@
 "use client";
+import { useMarket } from "../../web/components/market-context";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, CheckCircle2, PlugZap, RefreshCw } from "lucide-react";
-import { money, type Bootstrap } from "@outfynd/domain";
+import { type Bootstrap } from "@outfynd/domain";
 import type { ServiceCommand } from "../../../packages/domain/src/services/commands";
 import type {
   ServicesSnapshot,
@@ -27,6 +28,7 @@ const names: Record<string, string> = {
 };
 
 export default function ConnectedServices({ data }: { data: Bootstrap }) {
+  const { money } = useMarket();
   const [snapshot, setSnapshot] = useState<ServicesSnapshot>(),
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),

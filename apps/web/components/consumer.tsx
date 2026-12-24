@@ -1,4 +1,5 @@
 "use client";
+import { useMarket } from "./market-context";
 export { Profile, Orders, OrderDetail, Activity } from "./account";
 export { FindFit, Requests, PostLook } from "./requests";
 import { useEffect, useRef, useState } from "react";
@@ -26,7 +27,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 import {
-  money,
   deliveryQuote,
   available,
   type Look,
@@ -36,6 +36,8 @@ import {
 import { useApp } from "./context";
 import SavedCollections from "./saved-collections";
 import { RepostEditor } from "./creator-profile";
+import { CountryButton, PriceNote } from "./market-provider";
+import { MoneyInput, LocationFields } from "./regional-inputs";
 import {
   Header,
   BagButton,
@@ -64,6 +66,7 @@ function socialAction(kind: "liked" | "saved" | "following", targetId: string) {
   return { action: "social" as const, kind, targetId };
 }
 export function HomeFeed() {
+  const { money } = useMarket();
   const { data, go, send } = useApp();
   const [following, setFollowing] = useState(false),
     [current, setCurrent] = useState(0);
@@ -88,12 +91,7 @@ export function HomeFeed() {
               <IconButton label="Search looks" onClick={() => go("/explore")}>
                 <Search />
               </IconButton>
-              <IconButton
-                label="Upload a photo to find my fit"
-                onClick={() => go("/find")}
-              >
-                <Camera size={20} />
-              </IconButton>
+              <CountryButton compact />
             </div>
             <button
               className="home-wordmark"
@@ -287,7 +285,7 @@ export function HomeFeed() {
           <aside className="fit-sidebar" aria-label="Current look details">
             <div className="eyebrow">
               <span className="status-dot" />
-              THE LAGOS & IBADAN EDIT
+              STYLE, EVERYWHERE
             </div>
             <h2>
               Good style.
@@ -296,7 +294,7 @@ export function HomeFeed() {
             </h2>
             <p className="muted">
               Real people. Looks you love. Discover the pieces that make a look
-              yours, from independent Nigerian sellers.
+              yours, from independent sellers around the world.
             </p>
             <button className="editorial-fynd" onClick={() => go("/find")}>
               <ScanLine size={20} />
@@ -365,7 +363,7 @@ export function HomeFeed() {
               </div>
             </div>
             <p className="small-note">
-              Curated looks. Independent Nigerian sellers.
+              Curated looks. Independent sellers. Your point of view.
               <br />
               Local demo · fictional inventory and prices.
             </p>
@@ -382,6 +380,7 @@ export function Explore({
   query: { get: (key: string) => string | null };
   saved?: boolean;
 }) {
+  const { money, currency } = useMarket();
   const { data, send, go } = useApp(),
     router = useRouter();
   const [filter, setFilter] = useState(false);
@@ -608,7 +607,9 @@ export function Explore({
               const f = new FormData(e.currentTarget);
               update({
                 size: String(f.get("size") || ""),
-                budget: String(f.get("budget") || ""),
+                budget: f.get("budget")
+                  ? String(Number(f.get("budget")) / 100)
+                  : "",
                 stock: f.get("stock") ? "yes" : "",
               });
               setFilter(false);
@@ -621,14 +622,11 @@ export function Explore({
                 defaultValue={size}
               />
             </Field>
-            <Field label="Maximum look budget (₦)">
-              <input
+            <Field label={`Maximum look budget (${currency})`}>
+              <MoneyInput
                 name="budget"
-                type="number"
-                min={0}
-                step={1000}
-                defaultValue={budget}
-                placeholder="150000"
+                defaultMinor={budget ? Number(budget) * 100 : undefined}
+                placeholder="Any budget"
               />
             </Field>
             <label className="native-check">
@@ -650,6 +648,7 @@ export function ShopLook({
   id: string;
   single: string | null;
 }) {
+  const { money } = useMarket();
   const { data, go, send, notify } = useApp();
   const look = data.looks.find((l) => l.id === id);
   const [selections, setSelections] = useState<Selection[]>(
@@ -688,7 +687,7 @@ export function ShopLook({
   );
   const shipping = deliveryQuote(
     products.filter((p, i) => p && selections[i].included) as Product[],
-    data.user?.city || "Lagos",
+    data.user?.city || "",
   );
   const add = async () => {
     if (!selected.length) {
@@ -858,8 +857,14 @@ export function ShopLook({
           <div>
             <b>One basket, all your pieces.</b>
             <span>
-              Consolidated delivery to {data.user?.city || "Lagos"} from{" "}
-              {money(shipping)}. Final quote at review.
+              {data.user?.city ? (
+                <>
+                  Consolidated delivery to {data.user.city} from{" "}
+                  {money(shipping)}. Final availability and quote at review.
+                </>
+              ) : (
+                "Choose your country and delivery address at checkout."
+              )}
             </span>
           </div>
         </div>
@@ -945,7 +950,7 @@ export function ShopLook({
                       </span>
                       <span>
                         {money(p.price)} +{" "}
-                        {money(deliveryQuote([p], data.user?.city || "Lagos"))}{" "}
+                        {money(deliveryQuote([p], data.user?.city || ""))}{" "}
                         delivery
                       </span>
                       <small>
@@ -963,8 +968,12 @@ export function ShopLook({
   );
 }
 export function Bag({ review }: { review: boolean }) {
+  const { money, country: marketCountry } = useMarket();
   const { data, send, go } = useApp();
-  const [city, setCity] = useState<City>(data.user?.city || "Lagos"),
+  const [city, setCity] = useState<City>(data.user?.city || ""),
+    [deliveryCountry, setDeliveryCountry] = useState(
+      data.user?.country || marketCountry,
+    ),
     [mode, setMode] = useState("consolidated"),
     [address, setAddress] = useState(""),
     [negotiation, setNegotiation] = useState<{
@@ -982,6 +991,9 @@ export function Bag({ review }: { review: boolean }) {
       bag.map((b) => b.product),
       city,
       mode,
+    ),
+    crossBorder = bag.some(
+      (item) => (item.product.country || "NG") !== deliveryCountry,
     ),
     changed = bag.filter(
       (b) => b.price !== b.product.price || b.version !== b.product.version,
@@ -1006,6 +1018,7 @@ export function Bag({ review }: { review: boolean }) {
         )
         .join("|") +
       city +
+      deliveryCountry +
       mode +
       address;
     const stored = sessionStorage.getItem("checkout-fingerprint");
@@ -1019,6 +1032,7 @@ export function Bag({ review }: { review: boolean }) {
       action: "checkout",
       key,
       city,
+      country: deliveryCountry,
       address,
       deliveryMode: mode as "consolidated" | "split" | "station",
     });
@@ -1154,15 +1168,23 @@ export function Bag({ review }: { review: boolean }) {
                 }}
               >
                 <h2>Your delivery</h2>
-                <Field label="City">
-                  <select
-                    value={city}
-                    onChange={(e) => setCity(e.target.value as City)}
-                  >
-                    <option>Lagos</option>
-                    <option>Ibadan</option>
-                  </select>
-                </Field>
+                <PriceNote total={subtotal + delivery} />
+                {crossBorder && (
+                  <p className="delivery-unavailable" role="status">
+                    A cross-border delivery quote is required for these
+                    listings. Choose sellers in your delivery country;
+                    international checkout is not available for this basket yet.
+                  </p>
+                )}
+                <LocationFields
+                  country={deliveryCountry}
+                  city={city}
+                  onCountryChange={(value) => {
+                    setDeliveryCountry(value);
+                    setCity("");
+                  }}
+                  onCityChange={setCity}
+                />
                 <Field
                   label={
                     mode === "station"
@@ -1196,9 +1218,7 @@ export function Bag({ review }: { review: boolean }) {
                       id: "station",
                       name: "Pickup station",
                       detail:
-                        city === "Lagos"
-                          ? "Yaba demo collection point · collect within 5 days"
-                          : "Bodija demo collection point · collect within 5 days",
+                        "Demo collection point · confirmed during fulfilment",
                     },
                   ].map((o) => (
                     <label key={o.id}>
@@ -1275,7 +1295,7 @@ export function Bag({ review }: { review: boolean }) {
               className="primary"
               type="submit"
               form="order-review"
-              disabled={changed.length > 0}
+              disabled={changed.length > 0 || crossBorder || !city.trim()}
             >
               Place demo order
               <ArrowUpRight size={20} />

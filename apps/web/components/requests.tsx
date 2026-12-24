@@ -1,4 +1,6 @@
 "use client";
+import { MoneyInput, LocationFields, DateTimeInput } from "./regional-inputs";
+import { useMarket } from "./market-context";
 import { useEffect, useRef, useState } from "react";
 import {
   Camera,
@@ -9,8 +11,6 @@ import {
   ImagePlus,
 } from "lucide-react";
 import {
-  money,
-  lagosDate,
   deliveryQuote,
   type Region,
   type Product,
@@ -52,6 +52,7 @@ const newRegion = (): Region => ({
   height: 0.5,
 });
 export function FindFit() {
+  const { currency, timeZone } = useMarket();
   const { data, upload, send, go, signIn, notify } = useApp();
   const [fixture, setFixture] = useState("look-1"),
     [media, setMedia] = useState<{ id: string; url: string } | null>(null),
@@ -455,11 +456,10 @@ export function FindFit() {
                 : { fixture: fixture as "look-1" }),
               regions,
               aiAnalysisId,
-              budget: Number(f.get("budget")) * 100,
-              city: f.get("city") as "Lagos" | "Ibadan",
-              deadline: new Date(
-                String(f.get("deadline")) + ":00+01:00",
-              ).toISOString(),
+              budget: Number(f.get("budget")),
+              city: String(f.get("city")),
+              country: String(f.get("country")),
+              deadline: String(f.get("deadline")),
               intent: f.get("intent") as "Budget recreation",
               preference: f.get("preference") as "similar" | "exact",
               scope: f.get("scope") as "Selected pieces",
@@ -473,32 +473,21 @@ export function FindFit() {
           }}
         >
           <div className="form-grid">
-            <Field label="Maximum merchandise spend (₦)">
-              <input
-                name="budget"
-                type="number"
-                min={1000}
-                required
-                defaultValue={50000}
-                step={500}
-              />
+            <Field label={`Maximum merchandise spend (${currency})`}>
+              <MoneyInput name="budget" required defaultMinor={5000000} />
             </Field>
-            <Field label="Your city">
-              <select name="city" defaultValue={data.user?.city || "Lagos"}>
-                <option>Lagos</option>
-                <option>Ibadan</option>
-              </select>
-            </Field>
-            <Field label="Need it by (Lagos time)">
-              <input
+            <LocationFields
+              country={data.user?.country}
+              city={data.user?.city}
+              cityLabel="Your city"
+            />
+            <Field label={`Need it by (${timeZone})`}>
+              <DateTimeInput
                 name="deadline"
-                type="datetime-local"
                 required
-                defaultValue={new Date(
-                  new Date(data.now).getTime() + 7 * 86400000 + 3600000,
-                )
-                  .toISOString()
-                  .slice(0, 16)}
+                defaultISO={new Date(
+                  new Date(data.now).getTime() + 7 * 86400000,
+                ).toISOString()}
               />
             </Field>
             <Field label="Your version">
@@ -550,6 +539,7 @@ export function FindFit() {
   );
 }
 export function Requests() {
+  const { money, localDate, currency } = useMarket();
   const { data, send, go } = useApp();
   const [sort, setSort] = useState("value"),
     [counter, setCounter] = useState<Offer | null>(null);
@@ -611,7 +601,7 @@ export function Requests() {
                     <p>
                       {r.city} · up to {money(r.budget || 0)}
                     </p>
-                    <small>Expires {lagosDate(r.expiresAt)}</small>
+                    <small>Expires {localDate(r.expiresAt)}</small>
                   </div>
                 </div>
                 <div className="request-variants">
@@ -709,7 +699,7 @@ export function Requests() {
                           ? "Corroborated demo catalogue identity."
                           : "Visual identity is not verified."}{" "}
                         {p && money(deliveryQuote([p], r.city))} delivery ·
-                        Expires {lagosDate(o.expiresAt)}
+                        Expires {localDate(o.expiresAt)}
                       </p>
                       {o.evidence.startsWith("demo:") ? (
                         <p className="small-note">
@@ -845,21 +835,14 @@ export function Requests() {
                 await send({
                   action: "counterOffer",
                   id: counter.id,
-                  price: Number(f.get("price")) * 100,
+                  price: Number(f.get("price")),
                 })
               )
                 setCounter(null);
             }}
           >
-            <Field label="Your proposed merchandise price (₦)">
-              <input
-                name="price"
-                type="number"
-                min={1}
-                step={100}
-                defaultValue={counter.price / 100}
-                required
-              />
+            <Field label={`Your proposed merchandise price (${currency})`}>
+              <MoneyInput name="price" defaultMinor={counter.price} required />
             </Field>
             <Primary type="submit">Submit counteroffer</Primary>
           </form>
@@ -879,6 +862,7 @@ function MatchProduct({
   reason: string;
   request: FitRequest;
 }) {
+  const { money } = useMarket();
   const { send, go } = useApp();
   const [variant, setVariant] = useState("");
   const withinBudget = p.price <= Number(request.budget);
@@ -931,6 +915,7 @@ function MatchProduct({
   );
 }
 export function PostLook() {
+  const { money } = useMarket();
   const { data, upload, send, go } = useApp();
   const [media, setMedia] = useState("demo:look-1"),
     [original, setOriginal] = useState(false),

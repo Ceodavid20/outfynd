@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { validCountry } from "./international";
 const id = z.string().min(1).max(120),
   text = z.string().min(1).max(1000),
   amount = z.number().int().positive().max(10000000000),
-  city = z.enum(["Lagos", "Ibadan"]);
+  city = z.string().trim().min(1).max(120).regex(/^[^\u0000-\u001f\u007f]+$/, "Enter a valid city"),
+  country = z.string().refine(validCountry, "Choose a valid country").default("NG");
 const region = z
   .object({
     id,
@@ -40,6 +42,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     email: z.email(),
     password: z.string().min(12).max(128),
     city,
+    country,
   }),
   z.object({
     action: z.literal("sellerSignUp"),
@@ -47,6 +50,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     email: z.email(),
     password: z.string().min(12).max(128),
     city,
+    country,
   }),
   z.object({ action: z.literal("logout") }),
   z.object({ action: z.literal("recover"), email: z.email() }),
@@ -59,6 +63,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     action: z.literal("profile"),
     name: z.string().min(2).max(70),
     city,
+    country,
     measurements: z.string().max(500),
     preferences: z.string().max(500),
     bio: z.string().trim().max(160).optional(),
@@ -137,6 +142,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     action: z.literal("checkout"),
     key: id,
     city,
+    country,
     address: z.string().min(10).max(250),
     deliveryMode: z.enum(["consolidated", "split", "station"]),
   }),
@@ -159,6 +165,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     regions: z.array(region).min(1).max(8),
     budget: amount,
     city,
+    country,
     deadline: z.iso.datetime(),
     intent: z.enum([
       "Budget recreation",
@@ -180,6 +187,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     action: z.literal("onboardVendor"),
     name: z.string().min(2).max(70),
     city,
+    country,
     kind: z.enum(["Stockist", "Home seller", "Sourcing agent", "Tailor"]),
     consent: z.boolean(),
     challenge: id,

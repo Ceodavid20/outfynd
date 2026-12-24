@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import PageAccess from "../components/page-access";
+import MarketProvider from "../components/market-provider";
 import "./globals.css";
 import "./shopper.css";
+import "./regional.css";
 export const metadata: Metadata = {
   title: "outfynd — See it. Fynd it. Wear it.",
   description: "Fynd the pieces. Make the look yours.",
@@ -20,10 +22,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-NG">
+    <html lang="en">
       <body>
-        <PageAccess />
-        {children}
+        <MarketProvider><PageAccess />{children}</MarketProvider>
       </body>
     </html>
   );

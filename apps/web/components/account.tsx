@@ -1,4 +1,7 @@
 "use client";
+import { LocationFields } from "./regional-inputs";
+import { CountryButton, PriceNote } from "./market-provider";
+import { useMarket } from "./market-context";
 import { useState } from "react";
 import HostedPayment from "./hosted-payment";
 import {
@@ -14,7 +17,7 @@ import {
   LogOut,
   Plus,
 } from "lucide-react";
-import { money, lagosDate, type OrderLine } from "@outfynd/domain";
+import { type OrderLine } from "@outfynd/domain";
 import { useApp } from "./context";
 import {
   Header,
@@ -27,6 +30,7 @@ import {
   IconButton,
 } from "./ui";
 export function Profile() {
+  const { money } = useMarket();
   const { data, send, go, signIn } = useApp();
   const [edit, setEdit] = useState(false),
     [switcher, setSwitcher] = useState(false),
@@ -37,6 +41,14 @@ export function Profile() {
     <>
       <Header title="Profile" />
       <div className="page-scroll profile-scroll">
+        <section className="profile-region">
+          <div>
+            <h3>Your country & currency</h3>
+            <p>Local prices, dates and preferences.</p>
+          </div>
+          <CountryButton />
+        </section>
+        <PriceNote />
         {u ? (
           <>
             <div className="profile-card">
@@ -264,7 +276,8 @@ export function Profile() {
                 await send({
                   action: "profile",
                   name: String(f.get("name")),
-                  city: f.get("city") as "Lagos" | "Ibadan",
+                  city: String(f.get("city")),
+                  country: String(f.get("country")),
                   preferences: String(f.get("preferences")),
                   measurements: String(f.get("measurements")),
                   ...(u.role === "creator"
@@ -278,12 +291,7 @@ export function Profile() {
             <Field label="Name">
               <input name="name" defaultValue={u.name} required />
             </Field>
-            <Field label="City">
-              <select name="city" defaultValue={u.city}>
-                <option>Lagos</option>
-                <option>Ibadan</option>
-              </select>
-            </Field>
+            <LocationFields country={u.country} city={u.city} />
             <Field label="Style preferences (optional)">
               <input
                 name="preferences"
@@ -449,6 +457,7 @@ export function Profile() {
   );
 }
 export function Orders() {
+  const { money, localDate } = useMarket();
   const { data, go } = useApp();
   return (
     <>
@@ -475,7 +484,7 @@ export function Orders() {
                 <h2>
                   {order.lines.length} pieces · {money(order.total)}
                 </h2>
-                <p>{lagosDate(order.createdAt)}</p>
+                <p>{localDate(order.createdAt)}</p>
                 <span>
                   {order.id}
                   <ChevronRight size={17} />
@@ -494,6 +503,7 @@ export function Orders() {
   );
 }
 export function OrderDetail({ id }: { id: string }) {
+  const { localDate, money } = useMarket();
   const { data, send, go } = useApp();
   const o = data.orders.find((o) => o.id === id);
   const [claim, setClaim] = useState<OrderLine | null>(null),
@@ -532,7 +542,7 @@ export function OrderDetail({ id }: { id: string }) {
           </h2>
           <Status>{o.status.replaceAll("_", " ")}</Status>
           <p className="small-note">
-            {o.id} · {lagosDate(o.createdAt)}
+            {o.id} · {localDate(o.createdAt)}
           </p>
         </div>
         <DemoNotice />
@@ -544,7 +554,7 @@ export function OrderDetail({ id }: { id: string }) {
               <h3>Local payment simulator</h3>
               <p>
                 No real funds move. Stock reservation expires{" "}
-                {lagosDate(o.reservationUntil)}.
+                {localDate(o.reservationUntil)}.
               </p>
               <Primary
                 onClick={() =>
@@ -743,7 +753,7 @@ export function OrderDetail({ id }: { id: string }) {
                       </p>
                       {dispute.history.map((h, i) => (
                         <p className="small-note" key={i}>
-                          {h.action} · {lagosDate(h.at)}
+                          {h.action} · {localDate(h.at)}
                         </p>
                       ))}
                       {dispute.status === "resolved" && (
@@ -899,6 +909,7 @@ export function OrderDetail({ id }: { id: string }) {
   );
 }
 export function Activity() {
+  const { localDate } = useMarket();
   const { data, send, go, refresh } = useApp();
   return (
     <>
@@ -935,7 +946,7 @@ export function Activity() {
               <span>
                 <b>{n.title}</b>
                 <p>{n.detail}</p>
-                <small>{lagosDate(n.createdAt)}</small>
+                <small>{localDate(n.createdAt)}</small>
               </span>
               <ChevronRight size={17} />
             </button>

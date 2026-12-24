@@ -24,6 +24,8 @@ import { AppContext } from "../../web/components/context";
 import { Field, Primary } from "../../web/components/ui";
 import Workspaces, { VendorWorkspace } from "../../web/components/workspaces";
 import ConnectedServices from "./connected-services";
+import { CountryButton, PriceNote } from "../../web/components/market-provider";
+import { LocationFields } from "../../web/components/regional-inputs";
 const navigation = [
   { name: "Overview", path: "/", icon: BarChart3 },
   { name: "Inventory", path: "/inventory", icon: Boxes },
@@ -158,6 +160,7 @@ export default function SellerApplication() {
             className="seller-login-story"
             aria-label="About outfynd sellers"
           >
+            <div className="seller-login-region"><CountryButton /></div>
             <img
               className="seller-story-photo"
               src="/images/look-2.webp"
@@ -193,7 +196,7 @@ export default function SellerApplication() {
                 </span>
               </div>
             </div>
-            <small>Made for independent sellers in Lagos & Ibadan.</small>
+            <small>Made for independent sellers, wherever you create.</small>
           </aside>
           <main id="main-content" tabIndex={-1} className="seller-login-form">
             <div className="seller-form-inner">
@@ -309,14 +312,14 @@ export default function SellerApplication() {
                           : "Business workspace"}
                 </h1>
               </div>
-              <button
+              <div className="seller-topbar-actions"><CountryButton /><button
                 className="seller-notifications"
                 aria-label="Business notifications"
                 onClick={() => go("/activity")}
               >
                 <Bell size={20} />
                 {data.notices.some((n) => !n.read) && <span />}
-              </button>
+              </button></div>
             </header>
             {error && (
               <div className="seller-error" role="alert">
@@ -364,6 +367,7 @@ export default function SellerApplication() {
               )}
             </main>
             <footer className="seller-footer">
+              <PriceNote />
               outfynd sellers <span>See it. Fynd it. Wear it.</span>
             </footer>
           </div>
@@ -425,7 +429,8 @@ function SellerAuth({
                   name: str("name"),
                   email: str("email"),
                   password: str("password"),
-                  city: str("city") as "Lagos" | "Ibadan",
+                  city: str("city"),
+                  country: str("country"),
                 }
               : mode === "recover"
                 ? { action: "recover", email: str("email") }
@@ -458,12 +463,7 @@ function SellerAuth({
                 required
               />
             </Field>
-            <Field label="City">
-              <select name="city">
-                <option>Lagos</option>
-                <option>Ibadan</option>
-              </select>
-            </Field>
+            <LocationFields />
           </>
         )}
         {mode !== "reset" && (
@@ -572,7 +572,8 @@ function SellerAccount({
             await send({
               action: "profile",
               name: String(f.get("name")),
-              city: f.get("city") as "Lagos" | "Ibadan",
+              city: String(f.get("city")),
+              country: String(f.get("country")),
               preferences: user.preferences || "",
               measurements: user.measurements || "",
             });
@@ -586,12 +587,7 @@ function SellerAccount({
               minLength={2}
             />
           </Field>
-          <Field label="City">
-            <select name="city" defaultValue={user.city}>
-              <option>Lagos</option>
-              <option>Ibadan</option>
-            </select>
-          </Field>
+          <LocationFields country={user.country} city={user.city} />
           <Primary type="submit">Save account details</Primary>
         </form>
       </section>

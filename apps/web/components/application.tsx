@@ -31,6 +31,8 @@ import {
   PostLook,
 } from "./consumer";
 import CreatorPage from "./creator-profile";
+import { LocationFields } from "./regional-inputs";
+import { CountryButton } from "./market-provider";
 export default function Application() {
   const router = useRouter(),
     path = usePathname(),
@@ -210,6 +212,7 @@ export default function Application() {
             ))}
           </nav>
           <div className="rail-extra">
+            <CountryButton />
             <button onClick={() => go("/activity")}>
               <Bell />
               Activity
@@ -381,7 +384,8 @@ function AuthForm({
                       name: str("name"),
                       email: str("email"),
                       password: str("password"),
-                      city: "Lagos",
+                      city: str("city"),
+                      country: str("country"),
                     }
                   : {
                       action: "signIn",
@@ -402,6 +406,7 @@ function AuthForm({
             <input name="name" required minLength={2} autoComplete="name" />
           </Field>
         )}
+        {mode === "signup" && <LocationFields />}
         {mode !== "reset" && (
           <Field label="Email address">
             <input name="email" type="email" required autoComplete="email" />

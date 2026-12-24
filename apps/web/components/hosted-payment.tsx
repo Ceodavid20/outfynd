@@ -1,11 +1,13 @@
 "use client";
+import { useMarket } from "./market-context";
 import { useState } from "react";
 import { ExternalLink, RefreshCw } from "lucide-react";
-import { money, type Order } from "@outfynd/domain";
+import { type Order } from "@outfynd/domain";
 import { useApp } from "./context";
 import { serviceRequest } from "./service-request";
 
 export default function HostedPayment({ order }: { order: Order }) {
+  const { money } = useMarket();
   const { refresh, data } = useApp();
   const provider =
     order.paymentProvider === "paystack-test"

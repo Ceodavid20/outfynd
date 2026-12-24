@@ -1,4 +1,6 @@
 "use client";
+import { MoneyInput, LocationFields } from "./regional-inputs";
+import { useMarket } from "./market-context";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Sparkles,
@@ -9,7 +11,6 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import {
-  money,
   photoFitDraftSchema,
   type PhotoFitChoice,
   type AIAnalysis,
@@ -38,6 +39,7 @@ export default function AIPhotoAssistant({
   reviewedRegions: Region[];
   onApply: (regions: Region[], analysisId: string) => void;
 }) {
+  const { money, currency } = useMarket();
   const { data, signIn, go } = useApp();
   const [available, setAvailable] = useState<boolean | null>(null),
     [analysis, setAnalysis] = useState<AIAnalysis | null>(null),
@@ -572,12 +574,18 @@ export default function AIPhotoAssistant({
                             ))}
                           </select>
                         </Field>
-                        <Field label="Maximum item price (₦)">
-                          <input
-                            type="number"
-                            value={budget}
-                            min={0}
-                            onChange={(e) => setBudget(e.target.value)}
+                        <Field label={`Maximum item price (${currency})`}>
+                          <MoneyInput
+                            valueMinor={
+                              budget ? Number(budget) * 100 : undefined
+                            }
+                            onValueChange={(amount) =>
+                              setBudget(
+                                amount === undefined
+                                  ? ""
+                                  : String(amount / 100),
+                              )
+                            }
                             placeholder="Any budget"
                           />
                         </Field>
@@ -587,8 +595,15 @@ export default function AIPhotoAssistant({
                             onChange={(e) => setCity(e.target.value)}
                           >
                             <option value="">Any city</option>
-                            <option>Lagos</option>
-                            <option>Ibadan</option>
+                            {[
+                              ...new Set(
+                                data.products.map((product) => product.city),
+                              ),
+                            ]
+                              .sort()
+                              .map((place) => (
+                                <option key={place}>{place}</option>
+                              ))}
                           </select>
                         </Field>
                         <Field label="Product colour">
@@ -772,6 +787,7 @@ function AIProductPicker({
   onAdded: () => void;
   close: () => void;
 }) {
+  const { money } = useMarket();
   const { data, send, notify } = useApp();
   const product = data.products.find((p) => p.id === productId),
     [variantId, setVariantId] = useState(initialVariantId || ""),

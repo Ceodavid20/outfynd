@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext } from "react";
 import type { Bootstrap, Command, CommandResult } from "@outfynd/domain";
+import { useMarket } from "./market-context";
 export type AppContextValue = {
   data: Bootstrap;
   send: (command: Command) => Promise<CommandResult | undefined>;
@@ -15,6 +16,7 @@ export type AppContextValue = {
 export const AppContext = createContext<AppContextValue | null>(null);
 export function useApp() {
   const context = useContext(AppContext);
+  const market = useMarket();
   if (!context) throw new Error("Missing app context");
-  return context;
+  return { ...context, ...market };
 }

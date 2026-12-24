@@ -34,6 +34,7 @@ export function planBasket(
       .filter(
         (p) =>
           allowed.has(p.vendorId) &&
+          (p.country || "NG") === (request.country || "NG") &&
           p.category === region.category &&
           (!region.colour ||
             p.colour.toLowerCase().includes(region.colour.toLowerCase())) &&

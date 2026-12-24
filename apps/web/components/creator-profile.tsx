@@ -1,4 +1,5 @@
 "use client";
+import { useMarket } from "./market-context";
 
 import { useState } from "react";
 import {
@@ -9,7 +10,7 @@ import {
   Repeat2,
   ShieldOff,
 } from "lucide-react";
-import { money, type Look } from "@outfynd/domain";
+import { type Look } from "@outfynd/domain";
 import { useApp } from "./context";
 import { Header, Empty, Modal, Primary, Field, IconButton } from "./ui";
 
@@ -91,6 +92,7 @@ export function RepostEditor({
 }
 
 export default function CreatorPage({ id }: { id: string }) {
+  const { money } = useMarket();
   const { data, send, go } = useApp();
   const [tab, setTab] = useState<"originals" | "reposts">("originals"),
     [block, setBlock] = useState(false);

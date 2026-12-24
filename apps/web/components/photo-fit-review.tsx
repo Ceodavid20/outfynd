@@ -1,8 +1,8 @@
 "use client";
+import { useMarket } from "./market-context";
 import { useState } from "react";
 import { ShoppingBag, X } from "lucide-react";
 import {
-  money,
   reviewPhotoFit,
   type AIGarment,
   type PhotoFitChoice,
@@ -25,6 +25,7 @@ export default function PhotoFitReview({
   onReview: (choice: PhotoFitChoice) => void;
   onClear: () => void;
 }) {
+  const { money } = useMarket();
   const { data, send, go, refresh } = useApp(),
     [error, setError] = useState("");
   const review = reviewPhotoFit(choices, data.products, data.bag);

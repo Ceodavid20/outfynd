@@ -95,3 +95,26 @@ export function localDateToISO(value: string, timeZone: string) {
   if ([-3600000, 3600000].some((offset) => localDateInput(new Date(guess + offset).toISOString(), timeZone) === value)) throw new Error("That time occurs twice because the clocks change. Choose another time.");
   return new Date(guess).toISOString();
 }
+export function regionalFormat(settings: RegionalSettings, quote: ExchangeRate | null = null) {
+  const rate = quote?.base === accountingCurrency && quote.quote === settings.currency && quote.rate > 0 ? quote.rate : null;
+  const currency = settings.currency === accountingCurrency || rate ? settings.currency : accountingCurrency;
+  const converted = currency !== accountingCurrency;
+  const toLocal = (amount: number) => converted ? convertMinor(amount, accountingCurrency, currency, rate!) : amount;
+  const fromLocal = (amount: number) => converted ? convertMinor(amount, currency, accountingCurrency, rate!, true) : amount;
+  const digits = minorDigits(currency);
+  const priceInput = (amount: number) => {
+    const value = (toLocal(amount) / 10 ** digits).toFixed(digits);
+    return value.includes(".") ? value.replace(/0+$/, "").replace(/\.$/, "") : value;
+  };
+  return {
+    ...settings, currency, requestedCurrency: settings.currency, converted, quote,
+    priceStep: 1 / 10 ** digits,
+    money: (amount: number) => (converted ? "≈ " : "") + formatMoney(toLocal(amount), currency, settings.locale, currency === accountingCurrency),
+    sourceMoney: (amount: number) => formatMoney(amount, accountingCurrency, settings.locale, true),
+    localDate: (iso: string) => new Intl.DateTimeFormat(settings.locale, { timeZone: settings.timeZone, dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)),
+    dateInput: (iso: string) => localDateInput(iso, settings.timeZone),
+    parseDate: (value: string) => localDateToISO(value, settings.timeZone),
+    priceInput,
+    parsePrice: (value: string) => fromLocal(parseMajor(value, currency)),
+  };
+}

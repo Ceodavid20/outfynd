@@ -1,4 +1,6 @@
 "use client";
+import { MoneyInput, LocationFields } from "./regional-inputs";
+import { useMarket } from "./market-context";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -12,8 +14,6 @@ import {
   Search,
 } from "lucide-react";
 import {
-  money,
-  lagosDate,
   type Product,
   type Vendor,
   type FitRequest,
@@ -87,6 +87,7 @@ export function VendorWorkspace({
   onTabChange?: (tab: string) => void;
   showTabs?: boolean;
 } = {}) {
+  const { money, localDate } = useMarket();
   const { data, send } = useApp();
   const vendor = data.vendors.find((v) => v.ownerId === data.user?.id);
   const [localTab, setLocalTab] = useState("Overview"),
@@ -203,8 +204,8 @@ export function VendorWorkspace({
                 dispute review. A paid plan cannot buy a badge.
               </p>
               <p className="small-note">
-                New: 3 open orders / ₦100,000 · Established: 15 / ₦500,000 ·
-                Trusted: 50 / ₦2,000,000 · Elite: individual review. Caps are
+                New: 3 open orders / {money(10000000)} · Established: 15 / {money(50000000)} ·
+                Trusted: 50 / {money(200000000)} · Elite: individual review. Caps are
                 enforced atomically at checkout.
               </p>
             </section>
@@ -264,7 +265,7 @@ export function VendorWorkspace({
                       : "Similar options welcome"}{" "}
                     · {r.intent}
                   </p>
-                  <p>Deadline {lagosDate(r.deadline)}</p>
+                  <p>Deadline {localDate(r.deadline)}</p>
                   <div className="vendor-regions">
                     {r.regions.map((region) => (
                       <div key={region.id}>
@@ -319,7 +320,7 @@ export function VendorWorkspace({
                 {o.kind} · {money(o.price)} · {o.leadHours}h lead time
               </p>
               <p>
-                Expires {lagosDate(o.expiresAt)} · round {o.rounds}/3
+                Expires {localDate(o.expiresAt)} · round {o.rounds}/3
               </p>
               {o.counterPrice && (
                 <>
@@ -407,7 +408,7 @@ export function VendorWorkspace({
                   <Status>{p.status}</Status>
                 </div>
                 <p>
-                  {p.id} · {lagosDate(p.createdAt)}
+                  {p.id} · {localDate(p.createdAt)}
                 </p>
               </section>
             ))}
@@ -483,6 +484,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 function InventoryProduct({ product: p }: { product: Product }) {
+  const { money, currency } = useMarket();
   const { send } = useApp();
   const [editing, setEditing] = useState(false);
   return (
@@ -525,7 +527,7 @@ function InventoryProduct({ product: p }: { product: Product }) {
                     action: "stock",
                     variantId: v.id,
                     stock: Number(f.get("stock")),
-                    price: Number(f.get("price")) * 100,
+                    price: Number(f.get("price")),
                   });
                 }}
               >
@@ -536,11 +538,10 @@ function InventoryProduct({ product: p }: { product: Product }) {
                   min={v.reserved}
                   defaultValue={v.stock}
                 />
-                <input
-                  aria-label={"Price " + v.size + " (₦)"}
+                <MoneyInput
+                  aria-label={"Price " + v.size + " (" + currency + ")"}
                   name="price"
-                  type="number"
-                  defaultValue={p.price / 100}
+                  defaultMinor={p.price}
                 />
                 <button className="chip" type="submit">
                   Save
@@ -562,6 +563,7 @@ function InventoryProduct({ product: p }: { product: Product }) {
   );
 }
 function NewProduct({ done }: { done: () => void }) {
+ const { currency } = useMarket();
   const { send, upload } = useApp();
   const [media, setMedia] = useState("demo:piece-1-3");
   const [pricingModel, setPricingModel] = useState<"commission" | "fixed">(
@@ -577,11 +579,11 @@ function NewProduct({ done }: { done: () => void }) {
           name: String(f.get("name")),
           category: f.get("category") as "Jeans",
           colour: String(f.get("colour")),
-          price: Number(f.get("price")) * 100,
-          floor: Number(f.get("floor")) * 100,
+          price: Number(f.get("price")),
+          floor: Number(f.get("floor")),
           pricingModel,
           vendorNet:
-            pricingModel === "fixed" ? Number(f.get("net")) * 100 : undefined,
+            pricingModel === "fixed" ? Number(f.get("net")) : undefined,
           negotiationEnabled: f.get("negotiation") === "on",
           chart: String(f.get("chart")),
           sizeSystem: String(f.get("system")),
@@ -618,13 +620,11 @@ function NewProduct({ done }: { done: () => void }) {
         </select>
       </Field>
       {pricingModel === "fixed" && (
-        <Field label="Agreed private supplier net per piece (₦)">
-          <input
+        <Field label={`Agreed private supplier net per piece (${currency})`}>
+          <MoneyInput
             name="net"
-            type="number"
-            min={1}
             required
-            defaultValue={24000}
+            defaultMinor={2400000}
           />
         </Field>
       )}
@@ -651,22 +651,18 @@ function NewProduct({ done }: { done: () => void }) {
         <Field label="Colour">
           <input name="colour" required defaultValue="Dark denim" />
         </Field>
-        <Field label="Retail price (₦)">
-          <input
+        <Field label={`Retail price (${currency})`}>
+          <MoneyInput
             name="price"
-            type="number"
             required
-            min={1}
-            defaultValue={30000}
+            defaultMinor={3000000}
           />
         </Field>
-        <Field label="Private authorised floor (₦)">
-          <input
+        <Field label={`Private authorised floor (${currency})`}>
+          <MoneyInput
             name="floor"
-            type="number"
             required
-            min={1}
-            defaultValue={27000}
+            defaultMinor={2700000}
           />
         </Field>
         <Field label="Size system">
@@ -731,6 +727,7 @@ function OfferForm({
   products: Product[];
   done: () => void;
 }) {
+ const { currency } = useMarket();
   const { send, upload } = useApp();
   const [pid, setPid] = useState(
       products.find((p) =>
@@ -755,7 +752,7 @@ function OfferForm({
             productId: pid,
             variantId: String(f.get("variant")),
             kind: f.get("kind") as "Similar",
-            price: Number(f.get("price")) * 100,
+            price: Number(f.get("price")),
             quantity: Number(f.get("quantity")),
             leadHours: Number(f.get("lead")),
             expiresHours: Number(f.get("expiry")),
@@ -800,13 +797,11 @@ function OfferForm({
         <Field label="Quantity">
           <input name="quantity" type="number" min={1} defaultValue={1} />
         </Field>
-        <Field label="Total retail price per piece (₦)">
-          <input
+        <Field label={`Total retail price per piece (${currency})`}>
+          <MoneyInput
             key={"price" + pid}
             name="price"
-            type="number"
-            min={1}
-            defaultValue={p.price / 100}
+            defaultMinor={p.price}
           />
         </Field>
         <Field label="Lead time (hours)">
@@ -856,6 +851,7 @@ function OfferForm({
   );
 }
 function VendorLine({ line: l }: { line: OrderLine }) {
+  const { money } = useMarket();
   const { send, upload } = useApp();
   const [confirmed, setConfirmed] = useState(false),
     [evidence, setEvidence] = useState("demo:ordered-variant-capture");
@@ -941,6 +937,7 @@ function VendorLine({ line: l }: { line: OrderLine }) {
   );
 }
 function VendorApplication({ vendor: v }: { vendor: Vendor }) {
+  const { localDate } = useMarket();
   const { send, upload } = useApp();
   const [evidence, setEvidence] = useState("demo:guided-inventory-capture");
   return (
@@ -977,7 +974,8 @@ function VendorApplication({ vendor: v }: { vendor: Vendor }) {
           void send({
             action: "onboardVendor",
             name: String(f.get("name")),
-            city: f.get("city") as "Lagos",
+            city: String(f.get("city")),
+              country: String(f.get("country")),
             kind: f.get("kind") as "Tailor",
             challenge: String(f.get("challenge")),
             evidence,
@@ -989,12 +987,7 @@ function VendorApplication({ vendor: v }: { vendor: Vendor }) {
           <input name="name" defaultValue={v.name} required />
         </Field>
         <div className="form-grid">
-          <Field label="Pickup city">
-            <select name="city" defaultValue={v.city}>
-              <option>Lagos</option>
-              <option>Ibadan</option>
-            </select>
-          </Field>
+          <LocationFields country={v.country} city={v.city} cityLabel="Pickup city" />
           <Field label="Seller type">
             <select name="kind" defaultValue={v.kind}>
               {["Stockist", "Home seller", "Sourcing agent", "Tailor"].map(
@@ -1015,7 +1008,7 @@ function VendorApplication({ vendor: v }: { vendor: Vendor }) {
         </button>
         {v.challengeExpiresAt && (
           <p className="small-note">
-            Code expires {lagosDate(v.challengeExpiresAt)}. Include it in the
+            Code expires {localDate(v.challengeExpiresAt)}. Include it in the
             guided capture.
           </p>
         )}
@@ -1068,6 +1061,7 @@ function VendorApplication({ vendor: v }: { vendor: Vendor }) {
   );
 }
 function Logistics({ hub }: { hub: boolean }) {
+  const { localDate } = useMarket();
   const { data, send } = useApp();
   const parcels = data.orders.flatMap((o) =>
     o.packages.map((p) => ({ ...p, order: o })),
@@ -1166,7 +1160,7 @@ function Logistics({ hub }: { hub: boolean }) {
             {p.scans.map((s) => (
               <p key={s.id}>
                 <Check size={14} />
-                {s.kind.replaceAll("_", " ")} · {lagosDate(s.at)}
+                {s.kind.replaceAll("_", " ")} · {localDate(s.at)}
               </p>
             ))}
           </div>
@@ -1176,6 +1170,7 @@ function Logistics({ hub }: { hub: boolean }) {
   );
 }
 function Operations({ support }: { support: boolean }) {
+  const { money, localDate } = useMarket();
   const { data, send } = useApp();
   const [tab, setTab] = useState(support ? "Cases" : "Overview"),
     [review, setReview] = useState<Vendor | null>(null),
@@ -1261,7 +1256,7 @@ function Operations({ support }: { support: boolean }) {
             <section className="surface">
               <h3>Controllable demo clock</h3>
               <p>
-                Now {lagosDate(data.now)}. Advancing runs reservation expiry,
+                Now {localDate(data.now)}. Advancing runs reservation expiry,
                 request matching, offer expiry and eligible settlements.
               </p>
               <div className="inline-actions">
@@ -1596,7 +1591,7 @@ function Operations({ support }: { support: boolean }) {
               <tbody>
                 {data.audit.map((a) => (
                   <tr key={a.id}>
-                    <td>{lagosDate(a.at)}</td>
+                    <td>{localDate(a.at)}</td>
                     <td>{a.actorId}</td>
                     <td>{a.action}</td>
                     <td>
