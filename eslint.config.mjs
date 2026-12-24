@@ -10,7 +10,7 @@ export default defineConfig([
       "node_modules/**",
       "references/**",
       "outfynd-codex/**",
-      "apps/web/next-env.d.ts",
+      "apps/*/next-env.d.ts",
     ],
   },
   ...nextVitals,
@@ -21,7 +21,7 @@ export default defineConfig([
       "node_modules/**",
       "references/**",
       "outfynd-codex/**",
-      "apps/web/next-env.d.ts",
+      "apps/*/next-env.d.ts",
     ],
     rules: {
       "@next/next/no-img-element": "off",
@@ -33,5 +33,5 @@ export default defineConfig([
       ],
     },
   },
-  { settings: { next: { rootDir: "apps/web/" } } },
+  { settings: { next: { rootDir: ["apps/web/", "apps/seller/"] } } },
 ]);

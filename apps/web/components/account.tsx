@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   ChevronRight,
   Settings,
-  ShieldCheck,
   RefreshCw,
   Check,
   LogOut,
@@ -143,31 +142,6 @@ export function Profile() {
               <ArrowUpRight size={18} />
             </button>
           )}
-          {u && ["buyer", "creator"].includes(u.role) && (
-            <button
-              onClick={async () => {
-                if (await send({ action: "becomeVendor" })) go("/workspace");
-              }}
-            >
-              <ShieldCheck />
-              <span>
-                <b>Apply as a seller</b>
-                <small>Create a storefront and complete verification</small>
-              </span>
-              <ArrowUpRight size={18} />
-            </button>
-          )}
-          {u &&
-            ["vendor", "admin", "support", "rider", "hub"].includes(u.role) && (
-              <button onClick={() => go("/workspace")}>
-                <ShieldCheck />
-                <span>
-                  <b>Open {u.role} workspace</b>
-                  <small>Tasks, records and audit history</small>
-                </span>
-                <ArrowUpRight size={18} />
-              </button>
-            )}
         </div>
         {u?.role === "creator" && (
           <div className="earnings-card">
@@ -238,8 +212,7 @@ export function Profile() {
           <div className="demo-panel">
             <span className="eyebrow">EXPLORE THE LOCAL DEMO</span>
             <p>
-              Switch accounts to follow an order from shopper to seller, rider,
-              hub and operations.
+              Try the shopping and creator journeys with another demo account.
             </p>
             <button className="secondary" onClick={() => setSwitcher(true)}>
               Switch demo account
@@ -385,12 +358,6 @@ export function Profile() {
                 onClick={async () => {
                   if (await send({ action: "demoLogin", userId: a.id })) {
                     setSwitcher(false);
-                    if (
-                      ["vendor", "admin", "support", "rider", "hub"].includes(
-                        a.role,
-                      )
-                    )
-                      go("/workspace");
                   }
                 }}
               >

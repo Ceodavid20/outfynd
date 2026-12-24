@@ -36,12 +36,12 @@ export default function Workspaces() {
   if (!role || !["vendor", "admin", "support", "rider", "hub"].includes(role))
     return (
       <>
-        <Header title="Workspace" back />
+        <Header title="Workspace" bag={false} />
         <Empty
           title="A workspace for every role"
-          detail="Open Profile and select a demo vendor, operations, rider or hub account."
-          action="Open Profile"
-          path="/profile"
+          detail="Sign in with your business account to continue."
+          action="Sign in"
+          path="/login"
         />
       </>
     );
@@ -59,12 +59,9 @@ export default function Workspaces() {
                   ? "Rider tasks"
                   : "Hub workspace"
         }
-        back
+        bag={false}
       >
-        <IconButton
-          label="Switch role in Profile"
-          onClick={() => go("/profile")}
-        >
+        <IconButton label="Business account" onClick={() => go("/account")}>
           <RefreshCw size={20} />
         </IconButton>
       </Header>
@@ -81,12 +78,22 @@ export default function Workspaces() {
     </>
   );
 }
-function VendorWorkspace() {
+export function VendorWorkspace({
+  activeTab,
+  onTabChange,
+  showTabs = true,
+}: {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+  showTabs?: boolean;
+} = {}) {
   const { data, send } = useApp();
   const vendor = data.vendors.find((v) => v.ownerId === data.user?.id);
-  const [tab, setTab] = useState("Overview"),
+  const [localTab, setLocalTab] = useState("Overview"),
     [newProduct, setNewProduct] = useState(false),
     [offer, setOffer] = useState<FitRequest | null>(null);
+  const tab = activeTab ?? localTab,
+    setTab = onTabChange ?? setLocalTab;
   if (!vendor)
     return (
       <p className="padded">No vendor application is linked to this account.</p>
@@ -117,18 +124,20 @@ function VendorWorkspace() {
           </span>
         </div>
       </div>
-      <div className="workspace-tabs">
-        {tabs.map((t) => (
-          <button
-            className="chip"
-            key={t}
-            aria-pressed={tab === t}
-            onClick={() => setTab(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      {showTabs && (
+        <div className="workspace-tabs">
+          {tabs.map((t) => (
+            <button
+              className="chip"
+              key={t}
+              aria-pressed={tab === t}
+              onClick={() => setTab(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="workspace-body">
         {vendor.status !== "approved" && (
           <div className="change-alert">

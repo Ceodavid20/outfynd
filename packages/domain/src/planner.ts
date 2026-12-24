@@ -11,6 +11,7 @@ type Candidate = {
   quantity: number;
   regionId: string;
   exact: boolean;
+  visualRank: number;
 };
 export function planBasket(
   request: FitRequest,
@@ -25,6 +26,10 @@ export function planBasket(
     (new Date(request.deadline).getTime() - new Date(now).getTime()) / 3600000;
   let combinations: Candidate[][] = [[]];
   for (const region of request.regions) {
+    const visualMatches = request.matches.filter(
+      (match) =>
+        match.regionId === region.id && match.reason.startsWith("Local CLIP"),
+    );
     const candidates: Candidate[] = inventory
       .filter(
         (p) =>
@@ -52,6 +57,9 @@ export function planBasket(
             quantity: region.quantity,
             regionId: region.id,
             exact,
+            visualRank: visualMatches.some((match) => match.productId === p.id)
+              ? visualMatches.findIndex((match) => match.productId === p.id)
+              : 10000,
           }));
       })
       .sort((a, b) => a.product.price - b.product.price)
@@ -104,6 +112,8 @@ export function planBasket(
       leadHours,
       sellers: new Set(combo.map((p) => p.product.vendorId)).size,
       exact: combo.filter((p) => p.exact).length,
+      visualRank: combo.reduce((n, p) => n + p.visualRank, 0),
+      hasVisual: combo.some((p) => p.visualRank < 10000),
       reliability: combo.reduce(
         (n, p) => n + Math.min(200, allowed.get(p.product.vendorId)!.completed),
         0,
@@ -115,7 +125,9 @@ export function planBasket(
       key === "fastest"
         ? a.leadHours - b.leadHours || a.total - b.total
         : key === "closest"
-          ? b.exact - a.exact || a.total - b.total
+          ? b.exact - a.exact ||
+            a.visualRank - b.visualRank ||
+            a.total - b.total
           : a.total - b.total ||
             a.sellers - b.sellers ||
             b.reliability - a.reliability,
@@ -130,7 +142,9 @@ export function planBasket(
             ? "Best delivered value"
             : key === "fastest"
               ? "Fastest basket"
-              : "Closest catalogue match",
+              : best.hasVisual
+                ? "Closest visual match"
+                : "Closest catalogue match",
         items: best.combo.map((c) => ({
           productId: c.product.id,
           variantId: c.variantId,
@@ -142,7 +156,7 @@ export function planBasket(
         total: best.total,
         vendors: best.sellers,
         leadHours: best.leadHours,
-        reason: `${best.sellers} approved seller${best.sellers === 1 ? "" : "s"}; sizes and stock checked. ${best.exact}/${best.combo.length} known catalogue fixture identities. ${key === "fastest" ? "Ranks preparation and simulated route time." : key === "closest" ? "Ranks corroborated fixture identity before delivered cost." : "Ranks total delivered cost, then fewer sellers and synthetic delivery history."} No sponsored ranking.`,
+        reason: `${best.sellers} approved seller${best.sellers === 1 ? "" : "s"}; sizes and stock checked. ${best.exact}/${best.combo.length} known catalogue fixture identities. ${key === "fastest" ? "Ranks preparation and simulated route time." : key === "closest" ? "Ranks corroborated fixture identity, then reviewed local visual suggestions, then delivered cost. Visual similarity does not verify identity or fit." : "Ranks total delivered cost, then fewer sellers and synthetic delivery history."} No sponsored ranking.`,
       },
     ];
   });

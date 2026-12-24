@@ -5,21 +5,39 @@ import {
   type Page,
 } from "@playwright/test";
 const origin = "http://127.0.0.1:3100";
+const sellerOrigin = "http://127.0.0.1:3101";
+const websites = new WeakMap<APIRequestContext, string>();
+const site = (request: APIRequestContext) => websites.get(request) || origin;
 async function command(request: APIRequestContext, body: unknown) {
-  return request.post("/api/command", {
-    headers: { Origin: origin },
+  const input = body as { action: string; userId?: string };
+  if (input.action === "demoLogin")
+    websites.set(
+      request,
+      /^(vendor-|admin$|support$|rider$|hub$)/.test(input.userId || "")
+        ? sellerOrigin
+        : origin,
+    );
+  return request.post(site(request) + "/api/command", {
+    headers: { Origin: site(request) },
     data: body,
   });
+}
+async function get(request: APIRequestContext, path: string) {
+  return request.get(site(request) + path);
+}
+async function go(page: Page, path: string) {
+  return page.goto(site(page.request) + path);
 }
 async function login(page: Page, userId = "david") {
   expect(
     (await command(page.request, { action: "demoLogin", userId })).ok(),
   ).toBeTruthy();
 }
+
 test("guest opens directly on a full-colour look, signs in, follows, saves and buys only W34 jeans", async ({
   page,
 }) => {
-  await page.goto("/");
+  await go(page, "/");
   const first = page.locator(".look-slide").first();
   await expect(first.getByRole("button", { name: "Get this fit" })).toHaveText(
     "Get this fit · ₦118,000",
@@ -40,7 +58,7 @@ test("guest opens directly on a full-colour look, signs in, follows, saves and b
   await expect(
     page.getByRole("button", { name: "Open Kola Ade’s look" }),
   ).toBeVisible();
-  await page.goto("/");
+  await go(page, "/");
   await page
     .locator(".look-slide")
     .first()
@@ -69,7 +87,7 @@ test("whole fit totals, sneakers removal, persistent size selection and ₦124,5
   page,
 }) => {
   await login(page, "amaka");
-  await page.goto("/look/look-1");
+  await go(page, "/look/look-1");
   await expect(page.getByTestId("shop-subtotal")).toHaveText("₦118,000");
   await page
     .getByRole("button", { name: "Remove Low-top sneakers", exact: true })
@@ -109,7 +127,7 @@ test("creator publishes an original tagged fixture and contact details are rejec
   page,
 }) => {
   await login(page, "creator-1");
-  await page.goto("/post");
+  await go(page, "/post");
   await page
     .getByLabel("Look title", { exact: true })
     .fill("My original city look");
@@ -163,7 +181,7 @@ test("creator publishes an original tagged fixture and contact details are rejec
   await page.getByLabel(/I own this original image/).check();
   await page.getByRole("button", { name: "Publish tagged look" }).click();
   await expect(page).toHaveURL("/");
-  const state = await (await page.request.get("/api/state")).json();
+  const state = await (await get(page.request, "/api/state")).json();
   expect(
     state.looks.some(
       (l: { title: string }) => l.title === "My original city look",
@@ -191,7 +209,7 @@ test("private photo request crops are restricted; approved vendor submits a priv
   page,
 }) => {
   await login(page);
-  await page.goto("/find");
+  await go(page, "/find");
   await page
     .getByLabel("Private reference photograph", { exact: true })
     .setInputFiles("apps/web/public/images/look-1.webp");
@@ -199,17 +217,18 @@ test("private photo request crops are restricted; approved vendor submits a priv
     "src",
     /api\/media/,
   );
+  await page.getByLabel("Size, with system", { exact: true }).fill("W34 / L32");
   await page.getByRole("button", { name: "Fynd my pieces" }).click();
   await expect(
     page.getByRole("heading", { name: "My fit requests", exact: true }),
   ).toBeVisible();
-  let state = await (await page.request.get("/api/state")).json();
+  let state = await (await get(page.request, "/api/state")).json();
   const request = state.requests[0];
   expect(request.regions[0].mediaId).toBeTruthy();
   const original = request.mediaId;
   expect(request.status).toBe("review");
   await login(page, "admin");
-  const ops = await (await page.request.get("/api/state")).json();
+  const ops = await (await get(page.request, "/api/state")).json();
   const privacyReview = ops.tickets.find(
     (t: { type: string; targetId: string }) =>
       t.type === "Request privacy review" && t.targetId === request.id,
@@ -226,11 +245,13 @@ test("private photo request crops are restricted; approved vendor submits a priv
     ).ok(),
   ).toBeTruthy();
   await login(page, "vendor-pending");
-  state = await (await page.request.get("/api/state")).json();
+  state = await (await get(page.request, "/api/state")).json();
   expect(state.requests).toHaveLength(0);
-  expect((await page.request.get("/api/media/" + original)).status()).toBe(404);
+  expect((await get(page.request, "/api/media/" + original)).status()).toBe(
+    404,
+  );
   await login(page, "vendor-lagos");
-  state = await (await page.request.get("/api/state")).json();
+  state = await (await get(page.request, "/api/state")).json();
   const vendorRequest = state.requests.find(
     (r: { id: string }) => r.id === request.id,
   );
@@ -239,11 +260,13 @@ test("private photo request crops are restricted; approved vendor submits a priv
   expect(vendorRequest.mediaId).toBeUndefined();
   expect(
     (
-      await page.request.get("/api/media/" + vendorRequest.regions[0].mediaId)
+      await get(page.request, "/api/media/" + vendorRequest.regions[0].mediaId)
     ).ok(),
   ).toBeTruthy();
-  expect((await page.request.get("/api/media/" + original)).status()).toBe(404);
-  await page.goto("/workspace");
+  expect((await get(page.request, "/api/media/" + original)).status()).toBe(
+    404,
+  );
+  await go(page, "/workspace");
   await page.getByRole("button", { name: "Requests", exact: true }).click();
   await page
     .getByRole("button", { name: "Submit structured offer" })
@@ -263,10 +286,10 @@ test("private photo request crops are restricted; approved vendor submits a priv
     "Private structured offer submitted",
   );
   await login(page, "amaka");
-  state = await (await page.request.get("/api/state")).json();
+  state = await (await get(page.request, "/api/state")).json();
   expect(state.offers).toHaveLength(0);
   await login(page);
-  state = await (await page.request.get("/api/state")).json();
+  state = await (await get(page.request, "/api/state")).json();
   expect(state.offers).toHaveLength(1);
   expect(state.offers[0].kind).toBe("Similar");
 });
@@ -274,15 +297,17 @@ test("paid order crosses seller, rider and hub workspaces; one wrong-size claim 
   page,
 }) => {
   await login(page, "amaka");
-  const initial = await (await page.request.get("/api/state")).json();
+  const initial = await (await get(page.request, "/api/state")).json();
   const order = initial.orders.find(
     (o: { status: string }) => o.status === "paid",
   );
   expect(order).toBeTruthy();
   for (const user of ["vendor-lagos", "vendor-shoes"]) {
     await login(page, user);
-    await page.goto("/workspace");
+    await go(page, "/workspace");
     await page.getByRole("button", { name: "Fulfilment", exact: true }).click();
+    await expect(page).toHaveURL(sellerOrigin + "/fulfilment");
+    await expect(page.locator(".vendor-line").first()).toBeVisible();
     for (const task of await page.locator(".vendor-line").all()) {
       await task.getByRole("checkbox").check();
       await task
@@ -293,8 +318,8 @@ test("paid order crosses seller, rider and hub workspaces; one wrong-size claim 
   }
   async function scan(userId: string, event: string) {
     await login(page, userId);
-    await page.goto("/workspace");
-    const state = await (await page.request.get("/api/state")).json();
+    await go(page, "/workspace");
+    const state = await (await get(page.request, "/api/state")).json();
     for (const parcel of state.orders.find(
       (o: { id: string }) => o.id === order.id,
     ).packages) {
@@ -316,7 +341,7 @@ test("paid order crosses seller, rider and hub workspaces; one wrong-size claim 
   await scan("hub", "consolidated");
   await scan("rider", "dispatched");
   await login(page, "amaka");
-  await page.goto("/orders/" + order.id);
+  await go(page, "/orders/" + order.id);
   await page.getByRole("button", { name: "Acknowledge delivery" }).click();
   await page
     .getByLabel("Receipt code", { exact: true })
@@ -341,9 +366,9 @@ test("paid order crosses seller, rider and hub workspaces; one wrong-size claim 
   await page.getByRole("button", { name: "Open an item case" }).click();
   await expect(page.locator(".case-summary")).toContainText("Wrong size label");
   await login(page, "admin");
-  await page.goto("/workspace");
+  await go(page, "/workspace");
   await page.getByRole("button", { name: "+49 hours", exact: true }).click();
-  let state = await (await page.request.get("/api/state")).json();
+  let state = await (await get(page.request, "/api/state")).json();
   expect(state.payouts).toHaveLength(3);
   await page.getByRole("button", { name: "Cases", exact: true }).click();
   await page
@@ -360,14 +385,14 @@ test("paid order crosses seller, rider and hub workspaces; one wrong-size claim 
   await page.getByRole("button", { name: "Record resolution" }).click();
   await expect(page.getByRole("status")).toContainText("Resolution saved");
   await login(page, "creator-1");
-  await page.goto("/profile");
+  await go(page, "/profile");
   await expect(
     page
       .locator(".earnings-grid > div")
       .filter({ hasText: "available" })
       .locator("b"),
   ).toHaveText("₦1,600");
-  state = await (await page.request.get("/api/state")).json();
+  state = await (await get(page.request, "/api/state")).json();
   expect(
     state.rewards.filter((r: { status: string }) => r.status === "reversed"),
   ).toHaveLength(1);
@@ -419,7 +444,7 @@ test("two buyer sessions concurrently reserve the last variant: exactly one chec
 test("Explore preserves query and filters across look navigation and back", async ({
   page,
 }) => {
-  await page.goto("/explore?q=Kola&cat=Streetwear");
+  await go(page, "/explore?q=Kola&cat=Streetwear");
   await expect(
     page.getByRole("searchbox", { name: "Search looks or pieces" }),
   ).toHaveValue("Kola");
@@ -435,11 +460,115 @@ test("Explore preserves query and filters across look navigation and back", asyn
     page.getByRole("button", { name: "Streetwear", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 });
+test("creator profiles, public bios and attributed reposts preserve original credit; blocking can be undone", async ({
+  page,
+}) => {
+  await login(page, "creator-2");
+  await go(page, "/profile");
+  await page.getByRole("button", { name: "Edit profile", exact: true }).click();
+  await page
+    .getByLabel("Public creator bio (optional)", { exact: true })
+    .fill("Colour and everyday elegance, from Lagos.");
+  await page.getByRole("button", { name: "Save profile", exact: true }).click();
+  await go(page, "/look/look-1");
+  await page
+    .getByRole("button", { name: "Original by Kola Ade", exact: false })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Kola Ade", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Repost this look", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Original look by Kola Ade",
+  );
+  await page
+    .getByLabel("Your repost note (optional)", { exact: true })
+    .fill("Love the shape of this jacket. Original inspiration by Kola.");
+  await page
+    .getByRole("button", { name: "Publish attributed repost", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Teni Ojo", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Colour and everyday elegance, from Lagos.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Attributed reposts", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Shop Ivory in the city", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".creator-look-grid")).toContainText(
+    "Original by Kola Ade",
+  );
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Attributed reposts", exact: true })
+    .click();
+  await expect(page.locator(".repost-note")).toContainText(
+    "Original inspiration by Kola.",
+  );
+  await page.locator(".creator-page").evaluate((el) => (el.scrollTop = 0));
+  await page.screenshot({ path: "docs/screenshots/creator-mobile.png" });
+  for (const size of [
+    { width: 320, height: 740 },
+    { width: 430, height: 932 },
+    { width: 1440, height: 1000 },
+  ]) {
+    await page.setViewportSize(size);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  }
+  await page.screenshot({ path: "docs/screenshots/creator-desktop.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, "david");
+  await go(page, "/creators/creator-2");
+  await page
+    .getByRole("button", { name: "Follow Teni Ojo", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Following", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Block", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Block creator", exact: true })
+    .click();
+  await expect(page).toHaveURL("/explore");
+  const blocked = await (await get(page.request, "/api/state")).json();
+  expect(
+    blocked.creators.some((p: { id: string }) => p.id === "creator-2"),
+  ).toBeFalsy();
+  expect(blocked.following).not.toContain("creator-2");
+  await go(page, "/profile");
+  await page
+    .getByRole("button", { name: "Blocked profiles", exact: false })
+    .click();
+  await page
+    .getByRole("button", { name: "Unblock Teni Ojo", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "You haven’t blocked any profiles.",
+  );
+  expect(
+    (await (await get(page.request, "/api/state")).json()).creators.some(
+      (p: { id: string }) => p.id === "creator-2",
+    ),
+  ).toBeTruthy();
+});
 test("private saved collections survive refresh, support edits and keep looks after deletion", async ({
   page,
 }) => {
   await login(page, "david");
-  const state = await (await page.request.get("/api/state")).json();
+  const state = await (await get(page.request, "/api/state")).json();
   if (!state.saved.includes("look-2"))
     expect(
       (
@@ -450,7 +579,7 @@ test("private saved collections survive refresh, support edits and keep looks af
         })
       ).ok(),
     ).toBeTruthy();
-  await page.goto("/saved");
+  await go(page, "/saved");
   await page
     .getByRole("button", { name: "New collection", exact: true })
     .click();
@@ -479,9 +608,24 @@ test("private saved collections survive refresh, support edits and keep looks af
   await expect(
     page.getByRole("button", { name: "Open Teni Ojo’s look", exact: true }),
   ).toBeVisible();
+  await page.screenshot({ path: "docs/screenshots/collections-mobile.png" });
+  for (const size of [
+    { width: 320, height: 740 },
+    { width: 430, height: 932 },
+    { width: 1440, height: 1000 },
+  ]) {
+    await page.setViewportSize(size);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  }
+  await page.screenshot({ path: "docs/screenshots/collections-desktop.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
   const id = new URL(page.url()).searchParams.get("collection")!;
   await login(page, "amaka");
-  const other = await (await page.request.get("/api/state")).json();
+  const other = await (await get(page.request, "/api/state")).json();
   expect(
     other.collections.some((c: { id: string }) => c.id === id),
   ).toBeFalsy();
@@ -537,7 +681,7 @@ test("private saved collections survive refresh, support edits and keep looks af
     page.getByRole("button", { name: "Open Teni Ojo’s look", exact: true }),
   ).toBeVisible();
   expect(
-    (await (await page.request.get("/api/state")).json()).collections.some(
+    (await (await get(page.request, "/api/state")).json()).collections.some(
       (c: { id: string }) => c.id === id,
     ),
   ).toBeFalsy();
@@ -551,7 +695,7 @@ test("small, large mobile and desktop screens retain visible CTA, usable rings a
     { width: 1440, height: 1000 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/");
+    await go(page, "/");
     const first = page.locator(".look-slide").first();
     await expect(
       first.getByRole("button", { name: "Get this fit" }),

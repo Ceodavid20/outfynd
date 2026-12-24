@@ -5,9 +5,8 @@ The local web demo implements the main shopping, private-request, seller, fulfil
 ## Product work still outstanding
 
 - Expo React Native / Expo Router clients. The reusable TypeScript domain and request contracts are ready; the executable client here is the responsive PWA.
-- Rich creator profile pages, named collections and a repost editor. Creators can now position each tagged product ring before publishing, using photo taps, dragging, arrow keys or percentage controls. The local demo also has private saves/likes, follows, blocking and original-creator attribution records.
 - Full fit-exchange and replacement dispatch loops, return-label capture, interstate carrier legs across separate Lagos and Ibadan hubs, inspections and payout-destination change / reverification screens. Current handovers use one assigned rider and hub, and those follow-up cases remain platform-reviewed.
-- Automated OCR/QR/contact detection and image embeddings. Uploaded public/commercial content requires a human review; unknown inspiration uses manual tags. No unsupported live vision result or confidence score is shown.
+- Automated OCR/QR/contact detection, garment segmentation, fashion-specific model evaluation and broader category support. Local OWL-ViT detection and CLIP image embeddings are implemented; public/commercial uploads still require human review. Colour and garment suggestions need buyer confirmation, and product identity remains unverified.
 - Automated creator referral-ring investigation, evidence similarity/reuse detection and a qualified-tier review beyond the configurable local trust/cap examples. Current fraud and verification concerns can be routed to audited human support/moderation.
 - Optional styling, wardrobes, Build/Complete my fit editors, vendor plans, staff/store permissions, bulk CSV uploads, cohort-safe demand insights, sponsorships, campaigns and bulk procurement. Feature flags keep unimplemented modules out of primary navigation. Saved searches and relevant restock alerts are implemented.
 - Full offline browsing after a cold refresh. Public assets and a reconnect screen are cached; authoritative stock, orders and payments require the local server. Requests keep local drafts and the server bag survives refresh.
@@ -21,3 +20,12 @@ The local web demo implements the main shopping, private-request, seller, fulfil
 - Accessibility audit with assistive technologies and native-device performance/network testing. Automated browser checks cover 320px, 390px, 430px and desktop layouts, but that is not a full device certification.
 
 The next session should start from the recorded checks in PROGRESS.md, preserve the working local journeys, and address these items as distinct verified modules. No service account, paid integration or deployment is required to inspect the present demo.
+
+## Completed since the first local demo
+
+- Creator product-ring placement with photo taps, dragging, keyboard controls and saved photo-relative coordinates.
+- Private named collections in Saved: create, rename, group looks, remove membership and delete a group while keeping saved looks. Other accounts, vendors and reviewers cannot access the owner's private collections.
+- Public creator pages with opt-in bios, city, styles, original/repost galleries and recorded follower counts. Preferences, measurements, likes and collections stay private. Reporting, blocking and unblocking are available.
+- Attributed repost editor: the server preserves the original photo, tags, marker positions and reward recipient across reposts. Duplicate reposts are deduplicated, contact solicitations are rejected, and hiding the original hides its reposts from discovery.
+- Local private-photo AI: pinned CPU models, reviewable crops and colours, similar inventory photos, confirmed-size filtering and visual basket ordering. Model files must be installed once; see [AI.md](AI.md).
+- Separate shopper and seller Next.js websites, with website-specific sessions, business registration, role-filtered demo accounts and server-side command restrictions. The shopper workspace route is removed.

@@ -4,27 +4,50 @@ import { spawn } from "node:child_process";
 const folder = resolve(process.cwd(), ".data/e2e");
 rmSync(folder, { recursive: true, force: true });
 mkdirSync(folder, { recursive: true });
-const child = spawn(
-  process.execPath,
-  [
-    "node_modules/next/dist/bin/next",
-    "dev",
-    "apps/web",
-    "--hostname",
-    "127.0.0.1",
-    "--port",
-    "3100",
-  ],
-  {
-    stdio: "inherit",
-    env: {
-      ...process.env,
-      OUTFYND_E2E: "1",
-      OUTFYND_MODE: "demo",
-      OUTFYND_DATA_DIR: folder,
+const children = [
+  ["apps/web", "shopper", "3100"],
+  ["apps/seller", "seller", "3101"],
+].map(([app, portal, port]) =>
+  spawn(
+    process.execPath,
+    [
+      "node_modules/next/dist/bin/next",
+      "dev",
+      app,
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      port,
+    ],
+    {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        OUTFYND_E2E: "1",
+        OUTFYND_MODE: "demo",
+        OUTFYND_PORTAL: portal,
+        OUTFYND_DATA_DIR: folder,
+      },
     },
-  },
+  ),
 );
-for (const signal of ["SIGTERM", "SIGINT"] as const)
-  process.on(signal, () => child.kill(signal));
-child.on("exit", (code) => process.exit(code ?? 0));
+let closing = false;
+function close(signal: NodeJS.Signals = "SIGTERM") {
+  if (closing) return;
+  closing = true;
+  for (const child of children) child.kill(signal);
+}
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => close(signal));
+for (const child of children) {
+  child.on("error", () => {
+    process.exitCode = 1;
+    close();
+  });
+  child.on("exit", (code) => {
+    if (!closing) {
+      process.exitCode = code ?? 1;
+      close();
+    }
+  });
+}

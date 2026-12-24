@@ -7,6 +7,7 @@ import {
 import { Store, parse, json } from "./database";
 import { seed, passwordHash } from "./seed";
 import { planBasket } from "./planner";
+import { sameRegion, type PersistedAIResult } from "./ai";
 import {
   allocation,
   deliveryQuote,
@@ -114,19 +115,21 @@ export class Marketplace {
     if (!row) this.fail("Account not found", 404);
     return { ...parse<User>(row.data), role: row.role as Role };
   }
-  actor(token?: string): User | null {
+  actor(token?: string, portal?: "shopper" | "seller"): User | null {
     if (!token) return null;
     const row = this.store.get<{ user_id: string }>(
-      "SELECT user_id FROM sessions WHERE token=? AND expires_at>?",
+      "SELECT user_id FROM sessions WHERE token=? AND expires_at>?" +
+        (portal ? " AND portal=?" : ""),
       token,
       new Date().toISOString(),
+      ...(portal ? [portal] : []),
     );
     return row ? this.user(row.user_id) : null;
   }
   session(userId: string) {
     const token = randomBytes(32).toString("hex");
     this.store.run(
-      "INSERT INTO sessions VALUES(?,?,?)",
+      "INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)",
       token,
       userId,
       new Date(Date.now() + 86400000).toISOString(),
@@ -515,7 +518,7 @@ export class Marketplace {
       if (job.kind === "match") {
         const r = this.request(parse<{ id: string }>(job.data).id);
         if (r.status === "open") {
-          r.matches = matchingAdapter.match(r, this.inventory());
+          r.matches = this.requestMatches(r);
           this.store.run(
             "UPDATE requests SET data=? WHERE id=?",
             json(r),
@@ -807,6 +810,8 @@ export class Marketplace {
               buyerId: undefined,
               budget: undefined,
               mediaId: undefined,
+              aiAnalysisId: undefined,
+              aiModel: undefined,
               regions: r.regions.map((region) => ({
                 ...region,
                 mediaId: region.mediaId,
@@ -1075,7 +1080,7 @@ export class Marketplace {
         this.fail("Email or password is incorrect.", 401);
       return { session: this.session(row.id) };
     }
-    if (c.action === "signUp") {
+    if (c.action === "signUp" || c.action === "sellerSignUp") {
       contactGuard(c.name);
       if (
         this.store.get(
@@ -1094,6 +1099,8 @@ export class Marketplace {
         "buyer",
         json(u),
       );
+      if (c.action === "sellerSignUp")
+        this.command(u, { action: "becomeVendor" });
       return { session: this.session(id) };
     }
     if (c.action === "recover") {
@@ -1746,6 +1753,28 @@ export class Marketplace {
         if (!c.mediaId && !c.fixture)
           this.fail("Upload a private photo or choose an offline fixture.");
         if (c.mediaId) this.ownMedia(u, c.mediaId);
+        let aiModel: string | undefined;
+        if (c.aiAnalysisId) {
+          const analysis = this.store.get<{
+            input: string;
+            result: string;
+            status: string;
+          }>(
+            "SELECT input,result,status FROM ai_analyses WHERE id=? AND owner_id=?",
+            c.aiAnalysisId,
+            u.id,
+          );
+          if (!analysis || analysis.status !== "completed")
+            this.fail("Use a completed photo analysis from your own account.");
+          const source = parse<{ mediaId?: string; fixture?: string }>(
+            analysis.input,
+          );
+          if (source.mediaId !== c.mediaId || source.fixture !== c.fixture)
+            this.fail(
+              "The AI analysis belongs to a different reference photo.",
+            );
+          aiModel = parse<PersistedAIResult>(analysis.result).embeddingModel;
+        }
         c.regions.forEach((r) =>
           contactGuard(r.category + " " + r.colour + " " + r.size),
         );
@@ -1759,9 +1788,10 @@ export class Marketplace {
           expiresAt: c.deadline,
           createdAt: this.now(),
           matches: [],
+          aiModel,
         };
         delete (r as unknown as Record<string, unknown>).action;
-        r.matches = matchingAdapter.match(r, this.inventory());
+        r.matches = this.requestMatches(r);
         this.store.run(
           "INSERT INTO requests VALUES(?,?,?,?,?)",
           id,
@@ -2083,7 +2113,7 @@ export class Marketplace {
             );
         }
         this.audit(u.id, "inventory.updated", p.id);
-        return {};
+        return { message: "Stock and price updated." };
       }
       case "offer":
         return this.makeOffer(u, c);
@@ -2571,6 +2601,46 @@ export class Marketplace {
         return { message: "Versioned policy saved for future orders." };
       }
     }
+  }
+  requestMatches(request: FitRequest) {
+    const matches = matchingAdapter.match(request, this.inventory());
+    if (!request.aiAnalysisId) return matches;
+    const row = this.store.get<{ result: string }>(
+      "SELECT result FROM ai_analyses WHERE id=? AND owner_id=? AND status='completed'",
+      request.aiAnalysisId,
+      request.buyerId!,
+    );
+    if (!row) return matches;
+    const result = parse<PersistedAIResult>(row.result);
+    return request.regions.flatMap((region) => {
+      const garment = result.garments.find(
+        (garment) =>
+          garment.id === region.id &&
+          garment.category === region.category &&
+          sameRegion(garment, region),
+      );
+      const rank = new Map(
+        (garment ? result.visualRanks[garment.id] || [] : []).map(
+          (candidate, index) => [candidate.productId, index],
+        ),
+      );
+      return matchingAdapter
+        .match({ ...request, regions: [region] }, this.inventory())
+        .map((match) => ({
+          ...match,
+          regionId: region.id,
+          ...(rank.has(match.productId) && match.label === "Similar"
+            ? {
+                reason:
+                  "Local CLIP visual suggestion; your confirmed category, colour, size and stock requirements are satisfied. Product identity remains unverified.",
+              }
+            : {}),
+        }))
+        .sort(
+          (a, b) =>
+            (rank.get(a.productId) ?? 10000) - (rank.get(b.productId) ?? 10000),
+        );
+    });
   }
   ticket(u: User, type: string, targetId: string, reason: string) {
     const id = this.id("ticket");

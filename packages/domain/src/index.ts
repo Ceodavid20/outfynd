@@ -1,4 +1,6 @@
 export { commandSchema, type Command, type CommandResult } from "./contracts";
+export type { AIInput, AIAnalysis, AIResult, AIGarment, ImageRect } from "./ai";
+export { aiCategories } from "./ai";
 export type Role =
   "buyer" | "creator" | "vendor" | "admin" | "support" | "rider" | "hub";
 export type City = "Lagos" | "Ibadan";
@@ -207,12 +209,15 @@ export type FitRequest = {
   status: string;
   matches: {
     productId: string;
+    regionId?: string;
     label: "Similar" | "Catalogue fixture";
     reason: string;
   }[];
   eligibleVendorIds?: string[];
   createdAt: string;
   plans?: BasketPlan[];
+  aiAnalysisId?: string;
+  aiModel?: string;
 };
 export type BasketPlan = {
   key: "value" | "fastest" | "closest";

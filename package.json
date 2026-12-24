@@ -9,18 +9,27 @@
   "engines": {
     "node": ">=24.12"
   },
+  "overrides": {
+    "sharp": "0.35.6",
+    "tar": "^8.0.2"
+  },
   "scripts": {
-    "dev": "OUTFYND_MODE=demo npm run dev --workspace @outfynd/web",
-    "build": "npm run build --workspace @outfynd/web",
-    "start": "OUTFYND_MODE=demo npm run start --workspace @outfynd/web",
+    "dev": "node scripts/serve.mjs dev",
+    "build": "npm run build --workspace @outfynd/web --workspace @outfynd/seller",
+    "start": "node scripts/serve.mjs start",
     "db:reset": "node --import tsx scripts/reset.ts",
     "jobs": "OUTFYND_MODE=demo node --import tsx scripts/jobs.ts",
+    "ai:setup": "node scripts/ai-setup.mjs",
+    "ai:smoke": "OUTFYND_MODE=demo node --import tsx scripts/ai-smoke.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint apps packages scripts tests e2e",
-    "format": "prettier --write apps packages scripts tests e2e docs/*.md package.json tsconfig.json playwright.config.ts eslint.config.mjs README.md IMPLEMENTATION.md PROGRESS.md",
-    "format:check": "prettier --check apps packages scripts tests e2e docs/*.md package.json tsconfig.json playwright.config.ts eslint.config.mjs README.md IMPLEMENTATION.md PROGRESS.md",
+    "format": "prettier --write apps packages scripts tests e2e docs/*.md package.json tsconfig.json playwright.config.ts eslint.config.mjs README.md IMPLEMENTATION.md AI_IMPLEMENTATION.md SELLER_IMPLEMENTATION.md PROGRESS.md",
+    "format:check": "prettier --check apps packages scripts tests e2e docs/*.md package.json tsconfig.json playwright.config.ts eslint.config.mjs README.md IMPLEMENTATION.md AI_IMPLEMENTATION.md SELLER_IMPLEMENTATION.md PROGRESS.md",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev:shopper": "OUTFYND_MODE=demo OUTFYND_PORTAL=shopper npm run dev --workspace @outfynd/web",
+    "dev:seller": "npm run dev --workspace @outfynd/seller",
+    "ai:evaluate": "OUTFYND_MODE=demo node --import tsx scripts/ai-evaluate.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

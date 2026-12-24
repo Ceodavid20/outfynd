@@ -1,0 +1,670 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Sparkles,
+  RefreshCw,
+  Check,
+  LockKeyhole,
+  ArrowUpRight,
+  ShoppingBag,
+} from "lucide-react";
+import { money, type AIAnalysis, type Region } from "@outfynd/domain";
+import { useApp } from "./context";
+import { CheckLabel, Field, Modal, Primary } from "./ui";
+type SearchRequest = { id: string; regions: Region[] };
+export default function AIPhotoAssistant({
+  mediaId,
+  fixture,
+  image,
+  initialAnalysisId,
+  onStarted,
+  searchRequest,
+  reviewedRegions,
+  onApply,
+}: {
+  mediaId?: string;
+  fixture?: string;
+  image: string;
+  initialAnalysisId?: string;
+  onStarted: (id: string) => void;
+  searchRequest?: SearchRequest;
+  reviewedRegions: Region[];
+  onApply: (regions: Region[], analysisId: string) => void;
+}) {
+  const { data, signIn, go } = useApp();
+  const [available, setAvailable] = useState<boolean | null>(null),
+    [analysis, setAnalysis] = useState<AIAnalysis | null>(null),
+    [starting, setStarting] = useState(false),
+    [error, setError] = useState(""),
+    [selected, setSelected] = useState<string[]>([]),
+    [activeId, setActiveId] = useState(""),
+    [size, setSize] = useState(""),
+    [budget, setBudget] = useState(""),
+    [city, setCity] = useState(""),
+    [colour, setColour] = useState(""),
+    [productId, setProductId] = useState<string>();
+  const source = [data.user?.id || "guest", mediaId || fixture || ""].join(":"),
+    sourceRef = useRef(source),
+    autoStarted = useRef(""),
+    reviewStarted = useRef("");
+  sourceRef.current = source;
+  useEffect(() => {
+    const controller = new AbortController();
+    setAvailable(null);
+    setAnalysis(null);
+    setError("");
+    setSelected([]);
+    setActiveId("");
+    setProductId(undefined);
+    setStarting(false);
+    setSize("");
+    setColour("");
+    void fetch("/api/ai/analyses", {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then((res) => res.json())
+      .then((body) => setAvailable(!!body.available))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [source]);
+  const accept = useCallback((body: AIAnalysis) => {
+    setAnalysis(body);
+    if (body.status === "completed" && body.result) {
+      setSelected(body.result.garments.map((g) => g.id));
+      setActiveId(body.result.garments[0]?.id || "");
+    }
+  }, []);
+  useEffect(() => {
+    if (!initialAnalysisId) return;
+    const controller = new AbortController();
+    void fetch("/api/ai/analyses/" + initialAnalysisId, {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then(async (res) => {
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error);
+        if (!controller.signal.aborted) accept(body);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      });
+    return () => controller.abort();
+  }, [initialAnalysisId, source, accept]);
+  const analysisId = analysis?.id,
+    analysisStatus = analysis?.status;
+  useEffect(() => {
+    if (
+      !analysisId ||
+      !analysisStatus ||
+      !["queued", "running"].includes(analysisStatus)
+    )
+      return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const res = await fetch("/api/ai/analyses/" + analysisId, {
+            signal: controller.signal,
+            cache: "no-store",
+          }),
+          body = await res.json();
+        if (!res.ok) throw new Error(body.error);
+        if (controller.signal.aborted) return;
+        accept(body);
+        if (["queued", "running"].includes(body.status))
+          timer = setTimeout(poll, 1200);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not load the analysis. Retry or use manual tags.",
+          );
+          setAnalysis((previous) =>
+            previous ? { ...previous, status: "failed" } : previous,
+          );
+        }
+      }
+    };
+    timer = setTimeout(poll, 600);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [analysisId, analysisStatus, source, accept]);
+  const analyse = useCallback(
+    async (regions?: Region[]) => {
+      if (!data.user) {
+        signIn();
+        return;
+      }
+      setStarting(true);
+      setError("");
+      setAnalysis(null);
+      const currentSource = source;
+      try {
+        const res = await fetch("/api/ai/analyses", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...(mediaId ? { mediaId } : { fixture }),
+              ...(regions
+                ? {
+                    regions: regions.map(
+                      ({ id, category, x, y, width, height }) => ({
+                        id,
+                        category,
+                        x,
+                        y,
+                        width,
+                        height,
+                      }),
+                    ),
+                  }
+                : {}),
+            }),
+          }),
+          body = await res.json();
+        if (!res.ok) throw new Error(body.error);
+        if (sourceRef.current !== currentSource) return;
+        setAnalysis({
+          id: body.id,
+          status: "queued",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+        onStarted(body.id);
+      } catch (err) {
+        if (sourceRef.current === currentSource)
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Analysis could not start. Use manual tags or retry.",
+          );
+      } finally {
+        if (sourceRef.current === currentSource) setStarting(false);
+      }
+    },
+    [data.user, signIn, source, mediaId, fixture, onStarted],
+  );
+  useEffect(() => {
+    if (
+      !mediaId ||
+      !data.user ||
+      available !== true ||
+      initialAnalysisId ||
+      autoStarted.current === source
+    )
+      return;
+    autoStarted.current = source;
+    void analyse();
+  }, [mediaId, data.user, available, initialAnalysisId, source, analyse]);
+  useEffect(() => {
+    if (!searchRequest || reviewStarted.current === searchRequest.id) return;
+    reviewStarted.current = searchRequest.id;
+    void analyse(searchRequest.regions);
+  }, [searchRequest, analyse]);
+  const working =
+      starting ||
+      (!!analysis && ["queued", "running"].includes(analysis.status)),
+    garments =
+      analysis?.status === "completed" ? analysis.result?.garments || [] : [],
+    active = garments.find((g) => g.id === activeId) || garments[0];
+  const changeActive = (id: string) => {
+    setActiveId(id);
+    setSize("");
+    setColour("");
+  };
+  const candidates = (active?.matches || []).flatMap((match) => {
+    const product = data.products.find((p) => p.id === match.productId);
+    return product && product.variants.some((v) => v.stock - v.reserved > 0)
+      ? [product]
+      : [];
+  });
+  const sizes = [
+    ...new Set(
+      candidates.flatMap((p) =>
+        p.variants.filter((v) => v.stock - v.reserved > 0).map((v) => v.size),
+      ),
+    ),
+  ];
+  const matches = candidates.filter(
+    (p) =>
+      (!size ||
+        p.variants.some((v) => v.size === size && v.stock - v.reserved > 0)) &&
+      (!budget || p.price <= Number(budget) * 100) &&
+      (!city || p.city === city) &&
+      (!colour || p.colour === colour),
+  );
+  function apply() {
+    if (!analysis?.result) return;
+    onApply(
+      analysis.result.garments
+        .filter((g) => selected.includes(g.id))
+        .map((g) => {
+          const previous = reviewedRegions.find(
+            (r) => r.id === g.id && r.category === g.category,
+          );
+          return {
+            id: g.id,
+            category: g.category,
+            colour: previous?.colour || g.colour,
+            size: previous?.size || "",
+            quantity: previous?.quantity || 1,
+            x: g.x,
+            y: g.y,
+            width: g.width,
+            height: g.height,
+          };
+        }),
+      analysis.id,
+    );
+  }
+  return (
+    <section className="ai-photo-assistant" aria-label="AI photo assistant" data-analysis-id={analysis?.id} data-analysis-status={analysis?.status}>
+      <div className="between">
+        <h3>
+          <Sparkles size={18} />
+          Fynd the pieces with AI
+        </h3>
+        <span>
+          <LockKeyhole size={12} />
+          Local & private
+        </span>
+      </div>
+      <p>
+        Tap a piece in your photo. Explore similar stock, choose your size and
+        make it yours.
+      </p>
+      <div className="ai-photo-stage">
+        <img src={image} alt="Your reference photo for AI search" />
+        {garments.map((garment, index) => (
+          <button
+            type="button"
+            key={garment.id}
+            className={
+              "ai-photo-region " + (active?.id === garment.id ? "active" : "")
+            }
+            aria-label={"Inspect " + garment.category + " piece " + (index + 1)}
+            aria-pressed={active?.id === garment.id}
+            style={{
+              left: garment.x * 100 + "%",
+              top: garment.y * 100 + "%",
+              width: garment.width * 100 + "%",
+              height: garment.height * 100 + "%",
+            }}
+            onClick={() => changeActive(garment.id)}
+          >
+            <span>
+              {index + 1} · {garment.category}
+            </span>
+          </button>
+        ))}
+        {working && (
+          <div className="ai-photo-working">
+            <RefreshCw className="ai-spinner" size={24} />
+            <b>
+              {analysis?.status === "running"
+                ? "Finding the pieces…"
+                : "Your photo is in the queue…"}
+            </b>
+          </div>
+        )}
+      </div>
+      <button
+        type="button"
+        className="secondary"
+        disabled={(!mediaId && !fixture) || working || available === false}
+        onClick={() => void analyse()}
+      >
+        {working ? (
+          <RefreshCw size={17} className="ai-spinner" />
+        ) : (
+          <Sparkles size={17} />
+        )}{" "}
+        {working
+          ? analysis?.status === "running"
+            ? "Analysing your photo…"
+            : "Preparing local analysis…"
+          : analysis
+            ? "Analyse photo again"
+            : "Analyse photo"}
+      </button>
+      {available === false && (
+        <p className="small-note">
+          Photo AI is unavailable on this server. You can still crop and tag
+          pieces manually.
+        </p>
+      )}
+      {working && (
+        <p className="small-note" role="status">
+          Your photo stays on this server. The first search also prepares the
+          local catalogue; you can keep browsing while it works.
+        </p>
+      )}
+      {(error || analysis?.error) && (
+        <p className="form-error" role="alert">
+          {error || analysis?.error}
+        </p>
+      )}
+      {analysis?.status === "completed" && analysis.result && (
+        <div className="ai-analysis-results">
+          <p className="ai-result-title">
+            <Check size={15} />
+            Local AI analysis complete · review suggestions
+          </p>
+          {!garments.length ? (
+            <p className="small-note">
+              No clear supported garment regions were found. Draw a crop below
+              and choose “Search these crops with AI”.
+            </p>
+          ) : (
+            <>
+              <div className="ai-piece-list">
+                {garments.map((garment, index) => (
+                  <div
+                    className={
+                      "ai-garment " +
+                      (active?.id === garment.id ? "active" : "")
+                    }
+                    key={garment.id}
+                  >
+                    <CheckLabel
+                      checked={selected.includes(garment.id)}
+                      onChange={() =>
+                        setSelected((ids) =>
+                          ids.includes(garment.id)
+                            ? ids.filter((id) => id !== garment.id)
+                            : [...ids, garment.id],
+                        )
+                      }
+                    >
+                      <span className="visually-hidden">
+                        Include piece {index + 1} · {garment.category}
+                      </span>
+                    </CheckLabel>
+                    <button
+                      type="button"
+                      className="ai-piece-name"
+                      aria-pressed={active?.id === garment.id}
+                      onClick={() => changeActive(garment.id)}
+                    >
+                      <b>
+                        Piece {index + 1} · {garment.category}
+                      </b>
+                      <small>
+                        {garment.colour
+                          ? garment.colour + " suggested"
+                          : "Colour needs review"}{" "}
+                        · Size required
+                      </small>
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {active && (
+                <div
+                  className="ai-stock-results"
+                  aria-label={"Similar " + active.category + " results"}
+                >
+                  <div className="between">
+                    <h4>Fynd your {active.category.toLowerCase()}</h4>
+                    <small>
+                      {matches.length} in-stock{" "}
+                      {matches.length === 1 ? "option" : "options"}
+                    </small>
+                  </div>
+                  <div className="ai-result-filters">
+                    <Field label="Filter by size">
+                      <select
+                        value={size}
+                        onChange={(e) => setSize(e.target.value)}
+                      >
+                        <option value="">All sizes</option>
+                        {sizes.map((value) => (
+                          <option key={value}>{value}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Maximum item price (₦)">
+                      <input
+                        type="number"
+                        value={budget}
+                        min={0}
+                        onChange={(e) => setBudget(e.target.value)}
+                        placeholder="Any budget"
+                      />
+                    </Field>
+                    <Field label="Stock location">
+                      <select
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                      >
+                        <option value="">Any city</option>
+                        <option>Lagos</option>
+                        <option>Ibadan</option>
+                      </select>
+                    </Field>
+                    <Field label="Product colour">
+                      <select
+                        value={colour}
+                        onChange={(e) => setColour(e.target.value)}
+                      >
+                        <option value="">Any colour</option>
+                        {[...new Set(candidates.map((p) => p.colour))].map(
+                          (value) => (
+                            <option key={value}>{value}</option>
+                          ),
+                        )}
+                      </select>
+                    </Field>
+                  </div>
+                  <div className="ai-visual-matches">
+                    {matches.map((product) => (
+                      <button
+                        type="button"
+                        key={product.id}
+                        className="ai-product-card"
+                        aria-label={"Choose " + product.name}
+                        onClick={() => setProductId(product.id)}
+                      >
+                        <img src={product.image} alt={product.name} />
+                        <span>Similar</span>
+                        <b>{product.name}</b>
+                        <strong>{money(product.price)}</strong>
+                        <small>
+                          {product.colour} · {product.city}
+                        </small>
+                        <small>
+                          {
+                            data.vendors.find((v) => v.id === product.vendorId)
+                              ?.name
+                          }
+                        </small>
+                        <i>
+                          Choose your size <ArrowUpRight size={13} />
+                        </i>
+                      </button>
+                    ))}
+                  </div>
+                  {!matches.length && (
+                    <div className="ai-no-matches">
+                      <b>
+                        {candidates.length
+                          ? "No stock fits these filters yet."
+                          : "No comparable catalogue stock yet."}
+                      </b>
+                      <p>
+                        {candidates.length
+                          ? "Change your size, price or location filters, or send a private request below."
+                          : "Review the crop and category below, then search again or ask approved sellers."}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+              <p className="small-note">
+                Visual suggestions can be wrong. Check each product photo and
+                size chart. Prices and stock come from seller listings;
+                resemblance does not verify identity or fit.
+              </p>
+              <div className="ai-result-actions">
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={!selected.length}
+                  onClick={apply}
+                >
+                  Use {selected.length} suggested{" "}
+                  {selected.length === 1 ? "piece" : "pieces"}
+                </button>
+                {data.bag.length > 0 && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => go("/bag")}
+                  >
+                    <ShoppingBag size={16} />
+                    View bag
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          <details>
+            <summary>How this photo was analysed</summary>
+            <p>
+              {analysis.result.regionSource==='reviewed'?'Your reviewed crops and categories were searched with local image embeddings.':'Local garment detection and image/text embeddings.'} No photo was sent to an external AI service.
+            </p>
+            <p>
+              {analysis.result.detector}
+              <br />
+              {analysis.result.embeddingModel}
+            </p>
+          </details>
+        </div>
+      )}
+      {productId && (
+        <AIProductPicker
+          key={productId}
+          productId={productId}
+          requestedSize={size}
+          close={() => setProductId(undefined)}
+        />
+      )}
+    </section>
+  );
+}
+function AIProductPicker({
+  productId,
+  requestedSize,
+  close,
+}: {
+  productId: string;
+  requestedSize: string;
+  close: () => void;
+}) {
+  const { data, send, notify } = useApp();
+  const product = data.products.find((p) => p.id === productId),
+    [variantId, setVariantId] = useState(""),
+    [error, setError] = useState("");
+  const variant = product?.variants.find((v) => v.id === variantId);
+  return (
+    <Modal title={product?.name || "Piece unavailable"} onClose={close}>
+      {product ? (
+        <>
+          <div className="ai-product-detail">
+            <img src={product.image} alt={product.name} />
+            <div>
+              <span className="eyebrow">VISUALLY SIMILAR</span>
+              <h3>{money(product.price)}</h3>
+              <p>
+                {product.colour} · {product.city}
+              </p>
+              <p>{data.vendors.find((v) => v.id === product.vendorId)?.name}</p>
+            </div>
+          </div>
+          <p className="small-note">
+            Check the item photo. AI resemblance does not verify that it is the
+            same product in your inspiration.
+          </p>
+          <h3>Choose your size</h3>
+          <div className="size-options">
+            {product.variants.map((v) => (
+              <button
+                type="button"
+                className="chip"
+                key={v.id}
+                disabled={v.stock - v.reserved <= 0}
+                aria-label={product.name + " " + v.size}
+                aria-pressed={variantId === v.id}
+                onClick={() => {
+                  setVariantId(v.id);
+                  setError("");
+                }}
+              >
+                {v.size}
+                {v.stock - v.reserved <= 0 ? " · Sold out" : ""}
+              </button>
+            ))}
+          </div>
+          {requestedSize && !variantId && (
+            <p className="small-note">
+              You searched for {requestedSize}. Confirm that size on this
+              listing to continue.
+            </p>
+          )}
+          <details className="ai-size-chart">
+            <summary>Size chart & item details</summary>
+            <p>{product.chart}</p>
+            <p>
+              {product.sizeSystem} · {product.condition}
+            </p>
+          </details>
+          {variant && (
+            <p className="small-note">
+              {variant.stock - variant.reserved} available in {variant.size}.
+              Delivery is quoted in your bag.
+            </p>
+          )}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <Primary
+            onClick={async () => {
+              if (!variant) {
+                setError("Choose a size before adding this piece to your bag.");
+                return;
+              }
+              const result = await send({
+                action: "addBag",
+                items: [{ variantId: variant.id, quantity: 1 }],
+              });
+              if (result) {
+                notify(
+                  product.name +
+                    " added in " +
+                    variant.size +
+                    ". Review your bag before checkout.",
+                );
+                close();
+              }else setError('This variant could not be added. Check current stock or try another size.');
+            }}
+          >
+            Add to bag
+            <ShoppingBag size={18} />
+          </Primary>
+        </>
+      ) : (
+        <p>
+          This listing is no longer available. Refresh the search for current
+          stock.
+        </p>
+      )}
+    </Modal>
+  );
+}

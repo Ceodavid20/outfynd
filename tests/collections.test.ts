@@ -198,20 +198,18 @@ test("migration upgrades an existing database without losing saved looks and run
         "utf8",
       ),
     );
-    old
-      .prepare("INSERT INTO users VALUES(?,?,?,?,?)")
-      .run(
-        "owner",
-        "owner@example.test",
-        "synthetic",
-        "buyer",
-        JSON.stringify({
-          id: "owner",
-          name: "Owner",
-          city: "Lagos",
-          role: "buyer",
-        }),
-      );
+    old.prepare("INSERT INTO users VALUES(?,?,?,?,?)").run(
+      "owner",
+      "owner@example.test",
+      "synthetic",
+      "buyer",
+      JSON.stringify({
+        id: "owner",
+        name: "Owner",
+        city: "Lagos",
+        role: "buyer",
+      }),
+    );
     old
       .prepare("INSERT INTO looks VALUES(?,?,?,?)")
       .run("legacy-look", "owner", "published", "{}");
@@ -227,7 +225,7 @@ test("migration upgrades an existing database without losing saved looks and run
           "SELECT version FROM migrations ORDER BY version",
         )
         .map((row) => row.version),
-      [1, 2, 3],
+      [1, 2, 3, 4, 5, 6],
     );
     upgraded.run(
       "INSERT INTO collections VALUES(?,?,?,?,?,?)",
@@ -249,7 +247,7 @@ test("migration upgrades an existing database without losing saved looks and run
     assert.equal(reopened.all("SELECT * FROM social").length, 1);
     assert.equal(reopened.all("SELECT * FROM collections").length, 1);
     assert.equal(reopened.all("SELECT * FROM collection_looks").length, 1);
-    assert.equal(reopened.all("SELECT * FROM migrations").length, 3);
+    assert.equal(reopened.all("SELECT * FROM migrations").length, 6);
     reopened.close();
   } finally {
     rmSync(folder, { recursive: true, force: true });

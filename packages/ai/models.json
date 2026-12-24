@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "models": [
+    {
+      "key": "detector",
+      "id": "Xenova/owlvit-base-patch32",
+      "revision": "b75f4e52949639c3bb0b96546ea4149482f6e7ef",
+      "folder": "detector",
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 583
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 576
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2224253
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 925
+        },
+        {
+          "path": "special_tokens_map.json",
+          "bytes": 460
+        },
+        {
+          "path": "onnx/model_quantized.onnx",
+          "bytes": 155431700
+        }
+      ]
+    },
+    {
+      "key": "clip",
+      "id": "Xenova/clip-vit-base-patch32",
+      "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+      "folder": "clip",
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 4524
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 520
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2224119
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 775
+        },
+        {
+          "path": "special_tokens_map.json",
+          "bytes": 472
+        },
+        {
+          "path": "onnx/vision_model_quantized.onnx",
+          "bytes": 89117001
+        },
+        {
+          "path": "onnx/text_model_quantized.onnx",
+          "bytes": 64504507
+        }
+      ]
+    }
+  ]
+}

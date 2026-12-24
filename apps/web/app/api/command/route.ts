@@ -5,12 +5,17 @@ import {
   originGuard,
   rateLimit,
   errorResponse,
+  currentPortal,
 } from "../../../lib/market";
 import { DomainError } from "@outfynd/domain/server";
 import { writeFile, readFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { dataDir, json } from "../../../../../packages/domain/src/database";
+import {
+  executeForPortal,
+  portalCookie,
+} from "../../../../../packages/domain/src/portals";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   try {
@@ -20,11 +25,20 @@ export async function POST(request: NextRequest) {
     const text = await request.text();
     if (text.length > 64000)
       throw new DomainError("Request is too large.", 413);
-    const command = JSON.parse(text);
-    if (["signIn", "recover", "signUp", "demoLogin"].includes(command.action))
+    let command;
+    try {
+      command = JSON.parse(text);
+    } catch {
+      throw new DomainError("Check the submitted fields and try again.");
+    }
+    if (
+      ["signIn", "recover", "signUp", "sellerSignUp", "demoLogin"].includes(
+        command.action,
+      )
+    )
       rateLimit("auth", 60);
     const m = market(),
-      result = m.execute(u, command);
+      result = executeForPortal(m, u, command, currentPortal());
     // Derive a separate, metadata-free image per garment region. Vendors never receive the source upload.
     if (command.action === "createRequest" && command.mediaId && result.id) {
       const r = m.request(result.id);
@@ -81,14 +95,14 @@ export async function POST(request: NextRequest) {
       headers: { "Cache-Control": "no-store" },
     });
     if (session)
-      response.cookies.set("outfynd_session", session, {
+      response.cookies.set(portalCookie(currentPortal()), session, {
         httpOnly: true,
         sameSite: "strict",
         secure: new URL(request.url).protocol === "https:",
         maxAge: 86400,
         path: "/",
       });
-    if (logout) response.cookies.delete("outfynd_session");
+    if (logout) response.cookies.delete(portalCookie(currentPortal()));
     return response;
   } catch (error) {
     return errorResponse(error);

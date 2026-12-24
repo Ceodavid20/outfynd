@@ -2,7 +2,7 @@
 
 See it. Fynd it. Wear it.
 
-A working local fashion-marketplace demo for Lagos and Ibadan. The shopper PWA and independent seller, operations, support, rider and hub workspaces run in one Next.js application. Shared TypeScript domain rules live in `packages/domain`; SQLite and private photographs stay in `.data`.
+A working local fashion-marketplace demo for Lagos and Ibadan. The shopper PWA and seller website run as separate Next.js applications. The seller site also hosts role-restricted operations, support, rider and hub workspaces. Shared TypeScript domain rules live in `packages/domain`; SQLite and private photographs stay in `.data`.
 
 ## Run locally
 
@@ -13,13 +13,39 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:3000**. Discovery is available as a guest. Save or follow to open sign-in, then choose **Continue as David**. All verification, payments, delivery, matching fixtures and payouts are explicitly simulated. The server binds to loopback; nothing is published.
+The command starts two independent websites:
+
+- **Shoppers:** http://127.0.0.1:3000
+- **Sellers and assigned business teams:** http://127.0.0.1:3001
+
+Discovery on the shopper website is available as a guest. Save or follow to open sign-in, then choose **Continue as David**. Verification, payments, delivery, catalogue identities and payouts are simulated. Optional photo AI runs real local models after the one-time setup below. The server binds to loopback; nothing is published.
 
 The database migrates and seeds automatically on first use. To reset, stop the server, run `npm run db:reset`, then restart `npm run dev`. Reset deletes the synthetic local database and uploaded demo media. The browser’s optional address and request drafts are separate; clear site data to remove them.
 
+## Separate seller website
+
+The shopper site has no seller application, business role switcher or workspace page. Visiting `/workspace` there returns 404. Business login and business commands are rejected on the shopper API. Buyers and creators cannot sign into the seller site.
+
+The seller site has its own sign-in, registration, navigation and business account pages. Inventory, requests, offers, fulfilment, returns, payouts and applications share the authoritative marketplace data without exposing business screens to shoppers. New seller accounts begin pending approval. Staff still receive only the permissions of their assigned role.
+
+Cookies have separate names and database sessions are bound to their website. Signing into one website does not replace the other website’s login. Old demo cookies from before the split are ignored; sign in again. See [docs/SELLER_SITE.md](docs/SELLER_SITE.md) for boundaries and local deployment details.
+
+## Local photo AI
+
+```sh
+npm run ai:setup
+npm run dev
+```
+
+Setup downloads about 299 MiB of pinned public OWL-ViT and CLIP model files to `.data/ai-models` once. It needs internet access; inference then runs on this machine with remote model loading disabled. No API key, paid service or external photo upload is used. Models are already installed in this workspace. An optional absolute `OUTFYND_MODEL_DIR` selects a different model folder.
+
+Sign in as David, open **Find my fit → Camera / gallery → Analyse photo**, select suggested pieces, then check crops, colours and sizes before **Fynd my pieces**. The supported categories are jackets, tops, jeans, trousers, skirts, shoes and bags. Missing models or failed analysis leave manual cropping available.
+
+`npm run ai:smoke -- look-1` executes real inference and writes a private diagnostic under `.data/ai-checks`. See [docs/AI.md](docs/AI.md) for model provenance, queue behaviour and limitations.
+
 ## Demo accounts
 
-Use **Profile → Switch demo account**. For password sign-in, each seed ID below has email `<id>@demo.outfynd.test` and password `outfynd-demo-2026`.
+Use **Profile → Switch demo account** on the shopper website for buyers and creators. The separate seller sign-in page offers business demos; signed-in business users can switch from **Business account**. For password sign-in, each seed ID below has email `<id>@demo.outfynd.test` and password `outfynd-demo-2026`.
 
 | ID                        | Role / purpose                                                          |
 | ------------------------- | ----------------------------------------------------------------------- |
@@ -43,15 +69,21 @@ Use **Profile → Switch demo account**. For password sign-in, each seed ID belo
 6. The buyer acknowledges receipt using the displayed demo receipt code. Open a wrong-size claim for one line; a correctly supplied but uncomfortable size uses **Fit exchange**.
 7. Operations can advance the test clock by 49 hours. Undisputed lines become eligible once their snapshotted return and payout windows close. A submitted payout still requires a separate simulated bank confirmation. Resolve an affected refund and inspect the unchanged original ledger plus reversal entries and creator reward status.
 
-For requests, use **Find my fit**. Unknown photographs use manual editable regions and tags, with immediate inventory results. Uploaded photos enter a human privacy review before garment crops reach vendors. Only approved, relevant vendors receive those crops; the source image, buyer identity, ceiling and competitors’ offers remain private. The six supplied fixtures are labelled offline fixtures, with no AI confidence claims. Compare complete baskets by delivered value, preparation/route time or known catalogue identity. Confirm every listed variant before adding a plan.
+For requests, use **Find my fit**. With local models installed, choose **Analyse photo**, review the garment regions and colour suggestions, then enter each size. CLIP compares real catalogue photographs and published tagged-look crops; visual suggestions remain **Similar**. Manual editable regions and tags also work, with immediate inventory results. Uploaded photos enter a human privacy review before garment crops reach vendors. Only approved, relevant vendors receive those crops; the source image, buyer identity, ceiling and competitors’ offers remain private. The six supplied fixtures are labelled offline fixtures, with no AI confidence claims. Compare complete baskets by delivered value, preparation/route time or reviewed visual ordering and known catalogue identity. Confirm every listed variant before adding a plan.
 
 New vendors generate a random 15-minute capture code, consent to synthetic verification and submit stock/workshop evidence. An administrator reviews them. Actual listing photos, original public posts and offer evidence enter human moderation before publication or sharing. No chat, comments, direct contact links or off-platform payment path exists.
 
 Creators can position the rings on each new post: open **Profile → Post an original look**, tag up to ten pieces, then choose a piece and tap its position or drag its ring. Arrow keys and labelled percentage controls also work. Coordinates are saved relative to the photograph and used by the shopping feed.
 
+Open **Saved → New collection** to group looks privately. Add saved looks to any number of collections, rename a collection or delete it while keeping the looks in All saved. Removing a bookmark removes that look from your collections. Names and membership are visible only to the owner.
+
+Tap a creator’s name on Home or **Original by…** on a look to open their public profile. Creators can edit their public bio from Profile; their saved looks, preferences and measurements are private. **Repost this look** opens an attributed repost editor. Reposts keep the original photograph, product tags and earnings recipient. Blocked profiles can be unblocked from **Profile → Blocked profiles**.
+
 ## Commands and verification
 
 ```sh
+npm run dev:shopper   # only the shopper site
+npm run dev:seller    # only the seller site
 npm run typecheck
 npm run lint
 npm test
@@ -61,7 +93,7 @@ npm run build
 npm run start
 ```
 
-Browser tests use the installed Google Chrome, an isolated database and a separate server on port 3100. Install Chrome first if absent. The test server resets only `.data/e2e`. Production build output uses `.next-build`, test development output uses `.next-e2e`, and the normal preview uses `.next`, so they can coexist.
+Browser tests use the installed Google Chrome, an isolated database and separate shopper/seller servers on ports 3100 and 3101. Install Chrome first if absent. The test servers share and reset only `.data/e2e`. Production build output uses `.next-build`, test development output uses `.next-e2e`, and the normal preview uses `.next`, so they can coexist.
 
 `npm run jobs` processes due jobs once. A 30-second local worker and state reads also process matches, expiry and settlement transactionally. `node scripts/inspect-browser.mjs` saves running mobile and desktop captures in `docs/screenshots`.
 
@@ -79,4 +111,4 @@ See [PROGRESS.md](PROGRESS.md) for executed checks and [docs/REMAINING.md](docs/
 
 Original inputs are preserved under `outfynd-codex/references`; the archive was separately extracted under `references/archive`. The six fashion photographs and first four garment crops come from those supplied assets. They are demo references, never live vendor proof. Scalable brand artwork and the bundled DM Sans fonts are local; the font licence is in `apps/web/public/brand/FONT-LICENSE.txt`. Run `node scripts/assets.mjs` to reproduce the image cuts and artwork.
 
-Typed identity, matching, notification, payment, logistics and object-storage contracts are in `packages/domain/src/adapters.ts`. The local media implementation uses a filesystem-backed authenticated route. Unknown photos do not invoke a vision service. Configure reviewed live adapters, a durable worker, PostgreSQL, private object storage with short-lived signed URLs and an explicitly allowed public origin before a future deployment. Do not enable live mode by bypassing its guard.
+Typed identity, matching, notification, payment, logistics and object-storage contracts are in `packages/domain/src/adapters.ts`. The local media implementation uses a filesystem-backed authenticated route. Photo AI uses the local worker in `packages/ai`; private inputs and internal similarity scores are not exposed to other accounts. Configure reviewed live adapters, a durable worker, PostgreSQL, private object storage with short-lived signed URLs and an explicitly allowed public origin before a future deployment. Do not enable live mode by bypassing its guard.

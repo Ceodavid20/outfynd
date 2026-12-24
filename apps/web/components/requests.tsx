@@ -19,6 +19,7 @@ import {
 } from "@outfynd/domain";
 import { useApp } from "./context";
 import LookMarkerEditor from "./look-marker-editor";
+import AIPhotoAssistant from "./ai-photo-assistant";
 import {
   Header,
   Primary,
@@ -43,7 +44,7 @@ const newRegion = (): Region => ({
   id: crypto.randomUUID(),
   category: "Jeans",
   colour: "",
-  size: "W34 / L32",
+  size: "",
   quantity: 1,
   x: 0.22,
   y: 0.4,
@@ -56,6 +57,13 @@ export function FindFit() {
     [media, setMedia] = useState<{ id: string; url: string } | null>(null),
     [regions, setRegions] = useState<Region[]>([]),
     [active, setActive] = useState(0),
+    [reviewError, setReviewError] = useState(""),
+    [aiAnalysisId, setAiAnalysisId] = useState<string | undefined>(),
+    [photoAnalysisId, setPhotoAnalysisId] = useState<string | undefined>(),
+    [searchRequest, setSearchRequest] = useState<{
+      id: string;
+      regions: Region[];
+    }>(),
     [draftLoaded, setDraftLoaded] = useState(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -69,6 +77,8 @@ export function FindFit() {
         setFixture(draft.fixture);
         setRegions(draft.regions);
         setMedia(draft.media);
+        setAiAnalysisId(draft.aiAnalysisId);
+        setPhotoAnalysisId(draft.photoAnalysisId);
       } else setRegions([newRegion()]);
     } catch {
       setRegions([newRegion()]);
@@ -79,9 +89,23 @@ export function FindFit() {
     if (draftLoaded)
       sessionStorage.setItem(
         "outfynd-request-draft-" + data.user?.id,
-        JSON.stringify({ fixture, regions, media }),
+        JSON.stringify({
+          fixture,
+          regions,
+          media,
+          aiAnalysisId,
+          photoAnalysisId,
+        }),
       );
-  }, [fixture, regions, media, draftLoaded, data.user?.id]);
+  }, [
+    fixture,
+    regions,
+    media,
+    aiAnalysisId,
+    photoAnalysisId,
+    draftLoaded,
+    data.user?.id,
+  ]);
   const image = media?.url || data.looks.find((l) => l.id === fixture)?.image;
   const update = (patch: Partial<Region>) =>
     setRegions((rs) =>
@@ -100,8 +124,8 @@ export function FindFit() {
             Let’s fynd it.
           </h2>
           <p>
-            Choose the pieces, tell us your sizes and get private offers from
-            approved sellers.
+            Upload a photo. Let AI find the pieces, then shop similar stock in
+            your size or ask approved sellers.
           </p>
         </div>
         <div className="privacy-note">
@@ -125,8 +149,11 @@ export function FindFit() {
               if (result) {
                 setMedia(result);
                 setFixture("");
+                setAiAnalysisId(undefined);
+                setPhotoAnalysisId(undefined);
+                setSearchRequest(undefined);
                 notify(
-                  "Photo uploaded privately. Draw a garment region and add manual tags.",
+                  "Photo uploaded privately. Try AI suggestions, or crop and tag pieces yourself.",
                 );
               }
             }
@@ -147,6 +174,9 @@ export function FindFit() {
                 onChange={(e) => {
                   setFixture(e.target.value);
                   setMedia(null);
+                  setAiAnalysisId(undefined);
+                  setPhotoAnalysisId(undefined);
+                  setSearchRequest(undefined);
                 }}
               >
                 {data.looks
@@ -160,6 +190,26 @@ export function FindFit() {
             </Field>
           )}
         </div>
+        {image && (
+          <AIPhotoAssistant
+            image={image}
+            initialAnalysisId={photoAnalysisId}
+            onStarted={setPhotoAnalysisId}
+            searchRequest={searchRequest}
+            reviewedRegions={regions}
+            mediaId={media?.id}
+            fixture={fixture || undefined}
+            onApply={(suggestions, id) => {
+              setRegions(suggestions);
+              setActive(0);
+              setReviewError("");
+              setAiAnalysisId(id);
+              notify(
+                "AI regions applied. Check the crops and colours, then choose every required size.",
+              );
+            }}
+          />
+        )}
         {image && (
           <>
             <div
@@ -227,7 +277,9 @@ export function FindFit() {
               region percentages below.{" "}
               {fixture
                 ? "Known six-look fixture."
-                : "Manual tags only; no live vision service is connected."}
+                : aiAnalysisId
+                  ? "AI-assisted regions; check every crop, colour and size."
+                  : "Manual regions; you can also use local AI suggestions above."}
             </p>
           </>
         )}
@@ -275,7 +327,10 @@ export function FindFit() {
                 <select
                   value={r.category}
                   onChange={(e) =>
-                    update({ category: e.target.value as Region["category"] })
+                    update({
+                      category: e.target.value as Region["category"],
+                      size: "",
+                    })
                   }
                 >
                   {garmentCategories.map((c) => (
@@ -329,10 +384,40 @@ export function FindFit() {
             </details>
           </section>
         )}
+        <button
+          type="button"
+          className="secondary ai-refine-button"
+          disabled={!regions.length}
+          onClick={() => {
+            setSearchRequest({ id: crypto.randomUUID(), regions });
+            document
+              .querySelector(".ai-photo-assistant")
+              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        >
+          Search these crops with AI
+        </button>
+        <div className="request-section-intro">
+          <span className="eyebrow">NEED SOMETHING DIFFERENT?</span>
+          <h3>Ask sellers to fynd it</h3>
+          <p>
+            Confirm your pieces and sizes, then send a private request within
+            your budget.
+          </p>
+        </div>
         <form
           className="request-form"
           onSubmit={async (e) => {
             e.preventDefault();
+            const missing = regions.findIndex((region) => !region.size.trim());
+            if (missing >= 0) {
+              setActive(missing);
+              setReviewError(
+                `Choose a size for piece ${missing + 1} (${regions[missing].category}) before continuing.`,
+              );
+              return;
+            }
+            setReviewError("");
             const f = new FormData(e.currentTarget);
             const result = await send({
               action: "createRequest",
@@ -340,6 +425,7 @@ export function FindFit() {
                 ? { mediaId: media.id }
                 : { fixture: fixture as "look-1" }),
               regions,
+              aiAnalysisId,
               budget: Number(f.get("budget")) * 100,
               city: f.get("city") as "Lagos" | "Ibadan",
               deadline: new Date(
@@ -412,14 +498,19 @@ export function FindFit() {
             </Field>
           </div>
           <p className="small-note">
-            Your maximum spend and identity stay private. Matching uses actual
-            seeded category, colour, size and available stock. Delivery is
+            Your maximum spend and identity stay private. Matching checks your
+            confirmed category, colour, size and available stock. Delivery is
             quoted separately.
           </p>
           <DemoNotice>
-            Offline catalogue matching and local notifications. No invented AI
-            confidence scores.
+            Local visual suggestions support your reviewed tags. Product
+            identity and fit still need confirmation.
           </DemoNotice>
+          {reviewError && (
+            <p className="form-error" role="alert">
+              {reviewError}
+            </p>
+          )}
           <Primary type="submit" disabled={!regions.length || !image}>
             Fynd my pieces
             <ArrowUpRight size={20} />

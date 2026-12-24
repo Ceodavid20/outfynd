@@ -30,7 +30,6 @@ import {
   Requests,
   PostLook,
 } from "./consumer";
-import Workspaces from "./workspaces";
 import CreatorPage from "./creator-profile";
 export default function Application() {
   const router = useRouter(),
@@ -157,6 +156,7 @@ export default function Application() {
   const nav = [
     { path: "/", label: "Home", icon: Home },
     { path: "/explore", label: "Explore", icon: Compass },
+    { path: "/find", label: "Fynd", icon: Camera },
     { path: "/saved", label: "Saved", icon: Bookmark },
     { path: "/profile", label: "Profile", icon: UserRound },
   ];
@@ -209,11 +209,6 @@ export default function Application() {
             ))}
           </nav>
           <div className="rail-extra">
-            <button onClick={() => go("/find")}>
-              <Camera />
-              Find my fit
-              <ArrowUpRight size={16} />
-            </button>
             <button onClick={() => go("/activity")}>
               <Bell />
               Activity
@@ -225,15 +220,6 @@ export default function Application() {
               <Package />
               My orders
             </button>
-            {data.user &&
-              ["vendor", "admin", "support", "rider", "hub"].includes(
-                data.user.role,
-              ) && (
-                <button onClick={() => go("/workspace")}>
-                  Open workspace
-                  <ArrowUpRight size={18} />
-                </button>
-              )}
           </div>
           <button className="rail-account" onClick={() => go("/profile")}>
             <span>{data.user?.name.slice(0, 1) || "o"}</span>
@@ -286,13 +272,11 @@ export default function Application() {
           ) : page === "activity" ? (
             <Activity />
           ) : page === "find" ? (
-            <FindFit />
+            <FindFit key={data.user?.id||'guest'} />
           ) : page === "requests" ? (
             <Requests />
           ) : page === "post" ? (
             <PostLook />
-          ) : page === "workspace" ? (
-            <Workspaces />
           ) : (
             <Explore query={query} />
           )}
@@ -305,6 +289,7 @@ export default function Application() {
           "activity",
           "orders",
           "requests",
+          "find",
         ].includes(page) && (
           <nav className="bottom-nav" aria-label="Main navigation">
             {nav.map((n) => (

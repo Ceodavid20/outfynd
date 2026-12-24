@@ -16,7 +16,7 @@ const region = z
       "Bags",
     ]),
     colour: z.string().max(40),
-    size: z.string().min(1).max(40),
+    size: z.string().trim().min(1).max(40),
     quantity: z.number().int().min(1).max(10),
     x: z.number().min(0).max(1),
     y: z.number().min(0).max(1),
@@ -36,6 +36,13 @@ export const commandSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("signUp"),
+    name: z.string().min(2).max(70),
+    email: z.email(),
+    password: z.string().min(12).max(128),
+    city,
+  }),
+  z.object({
+    action: z.literal("sellerSignUp"),
     name: z.string().min(2).max(70),
     email: z.email(),
     password: z.string().min(12).max(128),
@@ -143,6 +150,7 @@ export const commandSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approvePartial"), lineId: id }),
   z.object({
     action: z.literal("createRequest"),
+    aiAnalysisId: id.optional(),
     mediaId: id.optional(),
     fixture: z
       .enum(["look-1", "look-2", "look-3", "look-4", "look-5", "look-6"])
