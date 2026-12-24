@@ -1,0 +1,1477 @@
+{
+  "source": "Unicode CLDR 49 supplemental currencyData, primaryZones and windowsZones; Unicode License V3",
+  "asOf": "2026-12-24",
+  "countries": {
+    "AC": {
+      "currency": "SHP",
+      "timeZone": "UTC"
+    },
+    "AD": {
+      "currency": "EUR",
+      "timeZone": "Europe/Andorra"
+    },
+    "AE": {
+      "currency": "AED",
+      "timeZone": "Asia/Dubai"
+    },
+    "AF": {
+      "currency": "AFN",
+      "timeZone": "Asia/Kabul"
+    },
+    "AG": {
+      "currency": "XCD",
+      "timeZone": "America/Antigua"
+    },
+    "AI": {
+      "currency": "XCD",
+      "timeZone": "America/Anguilla"
+    },
+    "AL": {
+      "currency": "ALL",
+      "timeZone": "Europe/Tirane"
+    },
+    "AM": {
+      "currency": "AMD",
+      "timeZone": "Asia/Yerevan"
+    },
+    "AO": {
+      "currency": "AOA",
+      "timeZone": "Africa/Luanda"
+    },
+    "AQ": {
+      "currency": "USD",
+      "timeZone": "Antarctica/Vostok"
+    },
+    "AR": {
+      "currency": "ARS",
+      "timeZone": "America/Buenos_Aires"
+    },
+    "AS": {
+      "currency": "USD",
+      "timeZone": "Pacific/Pago_Pago"
+    },
+    "AT": {
+      "currency": "EUR",
+      "timeZone": "Europe/Vienna"
+    },
+    "AU": {
+      "currency": "AUD",
+      "timeZone": "Australia/Sydney"
+    },
+    "AW": {
+      "currency": "AWG",
+      "timeZone": "America/Aruba"
+    },
+    "AX": {
+      "currency": "EUR",
+      "timeZone": "Europe/Mariehamn"
+    },
+    "AZ": {
+      "currency": "AZN",
+      "timeZone": "Asia/Baku"
+    },
+    "BA": {
+      "currency": "BAM",
+      "timeZone": "Europe/Sarajevo"
+    },
+    "BB": {
+      "currency": "BBD",
+      "timeZone": "America/Barbados"
+    },
+    "BD": {
+      "currency": "BDT",
+      "timeZone": "Asia/Dhaka"
+    },
+    "BE": {
+      "currency": "EUR",
+      "timeZone": "Europe/Brussels"
+    },
+    "BF": {
+      "currency": "XOF",
+      "timeZone": "Africa/Ouagadougou"
+    },
+    "BG": {
+      "currency": "EUR",
+      "timeZone": "Europe/Sofia"
+    },
+    "BH": {
+      "currency": "BHD",
+      "timeZone": "Asia/Bahrain"
+    },
+    "BI": {
+      "currency": "BIF",
+      "timeZone": "Africa/Bujumbura"
+    },
+    "BJ": {
+      "currency": "XOF",
+      "timeZone": "Africa/Porto-Novo"
+    },
+    "BL": {
+      "currency": "EUR",
+      "timeZone": "America/St_Barthelemy"
+    },
+    "BM": {
+      "currency": "BMD",
+      "timeZone": "Atlantic/Bermuda"
+    },
+    "BN": {
+      "currency": "BND",
+      "timeZone": "Asia/Brunei"
+    },
+    "BO": {
+      "currency": "BOB",
+      "timeZone": "America/La_Paz"
+    },
+    "BQ": {
+      "currency": "USD",
+      "timeZone": "America/Kralendijk"
+    },
+    "BR": {
+      "currency": "BRL",
+      "timeZone": "America/Sao_Paulo"
+    },
+    "BS": {
+      "currency": "BSD",
+      "timeZone": "America/Nassau"
+    },
+    "BT": {
+      "currency": "BTN",
+      "timeZone": "Asia/Thimphu"
+    },
+    "BV": {
+      "currency": "NOK",
+      "timeZone": "UTC"
+    },
+    "BW": {
+      "currency": "BWP",
+      "timeZone": "Africa/Gaborone"
+    },
+    "BY": {
+      "currency": "BYN",
+      "timeZone": "Europe/Minsk"
+    },
+    "BZ": {
+      "currency": "BZD",
+      "timeZone": "America/Belize"
+    },
+    "CA": {
+      "currency": "CAD",
+      "timeZone": "America/Toronto"
+    },
+    "CC": {
+      "currency": "AUD",
+      "timeZone": "Indian/Cocos"
+    },
+    "CD": {
+      "currency": "CDF",
+      "timeZone": "Africa/Lubumbashi"
+    },
+    "CF": {
+      "currency": "XAF",
+      "timeZone": "Africa/Bangui"
+    },
+    "CG": {
+      "currency": "XAF",
+      "timeZone": "Africa/Brazzaville"
+    },
+    "CH": {
+      "currency": "CHF",
+      "timeZone": "Europe/Zurich"
+    },
+    "CI": {
+      "currency": "XOF",
+      "timeZone": "Africa/Abidjan"
+    },
+    "CK": {
+      "currency": "NZD",
+      "timeZone": "Pacific/Rarotonga"
+    },
+    "CL": {
+      "currency": "CLP",
+      "timeZone": "America/Santiago"
+    },
+    "CM": {
+      "currency": "XAF",
+      "timeZone": "Africa/Douala"
+    },
+    "CN": {
+      "currency": "CNY",
+      "timeZone": "Asia/Shanghai"
+    },
+    "CO": {
+      "currency": "COP",
+      "timeZone": "America/Bogota"
+    },
+    "CR": {
+      "currency": "CRC",
+      "timeZone": "America/Costa_Rica"
+    },
+    "CU": {
+      "currency": "CUP",
+      "timeZone": "America/Havana"
+    },
+    "CV": {
+      "currency": "CVE",
+      "timeZone": "Atlantic/Cape_Verde"
+    },
+    "CW": {
+      "currency": "XCG",
+      "timeZone": "America/Curacao"
+    },
+    "CX": {
+      "currency": "AUD",
+      "timeZone": "Indian/Christmas"
+    },
+    "CY": {
+      "currency": "EUR",
+      "timeZone": "Asia/Nicosia"
+    },
+    "CZ": {
+      "currency": "CZK",
+      "timeZone": "Europe/Prague"
+    },
+    "DE": {
+      "currency": "EUR",
+      "timeZone": "Europe/Berlin"
+    },
+    "DG": {
+      "currency": "USD",
+      "timeZone": "UTC"
+    },
+    "DJ": {
+      "currency": "DJF",
+      "timeZone": "Africa/Djibouti"
+    },
+    "DK": {
+      "currency": "DKK",
+      "timeZone": "Europe/Copenhagen"
+    },
+    "DM": {
+      "currency": "XCD",
+      "timeZone": "America/Dominica"
+    },
+    "DO": {
+      "currency": "DOP",
+      "timeZone": "America/Santo_Domingo"
+    },
+    "DZ": {
+      "currency": "DZD",
+      "timeZone": "Africa/Algiers"
+    },
+    "EA": {
+      "currency": "EUR",
+      "timeZone": "UTC"
+    },
+    "EC": {
+      "currency": "USD",
+      "timeZone": "America/Guayaquil"
+    },
+    "EE": {
+      "currency": "EUR",
+      "timeZone": "Europe/Tallinn"
+    },
+    "EG": {
+      "currency": "EGP",
+      "timeZone": "Africa/Cairo"
+    },
+    "EH": {
+      "currency": "MAD",
+      "timeZone": "Africa/El_Aaiun"
+    },
+    "ER": {
+      "currency": "ERN",
+      "timeZone": "Africa/Asmera"
+    },
+    "ES": {
+      "currency": "EUR",
+      "timeZone": "Europe/Madrid"
+    },
+    "ET": {
+      "currency": "ETB",
+      "timeZone": "Africa/Addis_Ababa"
+    },
+    "EU": {
+      "currency": "EUR",
+      "timeZone": "UTC"
+    },
+    "FI": {
+      "currency": "EUR",
+      "timeZone": "Europe/Helsinki"
+    },
+    "FJ": {
+      "currency": "FJD",
+      "timeZone": "Pacific/Fiji"
+    },
+    "FK": {
+      "currency": "FKP",
+      "timeZone": "Atlantic/Stanley"
+    },
+    "FM": {
+      "currency": "USD",
+      "timeZone": "Pacific/Ponape"
+    },
+    "FO": {
+      "currency": "DKK",
+      "timeZone": "Atlantic/Faeroe"
+    },
+    "FR": {
+      "currency": "EUR",
+      "timeZone": "Europe/Paris"
+    },
+    "GA": {
+      "currency": "XAF",
+      "timeZone": "Africa/Libreville"
+    },
+    "GB": {
+      "currency": "GBP",
+      "timeZone": "Europe/London"
+    },
+    "GD": {
+      "currency": "XCD",
+      "timeZone": "America/Grenada"
+    },
+    "GE": {
+      "currency": "GEL",
+      "timeZone": "Asia/Tbilisi"
+    },
+    "GF": {
+      "currency": "EUR",
+      "timeZone": "America/Cayenne"
+    },
+    "GG": {
+      "currency": "GBP",
+      "timeZone": "Europe/Guernsey"
+    },
+    "GH": {
+      "currency": "GHS",
+      "timeZone": "Africa/Accra"
+    },
+    "GI": {
+      "currency": "GIP",
+      "timeZone": "Europe/Gibraltar"
+    },
+    "GL": {
+      "currency": "DKK",
+      "timeZone": "America/Thule"
+    },
+    "GM": {
+      "currency": "GMD",
+      "timeZone": "Africa/Banjul"
+    },
+    "GN": {
+      "currency": "GNF",
+      "timeZone": "Africa/Conakry"
+    },
+    "GP": {
+      "currency": "EUR",
+      "timeZone": "America/Guadeloupe"
+    },
+    "GQ": {
+      "currency": "XAF",
+      "timeZone": "Africa/Malabo"
+    },
+    "GR": {
+      "currency": "EUR",
+      "timeZone": "Europe/Athens"
+    },
+    "GS": {
+      "currency": "GBP",
+      "timeZone": "Atlantic/South_Georgia"
+    },
+    "GT": {
+      "currency": "GTQ",
+      "timeZone": "America/Guatemala"
+    },
+    "GU": {
+      "currency": "USD",
+      "timeZone": "Pacific/Guam"
+    },
+    "GW": {
+      "currency": "XOF",
+      "timeZone": "Africa/Bissau"
+    },
+    "GY": {
+      "currency": "GYD",
+      "timeZone": "America/Guyana"
+    },
+    "HK": {
+      "currency": "HKD",
+      "timeZone": "Asia/Hong_Kong"
+    },
+    "HM": {
+      "currency": "AUD",
+      "timeZone": "UTC"
+    },
+    "HN": {
+      "currency": "HNL",
+      "timeZone": "America/Tegucigalpa"
+    },
+    "HR": {
+      "currency": "EUR",
+      "timeZone": "Europe/Zagreb"
+    },
+    "HT": {
+      "currency": "HTG",
+      "timeZone": "America/Port-au-Prince"
+    },
+    "HU": {
+      "currency": "HUF",
+      "timeZone": "Europe/Budapest"
+    },
+    "IC": {
+      "currency": "EUR",
+      "timeZone": "UTC"
+    },
+    "ID": {
+      "currency": "IDR",
+      "timeZone": "Asia/Jakarta"
+    },
+    "IE": {
+      "currency": "EUR",
+      "timeZone": "Europe/Dublin"
+    },
+    "IL": {
+      "currency": "ILS",
+      "timeZone": "Asia/Jerusalem"
+    },
+    "IM": {
+      "currency": "GBP",
+      "timeZone": "Europe/Isle_of_Man"
+    },
+    "IN": {
+      "currency": "INR",
+      "timeZone": "Asia/Kolkata"
+    },
+    "IO": {
+      "currency": "USD",
+      "timeZone": "Indian/Chagos"
+    },
+    "IQ": {
+      "currency": "IQD",
+      "timeZone": "Asia/Baghdad"
+    },
+    "IR": {
+      "currency": "IRR",
+      "timeZone": "Asia/Tehran"
+    },
+    "IS": {
+      "currency": "ISK",
+      "timeZone": "Atlantic/Reykjavik"
+    },
+    "IT": {
+      "currency": "EUR",
+      "timeZone": "Europe/Rome"
+    },
+    "JE": {
+      "currency": "GBP",
+      "timeZone": "Europe/Jersey"
+    },
+    "JM": {
+      "currency": "JMD",
+      "timeZone": "America/Jamaica"
+    },
+    "JO": {
+      "currency": "JOD",
+      "timeZone": "Asia/Amman"
+    },
+    "JP": {
+      "currency": "JPY",
+      "timeZone": "Asia/Tokyo"
+    },
+    "KE": {
+      "currency": "KES",
+      "timeZone": "Africa/Nairobi"
+    },
+    "KG": {
+      "currency": "KGS",
+      "timeZone": "Asia/Bishkek"
+    },
+    "KH": {
+      "currency": "KHR",
+      "timeZone": "Asia/Phnom_Penh"
+    },
+    "KI": {
+      "currency": "AUD",
+      "timeZone": "Pacific/Kiritimati"
+    },
+    "KM": {
+      "currency": "KMF",
+      "timeZone": "Indian/Comoro"
+    },
+    "KN": {
+      "currency": "XCD",
+      "timeZone": "America/St_Kitts"
+    },
+    "KP": {
+      "currency": "KPW",
+      "timeZone": "Asia/Pyongyang"
+    },
+    "KR": {
+      "currency": "KRW",
+      "timeZone": "Asia/Seoul"
+    },
+    "KW": {
+      "currency": "KWD",
+      "timeZone": "Asia/Kuwait"
+    },
+    "KY": {
+      "currency": "KYD",
+      "timeZone": "America/Cayman"
+    },
+    "KZ": {
+      "currency": "KZT",
+      "timeZone": "Asia/Qyzylorda"
+    },
+    "LA": {
+      "currency": "LAK",
+      "timeZone": "Asia/Vientiane"
+    },
+    "LB": {
+      "currency": "LBP",
+      "timeZone": "Asia/Beirut"
+    },
+    "LC": {
+      "currency": "XCD",
+      "timeZone": "America/St_Lucia"
+    },
+    "LI": {
+      "currency": "CHF",
+      "timeZone": "Europe/Vaduz"
+    },
+    "LK": {
+      "currency": "LKR",
+      "timeZone": "Asia/Colombo"
+    },
+    "LR": {
+      "currency": "LRD",
+      "timeZone": "Africa/Monrovia"
+    },
+    "LS": {
+      "currency": "ZAR",
+      "timeZone": "Africa/Maseru"
+    },
+    "LT": {
+      "currency": "EUR",
+      "timeZone": "Europe/Vilnius"
+    },
+    "LU": {
+      "currency": "EUR",
+      "timeZone": "Europe/Luxembourg"
+    },
+    "LV": {
+      "currency": "EUR",
+      "timeZone": "Europe/Riga"
+    },
+    "LY": {
+      "currency": "LYD",
+      "timeZone": "Africa/Tripoli"
+    },
+    "MA": {
+      "currency": "MAD",
+      "timeZone": "Africa/Casablanca"
+    },
+    "MC": {
+      "currency": "EUR",
+      "timeZone": "Europe/Monaco"
+    },
+    "MD": {
+      "currency": "MDL",
+      "timeZone": "Europe/Chisinau"
+    },
+    "ME": {
+      "currency": "EUR",
+      "timeZone": "Europe/Podgorica"
+    },
+    "MF": {
+      "currency": "EUR",
+      "timeZone": "America/Marigot"
+    },
+    "MG": {
+      "currency": "MGA",
+      "timeZone": "Indian/Antananarivo"
+    },
+    "MH": {
+      "currency": "USD",
+      "timeZone": "Pacific/Majuro"
+    },
+    "MK": {
+      "currency": "MKD",
+      "timeZone": "Europe/Skopje"
+    },
+    "ML": {
+      "currency": "XOF",
+      "timeZone": "Africa/Bamako"
+    },
+    "MM": {
+      "currency": "MMK",
+      "timeZone": "Asia/Rangoon"
+    },
+    "MN": {
+      "currency": "MNT",
+      "timeZone": "Asia/Ulaanbaatar"
+    },
+    "MO": {
+      "currency": "MOP",
+      "timeZone": "Asia/Macau"
+    },
+    "MP": {
+      "currency": "USD",
+      "timeZone": "Pacific/Saipan"
+    },
+    "MQ": {
+      "currency": "EUR",
+      "timeZone": "America/Martinique"
+    },
+    "MR": {
+      "currency": "MRU",
+      "timeZone": "Africa/Nouakchott"
+    },
+    "MS": {
+      "currency": "XCD",
+      "timeZone": "America/Montserrat"
+    },
+    "MT": {
+      "currency": "EUR",
+      "timeZone": "Europe/Malta"
+    },
+    "MU": {
+      "currency": "MUR",
+      "timeZone": "Indian/Mauritius"
+    },
+    "MV": {
+      "currency": "MVR",
+      "timeZone": "Indian/Maldives"
+    },
+    "MW": {
+      "currency": "MWK",
+      "timeZone": "Africa/Blantyre"
+    },
+    "MX": {
+      "currency": "MXN",
+      "timeZone": "America/Mexico_City"
+    },
+    "MY": {
+      "currency": "MYR",
+      "timeZone": "Asia/Kuala_Lumpur"
+    },
+    "MZ": {
+      "currency": "MZN",
+      "timeZone": "Africa/Maputo"
+    },
+    "NA": {
+      "currency": "NAD",
+      "timeZone": "Africa/Windhoek"
+    },
+    "NC": {
+      "currency": "XPF",
+      "timeZone": "Pacific/Noumea"
+    },
+    "NE": {
+      "currency": "XOF",
+      "timeZone": "Africa/Niamey"
+    },
+    "NF": {
+      "currency": "AUD",
+      "timeZone": "Pacific/Norfolk"
+    },
+    "NG": {
+      "currency": "NGN",
+      "timeZone": "Africa/Lagos"
+    },
+    "NI": {
+      "currency": "NIO",
+      "timeZone": "America/Managua"
+    },
+    "NL": {
+      "currency": "EUR",
+      "timeZone": "Europe/Amsterdam"
+    },
+    "NO": {
+      "currency": "NOK",
+      "timeZone": "Europe/Oslo"
+    },
+    "NP": {
+      "currency": "NPR",
+      "timeZone": "Asia/Katmandu"
+    },
+    "NR": {
+      "currency": "AUD",
+      "timeZone": "Pacific/Nauru"
+    },
+    "NU": {
+      "currency": "NZD",
+      "timeZone": "Pacific/Niue"
+    },
+    "NZ": {
+      "currency": "NZD",
+      "timeZone": "Pacific/Auckland"
+    },
+    "OM": {
+      "currency": "OMR",
+      "timeZone": "Asia/Muscat"
+    },
+    "PA": {
+      "currency": "PAB",
+      "timeZone": "America/Panama"
+    },
+    "PE": {
+      "currency": "PEN",
+      "timeZone": "America/Lima"
+    },
+    "PF": {
+      "currency": "XPF",
+      "timeZone": "Pacific/Tahiti"
+    },
+    "PG": {
+      "currency": "PGK",
+      "timeZone": "Pacific/Bougainville"
+    },
+    "PH": {
+      "currency": "PHP",
+      "timeZone": "Asia/Manila"
+    },
+    "PK": {
+      "currency": "PKR",
+      "timeZone": "Asia/Karachi"
+    },
+    "PL": {
+      "currency": "PLN",
+      "timeZone": "Europe/Warsaw"
+    },
+    "PM": {
+      "currency": "EUR",
+      "timeZone": "America/Miquelon"
+    },
+    "PN": {
+      "currency": "NZD",
+      "timeZone": "Pacific/Pitcairn"
+    },
+    "PR": {
+      "currency": "USD",
+      "timeZone": "America/Puerto_Rico"
+    },
+    "PS": {
+      "currency": "ILS",
+      "timeZone": "Asia/Hebron"
+    },
+    "PT": {
+      "currency": "EUR",
+      "timeZone": "Europe/Lisbon"
+    },
+    "PW": {
+      "currency": "USD",
+      "timeZone": "Pacific/Palau"
+    },
+    "PY": {
+      "currency": "PYG",
+      "timeZone": "America/Asuncion"
+    },
+    "QA": {
+      "currency": "QAR",
+      "timeZone": "Asia/Qatar"
+    },
+    "RE": {
+      "currency": "EUR",
+      "timeZone": "Indian/Reunion"
+    },
+    "RO": {
+      "currency": "RON",
+      "timeZone": "Europe/Bucharest"
+    },
+    "RS": {
+      "currency": "RSD",
+      "timeZone": "Europe/Belgrade"
+    },
+    "RU": {
+      "currency": "RUB",
+      "timeZone": "Europe/Moscow"
+    },
+    "RW": {
+      "currency": "RWF",
+      "timeZone": "Africa/Kigali"
+    },
+    "SA": {
+      "currency": "SAR",
+      "timeZone": "Asia/Riyadh"
+    },
+    "SB": {
+      "currency": "SBD",
+      "timeZone": "Pacific/Guadalcanal"
+    },
+    "SC": {
+      "currency": "SCR",
+      "timeZone": "Indian/Mahe"
+    },
+    "SD": {
+      "currency": "SDG",
+      "timeZone": "Africa/Khartoum"
+    },
+    "SE": {
+      "currency": "SEK",
+      "timeZone": "Europe/Stockholm"
+    },
+    "SG": {
+      "currency": "SGD",
+      "timeZone": "Asia/Singapore"
+    },
+    "SH": {
+      "currency": "SHP",
+      "timeZone": "Atlantic/St_Helena"
+    },
+    "SI": {
+      "currency": "EUR",
+      "timeZone": "Europe/Ljubljana"
+    },
+    "SJ": {
+      "currency": "NOK",
+      "timeZone": "Arctic/Longyearbyen"
+    },
+    "SK": {
+      "currency": "EUR",
+      "timeZone": "Europe/Bratislava"
+    },
+    "SL": {
+      "currency": "SLE",
+      "timeZone": "Africa/Freetown"
+    },
+    "SM": {
+      "currency": "EUR",
+      "timeZone": "Europe/San_Marino"
+    },
+    "SN": {
+      "currency": "XOF",
+      "timeZone": "Africa/Dakar"
+    },
+    "SO": {
+      "currency": "SOS",
+      "timeZone": "Africa/Mogadishu"
+    },
+    "SR": {
+      "currency": "SRD",
+      "timeZone": "America/Paramaribo"
+    },
+    "SS": {
+      "currency": "SSP",
+      "timeZone": "Africa/Juba"
+    },
+    "ST": {
+      "currency": "STN",
+      "timeZone": "Africa/Sao_Tome"
+    },
+    "SV": {
+      "currency": "USD",
+      "timeZone": "America/El_Salvador"
+    },
+    "SX": {
+      "currency": "XCG",
+      "timeZone": "America/Lower_Princes"
+    },
+    "SY": {
+      "currency": "SYP",
+      "timeZone": "Asia/Damascus"
+    },
+    "SZ": {
+      "currency": "SZL",
+      "timeZone": "Africa/Mbabane"
+    },
+    "TA": {
+      "currency": "GBP",
+      "timeZone": "UTC"
+    },
+    "TC": {
+      "currency": "USD",
+      "timeZone": "America/Grand_Turk"
+    },
+    "TD": {
+      "currency": "XAF",
+      "timeZone": "Africa/Ndjamena"
+    },
+    "TF": {
+      "currency": "EUR",
+      "timeZone": "Indian/Kerguelen"
+    },
+    "TG": {
+      "currency": "XOF",
+      "timeZone": "Africa/Lome"
+    },
+    "TH": {
+      "currency": "THB",
+      "timeZone": "Asia/Bangkok"
+    },
+    "TJ": {
+      "currency": "TJS",
+      "timeZone": "Asia/Dushanbe"
+    },
+    "TK": {
+      "currency": "NZD",
+      "timeZone": "Pacific/Fakaofo"
+    },
+    "TL": {
+      "currency": "USD",
+      "timeZone": "Asia/Dili"
+    },
+    "TM": {
+      "currency": "TMT",
+      "timeZone": "Asia/Ashgabat"
+    },
+    "TN": {
+      "currency": "TND",
+      "timeZone": "Africa/Tunis"
+    },
+    "TO": {
+      "currency": "TOP",
+      "timeZone": "Pacific/Tongatapu"
+    },
+    "TR": {
+      "currency": "TRY",
+      "timeZone": "Europe/Istanbul"
+    },
+    "TT": {
+      "currency": "TTD",
+      "timeZone": "America/Port_of_Spain"
+    },
+    "TV": {
+      "currency": "AUD",
+      "timeZone": "Pacific/Funafuti"
+    },
+    "TW": {
+      "currency": "TWD",
+      "timeZone": "Asia/Taipei"
+    },
+    "TZ": {
+      "currency": "TZS",
+      "timeZone": "Africa/Dar_es_Salaam"
+    },
+    "UA": {
+      "currency": "UAH",
+      "timeZone": "Europe/Kiev"
+    },
+    "UG": {
+      "currency": "UGX",
+      "timeZone": "Africa/Kampala"
+    },
+    "UM": {
+      "currency": "USD",
+      "timeZone": "Pacific/Midway"
+    },
+    "US": {
+      "currency": "USD",
+      "timeZone": "America/New_York"
+    },
+    "UY": {
+      "currency": "UYU",
+      "timeZone": "America/Montevideo"
+    },
+    "UZ": {
+      "currency": "UZS",
+      "timeZone": "Asia/Tashkent"
+    },
+    "VA": {
+      "currency": "EUR",
+      "timeZone": "Europe/Vatican"
+    },
+    "VC": {
+      "currency": "XCD",
+      "timeZone": "America/St_Vincent"
+    },
+    "VE": {
+      "currency": "VES",
+      "timeZone": "America/Caracas"
+    },
+    "VG": {
+      "currency": "USD",
+      "timeZone": "America/Tortola"
+    },
+    "VI": {
+      "currency": "USD",
+      "timeZone": "America/St_Thomas"
+    },
+    "VN": {
+      "currency": "VND",
+      "timeZone": "Asia/Saigon"
+    },
+    "VU": {
+      "currency": "VUV",
+      "timeZone": "Pacific/Efate"
+    },
+    "WF": {
+      "currency": "XPF",
+      "timeZone": "Pacific/Wallis"
+    },
+    "WS": {
+      "currency": "WST",
+      "timeZone": "Pacific/Apia"
+    },
+    "XK": {
+      "currency": "EUR",
+      "timeZone": "UTC"
+    },
+    "YE": {
+      "currency": "YER",
+      "timeZone": "Asia/Aden"
+    },
+    "YT": {
+      "currency": "EUR",
+      "timeZone": "Indian/Mayotte"
+    },
+    "ZA": {
+      "currency": "ZAR",
+      "timeZone": "Africa/Johannesburg"
+    },
+    "ZM": {
+      "currency": "ZMW",
+      "timeZone": "Africa/Lusaka"
+    },
+    "ZW": {
+      "currency": "ZWG",
+      "timeZone": "Africa/Harare"
+    }
+  },
+  "timeZones": {
+    "Asia/Kabul": "AF",
+    "America/Anchorage": "US",
+    "America/Juneau": "US",
+    "America/Metlakatla": "US",
+    "America/Nome": "US",
+    "America/Sitka": "US",
+    "America/Yakutat": "US",
+    "America/Edmonton": "CA",
+    "America/Inuvik": "CA",
+    "America/Adak": "US",
+    "Asia/Barnaul": "RU",
+    "Asia/Bahrain": "BH",
+    "Asia/Kuwait": "KW",
+    "Asia/Qatar": "QA",
+    "Asia/Riyadh": "SA",
+    "Asia/Aden": "YE",
+    "Asia/Dubai": "AE",
+    "Asia/Muscat": "OM",
+    "Etc/GMT-4": "ZZ",
+    "Asia/Baghdad": "IQ",
+    "America/Buenos_Aires": "AR",
+    "America/Argentina/La_Rioja": "AR",
+    "America/Argentina/Rio_Gallegos": "AR",
+    "America/Argentina/Salta": "AR",
+    "America/Argentina/San_Juan": "AR",
+    "America/Argentina/San_Luis": "AR",
+    "America/Argentina/Tucuman": "AR",
+    "America/Argentina/Ushuaia": "AR",
+    "America/Catamarca": "AR",
+    "America/Cordoba": "AR",
+    "America/Jujuy": "AR",
+    "America/Mendoza": "AR",
+    "Europe/Astrakhan": "RU",
+    "Europe/Ulyanovsk": "RU",
+    "Atlantic/Bermuda": "BM",
+    "America/Halifax": "CA",
+    "America/Glace_Bay": "CA",
+    "America/Goose_Bay": "CA",
+    "America/Moncton": "CA",
+    "America/Thule": "GL",
+    "Australia/Darwin": "AU",
+    "Australia/Eucla": "AU",
+    "Australia/Sydney": "AU",
+    "Australia/Melbourne": "AU",
+    "Asia/Baku": "AZ",
+    "America/Scoresbysund": "GL",
+    "Atlantic/Azores": "PT",
+    "America/Bahia": "BR",
+    "Asia/Dhaka": "BD",
+    "Asia/Thimphu": "BT",
+    "Europe/Minsk": "BY",
+    "Pacific/Bougainville": "PG",
+    "America/Vancouver": "CA",
+    "America/Regina": "CA",
+    "America/Swift_Current": "CA",
+    "Atlantic/Cape_Verde": "CV",
+    "Etc/GMT+1": "ZZ",
+    "Asia/Yerevan": "AM",
+    "Australia/Adelaide": "AU",
+    "Australia/Broken_Hill": "AU",
+    "America/Belize": "BZ",
+    "America/Costa_Rica": "CR",
+    "Pacific/Galapagos": "EC",
+    "America/Guatemala": "GT",
+    "America/Tegucigalpa": "HN",
+    "America/Managua": "NI",
+    "America/El_Salvador": "SV",
+    "Etc/GMT+6": "ZZ",
+    "Antarctica/Vostok": "AQ",
+    "Asia/Urumqi": "CN",
+    "Indian/Chagos": "IO",
+    "Asia/Bishkek": "KG",
+    "Etc/GMT-6": "ZZ",
+    "America/Cuiaba": "BR",
+    "America/Campo_Grande": "BR",
+    "Europe/Tirane": "AL",
+    "Europe/Prague": "CZ",
+    "Europe/Budapest": "HU",
+    "Europe/Podgorica": "ME",
+    "Europe/Belgrade": "RS",
+    "Europe/Ljubljana": "SI",
+    "Europe/Bratislava": "SK",
+    "Europe/Sarajevo": "BA",
+    "Europe/Zagreb": "HR",
+    "Europe/Skopje": "MK",
+    "Europe/Warsaw": "PL",
+    "Antarctica/Casey": "AQ",
+    "Pacific/Ponape": "FM",
+    "Pacific/Kosrae": "FM",
+    "Pacific/Noumea": "NC",
+    "Pacific/Guadalcanal": "SB",
+    "Pacific/Efate": "VU",
+    "Etc/GMT-11": "ZZ",
+    "America/Rankin_Inlet": "CA",
+    "America/Resolute": "CA",
+    "America/Matamoros": "MX",
+    "America/Ojinaga": "MX",
+    "America/Chicago": "US",
+    "America/Indiana/Knox": "US",
+    "America/Indiana/Tell_City": "US",
+    "America/Menominee": "US",
+    "America/North_Dakota/Beulah": "US",
+    "America/North_Dakota/Center": "US",
+    "America/North_Dakota/New_Salem": "US",
+    "America/Mexico_City": "MX",
+    "America/Bahia_Banderas": "MX",
+    "America/Merida": "MX",
+    "America/Monterrey": "MX",
+    "America/Chihuahua": "MX",
+    "Pacific/Chatham": "NZ",
+    "Asia/Shanghai": "CN",
+    "Asia/Hong_Kong": "HK",
+    "Asia/Macau": "MO",
+    "America/Havana": "CU",
+    "Etc/GMT+12": "ZZ",
+    "Antarctica/Syowa": "AQ",
+    "Africa/Djibouti": "DJ",
+    "Africa/Asmera": "ER",
+    "Africa/Addis_Ababa": "ET",
+    "Africa/Nairobi": "KE",
+    "Indian/Comoro": "KM",
+    "Indian/Antananarivo": "MG",
+    "Africa/Mogadishu": "SO",
+    "Africa/Dar_es_Salaam": "TZ",
+    "Africa/Kampala": "UG",
+    "Indian/Mayotte": "YT",
+    "Etc/GMT-3": "ZZ",
+    "Australia/Brisbane": "AU",
+    "Australia/Lindeman": "AU",
+    "Europe/Chisinau": "MD",
+    "America/Sao_Paulo": "BR",
+    "Pacific/Easter": "CL",
+    "America/Nassau": "BS",
+    "America/Toronto": "CA",
+    "America/Iqaluit": "CA",
+    "America/New_York": "US",
+    "America/Detroit": "US",
+    "America/Indiana/Petersburg": "US",
+    "America/Indiana/Vincennes": "US",
+    "America/Indiana/Winamac": "US",
+    "America/Kentucky/Monticello": "US",
+    "America/Louisville": "US",
+    "America/Cancun": "MX",
+    "Africa/Cairo": "EG",
+    "Asia/Yekaterinburg": "RU",
+    "Pacific/Fiji": "FJ",
+    "Europe/Mariehamn": "AX",
+    "Europe/Sofia": "BG",
+    "Europe/Tallinn": "EE",
+    "Europe/Helsinki": "FI",
+    "Europe/Vilnius": "LT",
+    "Europe/Riga": "LV",
+    "Europe/Kiev": "UA",
+    "Asia/Tbilisi": "GE",
+    "Atlantic/Canary": "ES",
+    "Atlantic/Faeroe": "FO",
+    "Europe/London": "GB",
+    "Europe/Guernsey": "GG",
+    "Europe/Dublin": "IE",
+    "Europe/Isle_of_Man": "IM",
+    "Europe/Jersey": "JE",
+    "Europe/Lisbon": "PT",
+    "Atlantic/Madeira": "PT",
+    "America/Godthab": "GL",
+    "Africa/Ouagadougou": "BF",
+    "Africa/Abidjan": "CI",
+    "Africa/Accra": "GH",
+    "America/Danmarkshavn": "GL",
+    "Africa/Banjul": "GM",
+    "Africa/Conakry": "GN",
+    "Africa/Bissau": "GW",
+    "Atlantic/Reykjavik": "IS",
+    "Africa/Monrovia": "LR",
+    "Africa/Bamako": "ML",
+    "Africa/Nouakchott": "MR",
+    "Atlantic/St_Helena": "SH",
+    "Africa/Freetown": "SL",
+    "Africa/Dakar": "SN",
+    "Africa/Lome": "TG",
+    "Asia/Nicosia": "CY",
+    "Asia/Famagusta": "CY",
+    "Europe/Athens": "GR",
+    "Europe/Bucharest": "RO",
+    "America/Port-au-Prince": "HT",
+    "Pacific/Rarotonga": "CK",
+    "Pacific/Tahiti": "PF",
+    "Pacific/Honolulu": "US",
+    "Etc/GMT+10": "ZZ",
+    "Asia/Calcutta": "IN",
+    "Asia/Tehran": "IR",
+    "Asia/Jerusalem": "IL",
+    "Asia/Amman": "JO",
+    "Europe/Kaliningrad": "RU",
+    "Asia/Seoul": "KR",
+    "Africa/Tripoli": "LY",
+    "Pacific/Kiritimati": "KI",
+    "Etc/GMT-14": "ZZ",
+    "Australia/Lord_Howe": "AU",
+    "Asia/Magadan": "RU",
+    "America/Punta_Arenas": "CL",
+    "America/Coyhaique": "CL",
+    "America/Winnipeg": "CA",
+    "Pacific/Marquesas": "PF",
+    "Indian/Mauritius": "MU",
+    "Indian/Reunion": "RE",
+    "Indian/Mahe": "SC",
+    "Asia/Beirut": "LB",
+    "America/Montevideo": "UY",
+    "Africa/El_Aaiun": "EH",
+    "Africa/Casablanca": "MA",
+    "America/Cambridge_Bay": "CA",
+    "America/Ciudad_Juarez": "MX",
+    "America/Denver": "US",
+    "America/Boise": "US",
+    "America/Mazatlan": "MX",
+    "Indian/Cocos": "CC",
+    "Asia/Rangoon": "MM",
+    "Asia/Novosibirsk": "RU",
+    "Africa/Windhoek": "NA",
+    "Asia/Katmandu": "NP",
+    "Antarctica/McMurdo": "AQ",
+    "Pacific/Auckland": "NZ",
+    "America/St_Johns": "CA",
+    "Pacific/Norfolk": "NF",
+    "Asia/Irkutsk": "RU",
+    "Asia/Krasnoyarsk": "RU",
+    "Asia/Novokuznetsk": "RU",
+    "Asia/Pyongyang": "KP",
+    "Asia/Omsk": "RU",
+    "America/Santiago": "CL",
+    "America/Los_Angeles": "US",
+    "America/Tijuana": "MX",
+    "Asia/Karachi": "PK",
+    "America/Asuncion": "PY",
+    "Asia/Qyzylorda": "KZ",
+    "Europe/Brussels": "BE",
+    "Europe/Copenhagen": "DK",
+    "Europe/Madrid": "ES",
+    "Africa/Ceuta": "ES",
+    "Europe/Paris": "FR",
+    "Europe/Samara": "RU",
+    "Asia/Srednekolymsk": "RU",
+    "Asia/Kamchatka": "RU",
+    "Asia/Anadyr": "RU",
+    "Europe/Moscow": "RU",
+    "Europe/Kirov": "RU",
+    "Europe/Simferopol": "UA",
+    "Antarctica/Rothera": "AQ",
+    "Antarctica/Palmer": "AQ",
+    "America/Fortaleza": "BR",
+    "America/Belem": "BR",
+    "America/Maceio": "BR",
+    "America/Recife": "BR",
+    "America/Santarem": "BR",
+    "Atlantic/Stanley": "FK",
+    "America/Cayenne": "GF",
+    "America/Paramaribo": "SR",
+    "Etc/GMT+3": "ZZ",
+    "America/Rio_Branco": "BR",
+    "America/Eirunepe": "BR",
+    "America/Coral_Harbour": "CA",
+    "America/Bogota": "CO",
+    "America/Guayaquil": "EC",
+    "America/Jamaica": "JM",
+    "America/Cayman": "KY",
+    "America/Panama": "PA",
+    "America/Lima": "PE",
+    "Etc/GMT+5": "ZZ",
+    "America/Antigua": "AG",
+    "America/Anguilla": "AI",
+    "America/Aruba": "AW",
+    "America/Barbados": "BB",
+    "America/St_Barthelemy": "BL",
+    "America/La_Paz": "BO",
+    "America/Kralendijk": "BQ",
+    "America/Manaus": "BR",
+    "America/Boa_Vista": "BR",
+    "America/Porto_Velho": "BR",
+    "America/Blanc-Sablon": "CA",
+    "America/Curacao": "CW",
+    "America/Dominica": "DM",
+    "America/Santo_Domingo": "DO",
+    "America/Grenada": "GD",
+    "America/Guadeloupe": "GP",
+    "America/Guyana": "GY",
+    "America/St_Kitts": "KN",
+    "America/St_Lucia": "LC",
+    "America/Marigot": "MF",
+    "America/Martinique": "MQ",
+    "America/Montserrat": "MS",
+    "America/Puerto_Rico": "PR",
+    "America/Lower_Princes": "SX",
+    "America/Port_of_Spain": "TT",
+    "America/St_Vincent": "VC",
+    "America/Tortola": "VG",
+    "America/St_Thomas": "VI",
+    "Etc/GMT+4": "ZZ",
+    "America/Miquelon": "PM",
+    "Asia/Sakhalin": "RU",
+    "Pacific/Apia": "WS",
+    "Africa/Sao_Tome": "ST",
+    "Europe/Saratov": "RU",
+    "Antarctica/Davis": "AQ",
+    "Indian/Christmas": "CX",
+    "Asia/Jakarta": "ID",
+    "Asia/Pontianak": "ID",
+    "Asia/Phnom_Penh": "KH",
+    "Asia/Vientiane": "LA",
+    "Asia/Bangkok": "TH",
+    "Asia/Saigon": "VN",
+    "Etc/GMT-7": "ZZ",
+    "Asia/Brunei": "BN",
+    "Asia/Makassar": "ID",
+    "Asia/Kuala_Lumpur": "MY",
+    "Asia/Kuching": "MY",
+    "Asia/Manila": "PH",
+    "Asia/Singapore": "SG",
+    "Etc/GMT-8": "ZZ",
+    "Africa/Bujumbura": "BI",
+    "Africa/Gaborone": "BW",
+    "Africa/Lubumbashi": "CD",
+    "Africa/Maseru": "LS",
+    "Africa/Blantyre": "MW",
+    "Africa/Maputo": "MZ",
+    "Africa/Kigali": "RW",
+    "Africa/Mbabane": "SZ",
+    "Africa/Johannesburg": "ZA",
+    "Africa/Lusaka": "ZM",
+    "Africa/Harare": "ZW",
+    "Etc/GMT-2": "ZZ",
+    "Africa/Juba": "SS",
+    "Asia/Colombo": "LK",
+    "Africa/Khartoum": "SD",
+    "Asia/Damascus": "SY",
+    "Asia/Taipei": "TW",
+    "Australia/Hobart": "AU",
+    "Antarctica/Macquarie": "AU",
+    "America/Araguaina": "BR",
+    "Asia/Jayapura": "ID",
+    "Asia/Tokyo": "JP",
+    "Pacific/Palau": "PW",
+    "Asia/Dili": "TL",
+    "Etc/GMT-9": "ZZ",
+    "Asia/Tomsk": "RU",
+    "Pacific/Tongatapu": "TO",
+    "Asia/Chita": "RU",
+    "Europe/Istanbul": "TR",
+    "America/Grand_Turk": "TC",
+    "Asia/Ulaanbaatar": "MN",
+    "America/Indianapolis": "US",
+    "America/Indiana/Marengo": "US",
+    "America/Indiana/Vevay": "US",
+    "America/Creston": "CA",
+    "America/Dawson_Creek": "CA",
+    "America/Fort_Nelson": "CA",
+    "America/Hermosillo": "MX",
+    "America/Phoenix": "US",
+    "Etc/GMT+7": "ZZ",
+    "Etc/UTC": "ZZ",
+    "Etc/GMT": "ZZ",
+    "America/Noronha": "BR",
+    "Atlantic/South_Georgia": "GS",
+    "Etc/GMT+2": "ZZ",
+    "Pacific/Pitcairn": "PN",
+    "Etc/GMT+8": "ZZ",
+    "Pacific/Gambier": "PF",
+    "Etc/GMT+9": "ZZ",
+    "Pacific/Pago_Pago": "AS",
+    "Pacific/Niue": "NU",
+    "Pacific/Midway": "UM",
+    "Etc/GMT+11": "ZZ",
+    "Pacific/Tarawa": "KI",
+    "Pacific/Majuro": "MH",
+    "Pacific/Kwajalein": "MH",
+    "Pacific/Nauru": "NR",
+    "Pacific/Funafuti": "TV",
+    "Pacific/Wake": "UM",
+    "Pacific/Wallis": "WF",
+    "Etc/GMT-12": "ZZ",
+    "Pacific/Enderbury": "KI",
+    "Pacific/Fakaofo": "TK",
+    "Etc/GMT-13": "ZZ",
+    "America/Caracas": "VE",
+    "Asia/Vladivostok": "RU",
+    "Asia/Ust-Nera": "RU",
+    "Europe/Volgograd": "RU",
+    "Australia/Perth": "AU",
+    "Africa/Luanda": "AO",
+    "Africa/Porto-Novo": "BJ",
+    "Africa/Kinshasa": "CD",
+    "Africa/Bangui": "CF",
+    "Africa/Brazzaville": "CG",
+    "Africa/Douala": "CM",
+    "Africa/Algiers": "DZ",
+    "Africa/Libreville": "GA",
+    "Africa/Malabo": "GQ",
+    "Africa/Niamey": "NE",
+    "Africa/Lagos": "NG",
+    "Africa/Ndjamena": "TD",
+    "Africa/Tunis": "TN",
+    "Etc/GMT-1": "ZZ",
+    "Europe/Andorra": "AD",
+    "Europe/Vienna": "AT",
+    "Europe/Zurich": "CH",
+    "Europe/Berlin": "DE",
+    "Europe/Busingen": "DE",
+    "Europe/Gibraltar": "GI",
+    "Europe/Rome": "IT",
+    "Europe/Vaduz": "LI",
+    "Europe/Luxembourg": "LU",
+    "Europe/Monaco": "MC",
+    "Europe/Malta": "MT",
+    "Europe/Amsterdam": "NL",
+    "Europe/Oslo": "NO",
+    "Europe/Stockholm": "SE",
+    "Arctic/Longyearbyen": "SJ",
+    "Europe/San_Marino": "SM",
+    "Europe/Vatican": "VA",
+    "Asia/Hovd": "MN",
+    "Antarctica/Mawson": "AQ",
+    "Asia/Oral": "KZ",
+    "Asia/Almaty": "KZ",
+    "Asia/Aqtau": "KZ",
+    "Asia/Aqtobe": "KZ",
+    "Asia/Atyrau": "KZ",
+    "Asia/Qostanay": "KZ",
+    "Indian/Maldives": "MV",
+    "Indian/Kerguelen": "TF",
+    "Asia/Dushanbe": "TJ",
+    "Asia/Ashgabat": "TM",
+    "Asia/Tashkent": "UZ",
+    "Asia/Samarkand": "UZ",
+    "Etc/GMT-5": "ZZ",
+    "Asia/Hebron": "PS",
+    "Asia/Gaza": "PS",
+    "Antarctica/DumontDUrville": "AQ",
+    "Pacific/Truk": "FM",
+    "Pacific/Guam": "GU",
+    "Pacific/Saipan": "MP",
+    "Pacific/Port_Moresby": "PG",
+    "Etc/GMT-10": "ZZ",
+    "Asia/Yakutsk": "RU",
+    "Asia/Khandyga": "RU",
+    "America/Whitehorse": "CA",
+    "America/Dawson": "CA"
+  }
+}

@@ -182,8 +182,8 @@ export default function Application() {
         refresh,
       }}
     >
-      <div className={"app " + (page === "home" ? "home-app" : "")}>
-        <aside className="desktop-rail">
+      <div className={"app shopper-app " + (page === "home" ? "home-app" : "")}>
+        <aside className="desktop-rail" aria-label="Shopper navigation">
           <button
             className="brand-button"
             aria-label="outfynd home"
@@ -201,6 +201,7 @@ export default function Application() {
               <button
                 key={n.path}
                 className={active(n.path) ? "active" : ""}
+                aria-current={active(n.path) ? "page" : undefined}
                 onClick={() => go(n.path)}
               >
                 <n.icon />
@@ -229,7 +230,11 @@ export default function Application() {
             </div>
           </button>
         </aside>
-        <main className={"main-content page-" + page}>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={"main-content page-" + page}
+        >
           {offline && (
             <div className="offline">
               <WifiOff size={16} />

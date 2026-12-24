@@ -154,7 +154,15 @@ export default function SellerApplication() {
     >
       {!user ? (
         <div className="seller-login-site">
-          <section className="seller-login-story">
+          <aside
+            className="seller-login-story"
+            aria-label="About outfynd sellers"
+          >
+            <img
+              className="seller-story-photo"
+              src="/images/look-2.webp"
+              alt=""
+            />
             <div className="seller-brand">
               <img src="/brand/wordmark.svg?v=2" alt="outfynd" />
               <span>sellers</span>
@@ -162,11 +170,9 @@ export default function SellerApplication() {
             <div className="seller-story-copy">
               <span className="eyebrow">GOOD FINDS. GREAT BUSINESS.</span>
               <h1>
-                Your craft.
+                Good style.
                 <br />
-                Your customers.
-                <br />
-                <em>Your next chapter.</em>
+                <em>Great business.</em>
               </h1>
               <p>
                 Bring your pieces to the people looking for them. Manage your
@@ -188,8 +194,8 @@ export default function SellerApplication() {
               </div>
             </div>
             <small>Made for independent sellers in Lagos & Ibadan.</small>
-          </section>
-          <section className="seller-login-form">
+          </aside>
+          <main id="main-content" tabIndex={-1} className="seller-login-form">
             <div className="seller-form-inner">
               <span className="eyebrow">OUTFYND SELLER STUDIO</span>
               <SellerAuth data={data} send={send} />
@@ -203,7 +209,7 @@ export default function SellerApplication() {
                 reviewed before you can sell.
               </p>
             </div>
-          </section>
+          </main>
         </div>
       ) : (
         <div className="seller-shell">
@@ -320,7 +326,7 @@ export default function SellerApplication() {
                 </button>
               </div>
             )}
-            <main className="seller-content">
+            <main id="main-content" tabIndex={-1} className="seller-content">
               {path === "/services" &&
               ["admin", "vendor"].includes(user.role) ? (
                 <ConnectedServices key={user.id} data={data} />

@@ -17,12 +17,13 @@ The local web demo implements the main shopping, private-request, seller, fulfil
 - A production privacy, consumer-rights, retention/deletion and onboarding review, plus consent wording, incident handling and an actual deletion worker. The demo records deletion requests and minimises stored verification data; it does not claim legal compliance.
 - PostgreSQL migrations/driver and concurrency checks, cloud private media with signed URLs, backups, restore drills, a durable worker and job retry/dead-letter operations, observability and reconciliation with provider statements.
 - Production session/CSRF/CSP hardening for the chosen deployment origin, review of recovery delivery, upload antivirus/content scanning, least-privilege reviewer access and a full security assessment. Local passwords and role switching are synthetic demo facilities. Live actions are deliberately blocked.
-- Accessibility audit with assistive technologies and native-device performance/network testing. Automated browser checks cover 320px, 390px, 430px and desktop layouts, but that is not a full device certification.
+- Manual accessibility audit with assistive technologies and native-device performance/network testing. Automated axe checks now cover core shopper screens and seller sign-in/inventory at mobile and desktop widths, with keyboard journeys for navigation and dialogs. Responsive browser checks also cover 320px, 390px, 430px and desktop layouts; these do not replace testing with assistive technologies and native devices.
 
 The next session should start from the recorded checks in PROGRESS.md, preserve the working local journeys, and address these items as distinct verified modules. No service account, paid integration or deployment is required to inspect the present demo.
 
 ## Completed since the first local demo
 
+- Keyboard and screen-reader foundations on both websites: skip links, focusable main content, focus after page navigation, distinguishable landmarks, stronger text contrast and named dialogs with Tab wrapping, Escape and restored opener focus. Run `npm run test:a11y` for the automated checks.
 - Creator product-ring placement with photo taps, dragging, keyboard controls and saved photo-relative coordinates.
 - Private named collections in Saved: create, rename, group looks, remove membership and delete a group while keeping saved looks. Other accounts, vendors and reviewers cannot access the owner's private collections.
 - Public creator pages with opt-in bios, city, styles, original/repost galleries and recorded follower counts. Preferences, measurements, likes and collections stay private. Reporting, blocking and unblocking are available.

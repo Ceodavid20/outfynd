@@ -22,6 +22,8 @@ import {
   ScanLine,
   FolderPlus,
   Repeat2,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 import {
   money,
@@ -79,6 +81,7 @@ export function HomeFeed() {
   return (
     <>
       <div className="home-stage">
+        <h1 className="visually-hidden">Discover shoppable looks</h1>
         <div className="home-stream">
           <header className="home-header">
             <div className="home-search">
@@ -281,7 +284,7 @@ export function HomeFeed() {
           </div>
         </div>
         {selected && (
-          <aside className="fit-sidebar">
+          <aside className="fit-sidebar" aria-label="Current look details">
             <div className="eyebrow">
               <span className="status-dot" />
               THE LAGOS & IBADAN EDIT
@@ -289,11 +292,17 @@ export function HomeFeed() {
             <h2>
               Good style.
               <br />
-              Great fynds.
+              <em>Great fynds.</em>
             </h2>
             <p className="muted">
-              A look you love. Pieces you can make your own.
+              Real people. Looks you love. Discover the pieces that make a look
+              yours, from independent Nigerian sellers.
             </p>
+            <button className="editorial-fynd" onClick={() => go("/find")}>
+              <ScanLine size={20} />
+              Fynd a look from a photo
+              <ArrowUpRight size={20} />
+            </button>
             <div className="fit-sidebar-look">
               <span className="eyebrow">
                 ON {selected.creator.toUpperCase()}
@@ -323,14 +332,38 @@ export function HomeFeed() {
                 })}
               </div>
             </div>
-            <button className="photo-search-card" onClick={() => go("/find")}>
-              <Camera />
+            <div className="edit-pagination">
+              <span>
+                THE LOOKBOOK <b>{String(current + 1).padStart(2, "0")}</b> /{" "}
+                {String(looks.length).padStart(2, "0")}
+              </span>
               <div>
-                <b>Seen something you love?</b>
-                <p>Upload a photo. Fynd your version.</p>
+                <IconButton
+                  label="Previous look"
+                  disabled={current === 0}
+                  onClick={() =>
+                    ref.current?.scrollTo({
+                      top: (current - 1) * ref.current.clientHeight,
+                      behavior: "smooth",
+                    })
+                  }
+                >
+                  <ArrowLeft size={19} />
+                </IconButton>
+                <IconButton
+                  label="Next look"
+                  disabled={current >= looks.length - 1}
+                  onClick={() =>
+                    ref.current?.scrollTo({
+                      top: (current + 1) * ref.current.clientHeight,
+                      behavior: "smooth",
+                    })
+                  }
+                >
+                  <ArrowRight size={19} />
+                </IconButton>
               </div>
-              <ArrowUpRight />
-            </button>
+            </div>
             <p className="small-note">
               Curated looks. Independent Nigerian sellers.
               <br />
@@ -428,6 +461,11 @@ export function Explore({
   return (
     <>
       <Header title={saved ? "Saved" : "Explore"} />
+      <p className="collection-intro">
+        {saved
+          ? "Your taste, all in one place. Come back to the looks you love."
+          : "A little inspiration. A whole new way to wear it."}
+      </p>
       {saved && (
         <SavedCollections
           selectedId={collectionId}
@@ -480,59 +518,47 @@ export function Explore({
         {looks.length ? (
           <>
             <div className="explore-grid">
-              {[0, 1].map((side) => (
-                <div className="explore-column" key={side}>
-                  {looks
-                    .filter((_, index) => index % 2 === side)
-                    .map((look, i) => (
-                      <article
-                        className={
-                          "look-tile " +
-                          (i % 2 === side ? "tall-tile" : "short-tile")
-                        }
-                        key={look.id}
-                      >
-                        <button
-                          className="tile-open"
-                          aria-label={"Open " + look.creator + "’s look"}
-                          onClick={() => go("/look/" + look.id)}
-                        >
-                          <img
-                            src={look.image}
-                            alt={look.creator + " · " + look.title}
-                            loading={i < 2 ? "eager" : "lazy"}
-                          />
-                          <div className="tile-caption">
-                            <b>{money(look.total)}</b>
-                            <span>
-                              {look.creator} <ArrowUpRight size={15} />
-                            </span>
-                          </div>
-                        </button>
-                        <IconButton
-                          label={"Save " + look.creator + "’s look"}
-                          pressed={data.saved.includes(look.id)}
-                          className={
-                            data.saved.includes(look.id) ? "is-saved" : ""
-                          }
-                          onClick={() =>
-                            void send(socialAction("saved", look.id))
-                          }
-                        >
-                          <Bookmark size={23} />
-                        </IconButton>
-                        {saved && (
-                          <IconButton
-                            label={"Organise " + look.creator + "’s look"}
-                            className="organise-look"
-                            onClick={() => setOrganiseLookId(look.id)}
-                          >
-                            <FolderPlus size={19} />
-                          </IconButton>
-                        )}
-                      </article>
-                    ))}
-                </div>
+              {looks.map((look, i) => (
+                <article className="look-tile" key={look.id}>
+                  <button
+                    className="tile-open"
+                    aria-label={"Open " + look.creator + "’s look"}
+                    onClick={() => go("/look/" + look.id)}
+                  >
+                    <img
+                      src={look.image}
+                      alt={look.creator + " · " + look.title}
+                      loading={i < 2 ? "eager" : "lazy"}
+                    />
+                    <div className="tile-caption">
+                      <span className="tile-category">
+                        {look.style} · {look.city}
+                      </span>
+                      <strong>{look.title}</strong>
+                      <span>
+                        {look.creator} <b>{money(look.total)}</b>{" "}
+                        <ArrowUpRight size={17} />
+                      </span>
+                    </div>
+                  </button>
+                  <IconButton
+                    label={"Save " + look.creator + "’s look"}
+                    pressed={data.saved.includes(look.id)}
+                    className={data.saved.includes(look.id) ? "is-saved" : ""}
+                    onClick={() => void send(socialAction("saved", look.id))}
+                  >
+                    <Bookmark size={23} />
+                  </IconButton>
+                  {saved && (
+                    <IconButton
+                      label={"Organise " + look.creator + "’s look"}
+                      className="organise-look"
+                      onClick={() => setOrganiseLookId(look.id)}
+                    >
+                      <FolderPlus size={19} />
+                    </IconButton>
+                  )}
+                </article>
               ))}
             </div>
             {q && (

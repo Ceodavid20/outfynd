@@ -24,12 +24,14 @@ export function IconButton({
   onClick,
   className = "",
   pressed,
+  disabled,
 }: {
   label: string;
   children: ReactNode;
   onClick: () => void;
   className?: string;
   pressed?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -37,6 +39,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       aria-pressed={pressed}
+      disabled={disabled}
       onClick={onClick}
     >
       {children}
@@ -138,15 +141,64 @@ export function Modal({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
+    const opener = document.activeElement;
     d?.showModal();
-    return () => d?.close();
+    return () => {
+      d?.close();
+      const remainingDialog = document.querySelector("dialog[open]");
+      if (
+        opener instanceof HTMLElement &&
+        opener.isConnected &&
+        !opener.matches(":disabled") &&
+        (!remainingDialog || remainingDialog.contains(opener))
+      ) {
+        opener.focus({ preventScroll: true });
+      }
+    };
   }, []);
   return (
-    <dialog className="modal" ref={ref} onCancel={onClose}>
+    <dialog
+      className="modal"
+      ref={ref}
+      aria-labelledby={titleId}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab" || event.defaultPrevented) return;
+        const dialog = event.currentTarget;
+        if ((event.target as HTMLElement).closest("dialog") !== dialog) return;
+        const controls = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            "button, input, select, textarea, a[href], summary, [tabindex], [contenteditable=true]",
+          ),
+        ).filter(
+          (element) =>
+            element.tabIndex >= 0 &&
+            !element.matches(":disabled") &&
+            element.getClientRects().length > 0 &&
+            getComputedStyle(element).visibility !== "hidden",
+        );
+        const first = controls[0],
+          last = controls.at(-1);
+        if (!first || !last) {
+          event.preventDefault();
+          dialog.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
       <header>
-        <h2>{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <IconButton label="Close dialog" onClick={onClose}>
           <X />
         </IconButton>

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import PageAccess from "../components/page-access";
 import "./globals.css";
+import "./shopper.css";
 export const metadata: Metadata = {
   title: "outfynd — See it. Fynd it. Wear it.",
   description: "Fynd the pieces. Make the look yours.",
@@ -19,7 +21,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en-NG">
-      <body>{children}</body>
+      <body>
+        <PageAccess />
+        {children}
+      </body>
     </html>
   );
 }

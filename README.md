@@ -92,12 +92,15 @@ npm run typecheck
 npm run lint
 npm test
 npm run test:e2e
+npm run test:a11y    # core screens, contrast, landmarks and keyboard dialogs
 npm run format:check
 npm run build
 npm run start
 ```
 
 Browser tests use the installed Google Chrome, an isolated database and separate shopper/seller servers on ports 3100 and 3101. Install Chrome first if absent. The test servers share and reset only `.data/e2e`. Production build output uses `.next-build`, test development output uses `.next-e2e`, and the normal preview uses `.next`, so they can coexist.
+
+The accessibility checks run axe against core shopper screens and seller sign-in/inventory at mobile and desktop widths. Keyboard journeys cover skipping navigation, named dialogs, Tab wrapping, Escape, restored opener focus and focus after page navigation. These automated checks complement manual testing with assistive technologies.
 
 `npm run jobs` processes due jobs once. A 30-second local worker and state reads also process matches, expiry and settlement transactionally. `node scripts/inspect-browser.mjs` saves running mobile and desktop captures in `docs/screenshots`.
 

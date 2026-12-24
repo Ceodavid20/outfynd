@@ -21,7 +21,7 @@ export default function NotFoundPage({ seller = false }: { seller?: boolean }) {
         </Link>
       </header>
 
-      <main className={styles.main}>
+      <main id="main-content" tabIndex={-1} className={styles.main}>
         <div className={styles.copy}>
           <p className={styles.eyebrow}>
             <span /> 404 · PAGE NOT FOUND

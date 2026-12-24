@@ -121,7 +121,7 @@ export function FindFit() {
           <h2>
             Seen it?
             <br />
-            Let’s fynd it.
+            <em>Let’s fynd it.</em>
           </h2>
           <p>
             Upload a photo. Let AI find the pieces, then shop similar stock in
@@ -165,34 +165,53 @@ export function FindFit() {
           }}
         />
         <div className="photo-upload-actions">
-          <button
-            className="secondary"
-            onClick={() => (data.user ? fileRef.current?.click() : signIn())}
-          >
-            <Camera size={19} />
-            Camera / gallery
-          </button>
+          <div className="upload-invitation">
+            <Camera size={30} />
+            <h3>Your next look starts here.</h3>
+            <p>A saved outfit, a street-style snap, a little inspiration.</p>
+            <button
+              className="primary"
+              onClick={() => (data.user ? fileRef.current?.click() : signIn())}
+            >
+              <Camera size={19} />
+              Camera / gallery
+            </button>
+            <small>JPG, PNG or WebP · private to you</small>
+          </div>
           {data.demo && (
-            <Field label="Or use an offline fixture">
-              <select
-                value={fixture}
-                onChange={(e) => {
-                  setFixture(e.target.value);
-                  setMedia(null);
-                  setAiAnalysisId(undefined);
-                  setPhotoAnalysisId(undefined);
-                  setSearchRequest(undefined);
-                }}
-              >
-                {data.looks
-                  .filter((l) => /^look-[1-6]$/.test(l.id))
-                  .map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.creator} · known fixture
-                    </option>
-                  ))}
-              </select>
-            </Field>
+            <div className="upload-sample">
+              <img
+                src={
+                  data.looks.find((look) => look.id === fixture)?.image ||
+                  "/images/look-1.webp"
+                }
+                alt=""
+              />
+              <div>
+                <span className="eyebrow">A LITTLE INSPIRATION</span>
+                <h3>Give it a try.</h3>
+                <Field label="Or use an offline fixture">
+                  <select
+                    value={fixture}
+                    onChange={(e) => {
+                      setFixture(e.target.value);
+                      setMedia(null);
+                      setAiAnalysisId(undefined);
+                      setPhotoAnalysisId(undefined);
+                      setSearchRequest(undefined);
+                    }}
+                  >
+                    {data.looks
+                      .filter((l) => /^look-[1-6]$/.test(l.id))
+                      .map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.creator} · known fixture
+                        </option>
+                      ))}
+                  </select>
+                </Field>
+              </div>
+            </div>
           )}
         </div>
         {image && (

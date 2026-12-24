@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import PageAccess from "../../web/components/page-access";
 import "../../web/app/globals.css";
 import "./seller.css";
+import "./editorial.css";
 export const metadata: Metadata = {
   title: "outfynd sellers — Your business, in good company.",
   description:
@@ -16,7 +18,10 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-NG">
-      <body>{children}</body>
+      <body>
+        <PageAccess />
+        {children}
+      </body>
     </html>
   );
 }
