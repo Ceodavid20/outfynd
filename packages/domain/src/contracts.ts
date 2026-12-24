@@ -119,6 +119,7 @@ export const commandSchema = z.discriminatedUnion("action", [
           variantId: id,
           quantity: z.number().int().min(1).max(10),
           lookId: id.optional(),
+          expectedPrice:amount.optional(),
         }),
       )
       .min(1)

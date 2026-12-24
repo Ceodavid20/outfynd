@@ -249,6 +249,7 @@ function referencePhotos(store: Store, product: Product) {
     Shoes: [0.6, 0.16],
     Bags: [0.3, 0.3],
   };
+  if (!dimensions[product.category]) return [];
   return store
     .all<{ data: string; x: number; y: number }>(
       "SELECT l.data,i.x,i.y FROM look_items i JOIN looks l ON l.id=i.look_id WHERE i.product_id=? AND l.status='published'",
@@ -296,6 +297,7 @@ export async function analysePhoto(
           key = [
             detectorConfig.id,
             detectorConfig.revision,
+            "focused-regions-v1",
             JSON.stringify(garmentPrompts),
             ref.product.image,
             info.size,
@@ -313,7 +315,7 @@ export async function analysePhoto(
         /* Unavailable public references do not fail a private search. */
       }
     }
-  let found: (Omit<DetectedGarment,'score'> & { id?: string })[] =
+  let found: (Omit<DetectedGarment, "score"> & { id?: string })[] =
     input.regions?.map((region) => ({
       ...region,
       label: categoryWords[region.category],
@@ -333,11 +335,48 @@ export async function analysePhoto(
         photo.width,
         photo.height,
       );
+    const detectWithDetails = async (
+      path: string,
+      frame?: ImageRect,
+      prepared?: RawImage,
+    ) => {
+      const base = await detect(prepared || (await rawImage(path, frame)));
+      const cropFrame = frame || { x: 0, y: 0, width: 1, height: 1 };
+      for (const [category, view] of [
+        ["Tops", { x: 0, y: 0.05, width: 1, height: 0.55 }],
+        ["Shoes", { x: 0, y: 0.7, width: 1, height: 0.3 }],
+      ] as const) {
+        if (base.some((region) => region.category === category)) continue;
+        const part = {
+          x: cropFrame.x + view.x * cropFrame.width,
+          y: cropFrame.y + view.y * cropFrame.height,
+          width: view.width * cropFrame.width,
+          height: view.height * cropFrame.height,
+        };
+        const details = await detect(await rawImage(path, part));
+        base.push(
+          ...details
+            .filter((region) => region.category === category)
+            .map((region) => ({
+              ...region,
+              x: view.x + region.x * view.width,
+              y: view.y + region.y * view.height,
+              width: region.width * view.width,
+              height: region.height * view.height,
+            })),
+        );
+      }
+      return base
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8)
+        .sort((a, b) => a.y - b.y);
+    };
     try {
-      if (!input.regions) found = await detect(image);
+      if (!input.regions)
+        found = await detectWithDetails(photoPath, input.crop, image);
       for (const [imagePath, reference] of missingReferences) {
         try {
-          const boxes = await detect(await rawImage(reference.path));
+          const boxes = await detectWithDetails(reference.path);
           referenceBoxes.set(imagePath, boxes);
           store.run(
             "INSERT OR REPLACE INTO ai_reference_regions VALUES(?,?,?,?)",
@@ -356,7 +395,7 @@ export async function analysePhoto(
   }
   const output: PersistedAIResult = {
     provider: "local",
-    regionSource:input.regions?'reviewed':'detected',
+    regionSource: input.regions ? "reviewed" : "detected",
     detector:
       detectorConfig.id + "@" + detectorConfig.revision.slice(0, 8) + "/q8",
     embeddingModel:
@@ -371,6 +410,33 @@ export async function analysePhoto(
     durationMs: 0,
     analysedAt: new Date().toISOString(),
   };
+  const productSimilarity = async (vector: number[], product: Product) => {
+    const similarities: number[] = [];
+    for (const reference of [
+      { product, crop: undefined as ImageRect | undefined },
+      ...(references.get(product.id) || []).map((ref) => ({
+        ...ref,
+        crop:
+          referenceRegion(
+            referenceBoxes.get(ref.product.image) || [],
+            product.category,
+            ref.point,
+          ) || ref.crop,
+      })),
+    ]) {
+      try {
+        const candidate = await catalogueVector(
+          store,
+          reference.product,
+          reference.crop,
+        );
+        if (candidate) similarities.push(cosineSimilarity(vector, candidate));
+      } catch {
+        /* Missing photos do not become fabricated matches. */
+      }
+    }
+    return similarities.length ? Math.max(...similarities) : null;
+  };
   for (const detection of found) {
     const frame = input.crop || { x: 0, y: 0, width: 1, height: 1 };
     const region = {
@@ -380,9 +446,35 @@ export async function analysePhoto(
       height: detection.height * frame.height,
     };
     const vector = await imageVector(await rawImage(photoPath, region));
-    const category = input.regions
+    let category = input.regions
       ? detection.category
       : await refineLowerGarment(vector, detection.category);
+    const visualScores = new Map<string, number | null>();
+    if (!input.regions && ["Jeans", "Trousers"].includes(category)) {
+      const families: { category: typeof category; score: number }[] = [];
+      for (const lowerCategory of ["Jeans", "Trousers"] as const) {
+        const scores: number[] = [];
+        for (const product of inventory.filter(
+          (p) => p.category === lowerCategory,
+        )) {
+          const score = await productSimilarity(vector, product);
+          visualScores.set(product.id, score);
+          if (score !== null) scores.push(score);
+        }
+        if (scores.length)
+          families.push({
+            category: lowerCategory,
+            score: Math.max(...scores),
+          });
+      }
+      families.sort((a, b) => b.score - a.score);
+      if (
+        families.length === 2 &&
+        families[0].score > 0.7 &&
+        families[0].score - families[1].score > 0.03
+      )
+        category = families[0].category;
+    }
     const colour = await colourTags(vector, category);
     const id = detection.id || "ai-piece-" + randomUUID().slice(0, 12);
     const ranked: { productId: string; similarity: number }[] = [];
@@ -391,38 +483,17 @@ export async function analysePhoto(
         p.category === category &&
         p.variants.some((v) => v.stock - v.reserved > 0),
     )) {
-      const similarities: number[] = [];
-      for (const reference of [
-        { product, crop: undefined as ImageRect | undefined },
-        ...(references.get(product.id) || []).map((ref) => ({
-          ...ref,
-          crop:
-            referenceRegion(
-              referenceBoxes.get(ref.product.image) || [],
-              product.category,
-              ref.point,
-            ) || ref.crop,
-        })),
-      ]) {
-        try {
-          const candidate = await catalogueVector(
-            store,
-            reference.product,
-            reference.crop,
-          );
-          if (candidate) similarities.push(cosineSimilarity(vector, candidate));
-        } catch {
-          /* A missing catalogue photo never becomes a fabricated match. */
-        }
-      }
+      const similarity = visualScores.has(product.id)
+        ? visualScores.get(product.id)!
+        : await productSimilarity(vector, product);
       const colourScore =
         colour.ranks.find(
           (tag) => tag.colour.toLowerCase() === product.colour.toLowerCase(),
         )?.score || 0;
-      if (similarities.length)
+      if (similarity !== null)
         ranked.push({
           productId: product.id,
-          similarity: 0.85 * Math.max(...similarities) + 0.15 * colourScore,
+          similarity: 0.85 * similarity + 0.15 * colourScore,
         });
     }
     ranked.sort((a, b) => b.similarity - a.similarity);

@@ -102,7 +102,7 @@ export function readAnalysis(
     result: result
       ? {
           provider: result.provider,
-          regionSource:result.regionSource,
+          regionSource: result.regionSource,
           detector: result.detector,
           embeddingModel: result.embeddingModel,
           durationMs: result.durationMs,

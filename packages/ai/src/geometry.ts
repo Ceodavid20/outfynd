@@ -31,7 +31,7 @@ export function referenceRegion(
     value === category ||
     (["Jeans", "Trousers"].includes(value) &&
       ["Jeans", "Trousers"].includes(category));
-  return detections
+  const selected = detections
     .filter((d) => sameCategory(d.category))
     .map((region) => {
       const dx = Math.max(
@@ -55,6 +55,14 @@ export function referenceRegion(
     })
     .filter((item) => item.distance < 0.22)
     .sort((a, b) => a.distance - b.distance || a.centre - b.centre)[0]?.region;
+  return (
+    selected && {
+      x: selected.x,
+      y: selected.y,
+      width: selected.width,
+      height: selected.height,
+    }
+  );
 }
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export function overlap(a: ImageRect, b: ImageRect) {

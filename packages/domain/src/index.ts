@@ -1,6 +1,7 @@
 export { commandSchema, type Command, type CommandResult } from "./contracts";
 export type { AIInput, AIAnalysis, AIResult, AIGarment, ImageRect } from "./ai";
 export { aiCategories } from "./ai";
+export {photoFitDraftSchema,reviewPhotoFit,type PhotoFitChoice} from './photo-fit';
 export type Role =
   "buyer" | "creator" | "vendor" | "admin" | "support" | "rider" | "hub";
 export type City = "Lagos" | "Ibadan";

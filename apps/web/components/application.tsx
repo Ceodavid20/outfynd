@@ -272,7 +272,7 @@ export default function Application() {
           ) : page === "activity" ? (
             <Activity />
           ) : page === "find" ? (
-            <FindFit key={data.user?.id||'guest'} />
+            <FindFit key={data.user?.id || "guest"} />
           ) : page === "requests" ? (
             <Requests />
           ) : page === "post" ? (

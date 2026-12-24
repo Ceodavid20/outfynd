@@ -65,7 +65,7 @@ export type AIGarment = ImageRect & {
 };
 export type AIResult = {
   provider: "local";
-  regionSource?:'detected'|'reviewed';
+  regionSource?: "detected" | "reviewed";
   detector: string;
   embeddingModel: string;
   garments: AIGarment[];

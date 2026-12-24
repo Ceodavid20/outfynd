@@ -29,7 +29,8 @@
     "test:e2e": "playwright test",
     "dev:shopper": "OUTFYND_MODE=demo OUTFYND_PORTAL=shopper npm run dev --workspace @outfynd/web",
     "dev:seller": "npm run dev --workspace @outfynd/seller",
-    "ai:evaluate": "OUTFYND_MODE=demo node --import tsx scripts/ai-evaluate.ts"
+    "ai:evaluate": "OUTFYND_MODE=demo node --import tsx scripts/ai-evaluate.ts",
+    "ai:index": "OUTFYND_MODE=demo node --import tsx scripts/ai-smoke.ts look-1 --cache"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

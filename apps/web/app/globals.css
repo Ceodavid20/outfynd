@@ -4192,3 +4192,50 @@ td small {
     width: 100%;
   }
 }
+.ai-photo-assistant {
+  scroll-margin-top: 16px;
+}
+.ai-source-panel > .secondary {
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.ai-source-panel > .small-note {
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+@media (min-width: 1100px) {
+  .ai-interactive-layout.has-results {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 22px;
+  }
+  .ai-interactive-layout.has-results .ai-source-panel {
+    position: sticky;
+    top: 12px;
+    min-width: 0;
+  }
+  .ai-interactive-layout.has-results .ai-photo-stage {
+    margin-top: 0;
+  }
+  .ai-interactive-layout.has-results .ai-analysis-results {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+    min-width: 0;
+  }
+  .ai-interactive-layout.has-results .ai-result-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ai-interactive-layout.has-results .ai-visual-matches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ai-interactive-layout.has-results .ai-piece-name {
+    font-size: 10px;
+  }
+  .ai-interactive-layout.has-results .ai-piece-list .ai-garment {
+    padding: 8px;
+  }
+}

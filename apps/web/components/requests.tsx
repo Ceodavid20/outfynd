@@ -152,8 +152,13 @@ export function FindFit() {
                 setAiAnalysisId(undefined);
                 setPhotoAnalysisId(undefined);
                 setSearchRequest(undefined);
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector(".ai-photo-assistant")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
                 notify(
-                  "Photo uploaded privately. Try AI suggestions, or crop and tag pieces yourself.",
+                  "Photo uploaded privately. AI is finding the pieces; you can also crop and tag them yourself.",
                 );
               }
             }
@@ -204,6 +209,11 @@ export function FindFit() {
               setActive(0);
               setReviewError("");
               setAiAnalysisId(id);
+              requestAnimationFrame(() =>
+                document
+                  .querySelector(".region-editor")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              );
               notify(
                 "AI regions applied. Check the crops and colours, then choose every required size.",
               );

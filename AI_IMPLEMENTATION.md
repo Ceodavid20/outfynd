@@ -13,8 +13,15 @@ Scope: local photo understanding and image-similarity search. No external infere
 
 ## Photo-to-shopping improvements
 
-- [ ] Index detected garment crops from published catalogue references and measure actual retrieval.
-- [ ] Re-search user-reviewed crops and categories using real image embeddings.
-- [ ] Make each AI result shoppable with size, stock, price and city checks.
-- [ ] Show the source photo and detected pieces together; preserve analysis on refresh.
-- [ ] Bring photo search into shopper navigation and verify the full photo-to-bag path.
+- [x] Index detected garment crops from published catalogue references and measure actual retrieval.
+- [x] Re-search user-reviewed crops and categories using real image embeddings.
+- [x] Make each AI result shoppable with size, stock, price and city checks.
+- [x] Show the source photo and detected pieces together; preserve analysis on refresh.
+- [x] Bring photo search into shopper navigation and verify the full photo-to-bag path.
+
+## Complete photo outfit prototype
+
+- [ ] Keep explicitly chosen listings and sizes for several detected pieces.
+- [ ] Restore the chosen fit after refresh and show its combined merchandise price.
+- [ ] Recheck stock and confirmed prices before adding the fit atomically.
+- [ ] Exercise one photo → four confirmed pieces → bag and delivery review.

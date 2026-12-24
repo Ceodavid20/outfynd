@@ -5,7 +5,9 @@ import { Marketplace } from "../packages/domain/src/service";
 import { analysePhoto } from "../packages/ai/src/engine";
 async function main() {
   process.env.OUTFYND_MODE = "demo";
-  const store = new Store(":memory:");
+  const store = new Store(
+    process.argv.includes("--cache") ? undefined : ":memory:",
+  );
   new Marketplace(store, true);
   const look = process.argv[2] || "look-1";
   if (!/^look-[1-6]$/.test(look))

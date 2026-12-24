@@ -399,6 +399,8 @@ export class Marketplace {
       );
       if (!v) this.fail("Select an available size for every piece.");
       const p = this.product(v.product_id);
+      if(item.expectedPrice!==undefined&&item.expectedPrice!==p.price)
+        this.fail('The price of '+p.name+' changed. Review the listing before adding it.',409);
       if (
         this.vendor(p.vendorId).status !== "approved" ||
         (p.moderation && p.moderation !== "approved")

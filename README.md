@@ -39,9 +39,9 @@ npm run dev
 
 Setup downloads about 299 MiB of pinned public OWL-ViT and CLIP model files to `.data/ai-models` once. It needs internet access; inference then runs on this machine with remote model loading disabled. No API key, paid service or external photo upload is used. Models are already installed in this workspace. An optional absolute `OUTFYND_MODEL_DIR` selects a different model folder.
 
-Sign in as David, open **Find my fit → Camera / gallery → Analyse photo**, select suggested pieces, then check crops, colours and sizes before **Fynd my pieces**. The supported categories are jackets, tops, jeans, trousers, skirts, shoes and bags. Missing models or failed analysis leave manual cropping available.
+Sign in as David and open the **Fynd** tab. Upload a private photo to start analysis automatically, tap a detected piece, then filter similar stock by size, price, colour or city. Choose a listing, confirm its size and add it to the bag. No size is chosen automatically. To ask sellers instead, use the suggested pieces, review the crops and submit **Fynd my pieces**. Edited or missing pieces can be cropped manually and searched again with **Search these crops with AI**. The supported categories are jackets, tops, jeans, trousers, skirts, shoes and bags. Missing models or failed analysis leave manual cropping available.
 
-`npm run ai:smoke -- look-1` executes real inference and writes a private diagnostic under `.data/ai-checks`. See [docs/AI.md](docs/AI.md) for model provenance, queue behaviour and limitations.
+`npm run ai:smoke -- look-1` executes real inference and writes a private diagnostic under `.data/ai-checks`. `npm run ai:index` prepares and caches the public catalogue in the local database. `npm run ai:evaluate` checks detection and reference retrieval across the six supplied photos; those same photos are indexed, so this is not a test of unseen-photo accuracy. See [docs/AI.md](docs/AI.md) for model provenance, queue behaviour and limitations.
 
 ## Demo accounts
 
