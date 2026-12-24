@@ -23,7 +23,7 @@ The next session should start from the recorded checks in PROGRESS.md, preserve 
 
 ## Completed since the first local demo
 
-- Country-neutral branding, device/edge-assisted country detection, saved country/currency/time-zone preferences, dated reference-rate price conversion, zero-/three-decimal currency handling, localized money/date inputs and worldwide country/city validation. Existing financial records retain their source currency. Live multi-currency settlement, provider coverage in additional countries and cross-border delivery quotes remain separate operational work; unsupported routes fail closed. See [INTERNATIONAL.md](INTERNATIONAL.md).
+- Country-neutral branding, device/edge-assisted country detection, saved country/currency/time-zone preferences, dated reference-rate price conversion, zero-/three-decimal currency handling, localized money/date inputs and worldwide country/city validation. Local-currency demo checkout now confirms five-minute server quotes and preserves accepted billing amounts on receipts. Existing financial records retain their source currency. Live multi-currency settlement, provider coverage in additional countries and cross-border delivery quotes remain separate operational work; unsupported routes fail closed. See [INTERNATIONAL.md](INTERNATIONAL.md).
 
 - Keyboard and screen-reader foundations on both websites: skip links, focusable main content, focus after page navigation, distinguishable landmarks, stronger text contrast and named dialogs with Tab wrapping, Escape and restored opener focus. Run `npm run test:a11y` for the automated checks.
 - Creator product-ring placement with photo taps, dragging, keyboard controls and saved photo-relative coordinates.

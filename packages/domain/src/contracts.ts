@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { validCountry } from "./international";
+import { validCountry, countries } from "./international";
 const id = z.string().min(1).max(120),
   text = z.string().min(1).max(1000),
   amount = z.number().int().positive().max(10000000000),
@@ -37,6 +37,20 @@ const region = z
     (r) => r.x + r.width <= 1.001 && r.y + r.height <= 1.001,
     "Region must stay inside the image",
   );
+const billingCurrency = z
+  .string()
+  .refine(
+    (value) =>
+      Object.values(countries).some((country) => country.currency === value),
+    "Choose a supported currency",
+  );
+export const checkoutQuoteSchema = z.object({
+  currency: billingCurrency,
+  country: z.string().refine(validCountry, "Choose a valid country"),
+  city,
+  deliveryMode: z.enum(["consolidated", "split", "station"]),
+});
+export type CheckoutQuoteInput = z.infer<typeof checkoutQuoteSchema>;
 export const commandSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("demoLogin"), userId: id }),
   z.object({
@@ -148,6 +162,8 @@ export const commandSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("negotiateBag"), accept: z.boolean() }),
   z.object({
     action: z.literal("checkout"),
+    billingCurrency: billingCurrency.optional(),
+    quoteId: id.optional(),
     key: id,
     city,
     country,

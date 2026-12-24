@@ -37,6 +37,11 @@ import SavedCollections from "./saved-collections";
 import { RepostEditor } from "./creator-profile";
 import { CountryButton, PriceNote } from "./market-provider";
 import { MoneyInput, LocationFields } from "./regional-inputs";
+import { useCheckoutQuote } from "./checkout-pricing";
+import {
+  accountingCurrency,
+  formatMoney,
+} from "../../../packages/domain/src/international";
 import {
   Header,
   BagButton,
@@ -967,7 +972,8 @@ export function ShopLook({
   );
 }
 export function Bag({ review }: { review: boolean }) {
-  const { money, country: marketCountry } = useMarket();
+  const market = useMarket();
+  const { money, country: marketCountry } = market;
   const { data, send, go } = useApp();
   const [city, setCity] = useState<City>(data.user?.city || ""),
     [deliveryCountry, setDeliveryCountry] = useState(
@@ -997,16 +1003,40 @@ export function Bag({ review }: { review: boolean }) {
     changed = bag.filter(
       (b) => b.price !== b.product.price || b.version !== b.product.version,
     );
+  const nativeBilling =
+    market.currency !== accountingCurrency && !data.serviceFlags?.payments;
+  const pricing = useCheckoutQuote({
+    bag,
+    country: deliveryCountry,
+    city,
+    deliveryMode: mode,
+    currency: market.currency,
+  });
+  const quote = nativeBilling ? pricing.quote : null;
+  const invoiceMoney = (amount: number) =>
+    quote
+      ? formatMoney(amount, quote.currency, market.locale)
+      : data.serviceFlags?.payments
+        ? market.sourceMoney(amount)
+        : money(amount);
   useEffect(() => {
     setAddress(localStorage.getItem("outfynd-address-" + data.user?.id) || "");
   }, [data.user?.id]);
   const checkout = async () => {
-    if (address.trim().length < 10) return;
+    if (
+      address.trim().length < 3 ||
+      market.changing ||
+      !market.ready ||
+      (nativeBilling && !quote)
+    )
+      return;
     localStorage.setItem("outfynd-address-" + data.user?.id, address);
     const fingerprint =
       bag
         .map(
           (b) =>
+            b.id +
+            ":" +
             b.variantId +
             ":" +
             b.quantity +
@@ -1019,6 +1049,7 @@ export function Bag({ review }: { review: boolean }) {
       city +
       deliveryCountry +
       mode +
+      market.currency +
       address;
     const stored = sessionStorage.getItem("checkout-fingerprint");
     let key = sessionStorage.getItem("checkout-key");
@@ -1034,6 +1065,7 @@ export function Bag({ review }: { review: boolean }) {
       country: deliveryCountry,
       address,
       deliveryMode: mode as "consolidated" | "split" | "station",
+      ...(quote ? { billingCurrency: quote.currency, quoteId: quote.id } : {}),
     });
     if (result?.id) go("/orders/" + result.id);
   };
@@ -1245,21 +1277,85 @@ export function Bag({ review }: { review: boolean }) {
                     </label>
                   ))}
                 </fieldset>
+                {nativeBilling && (
+                  <section
+                    className="checkout-quote"
+                    aria-label="Confirmed checkout currency"
+                  >
+                    <span className="eyebrow">YOUR CHECKOUT CURRENCY</span>
+                    <h2>Make it {market.currency}.</h2>
+                    <p>
+                      Confirm a five-minute demo total before placing your
+                      order. No money moves.
+                    </p>
+                    {quote ? (
+                      <p role="status">
+                        <b>
+                          {quote.currency}{" "}
+                          {formatMoney(
+                            quote.total,
+                            quote.currency,
+                            market.locale,
+                          )}
+                        </b>{" "}
+                        confirmed until {market.localDate(quote.expiresAt)}.{" "}
+                        Reference rate dated {quote.rateDate}. Original listing
+                        total: {accountingCurrency}{" "}
+                        {market.sourceMoney(quote.sourceTotal)}.
+                      </p>
+                    ) : (
+                      <p role="status">
+                        {pricing.expired
+                          ? "Your total expired. Confirm a fresh total to continue."
+                          : "Your total will be calculated by outfynd for this bag and delivery."}
+                      </p>
+                    )}
+                    {pricing.error && <p role="alert">{pricing.error}</p>}
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={
+                        pricing.pending ||
+                        changed.length > 0 ||
+                        crossBorder ||
+                        !city.trim() ||
+                        market.changing
+                      }
+                      onClick={() => void pricing.refresh()}
+                    >
+                      {pricing.pending
+                        ? "Confirming total…"
+                        : `${quote ? "Refresh" : "Confirm"} total in ${market.currency}`}
+                    </button>
+                  </section>
+                )}
+                {data.serviceFlags?.payments &&
+                  market.currency !== accountingCurrency && (
+                    <p className="region-price-note">
+                      The connected payment provider bills this order in{" "}
+                      {accountingCurrency}. The exact billing total is shown
+                      below.
+                    </p>
+                  )}
                 <div className="cost-breakdown">
                   <p>
                     <span>
                       Merchandise · {bag.reduce((n, b) => n + b.quantity, 0)}{" "}
                       pieces
                     </span>
-                    <b>{money(subtotal)}</b>
+                    <b>{invoiceMoney(quote?.subtotal ?? subtotal)}</b>
                   </p>
                   <p>
                     <span>Delivery</span>
-                    <b>{money(delivery)}</b>
+                    <b>{invoiceMoney(quote?.delivery ?? delivery)}</b>
                   </p>
                   <p className="grand-total">
-                    <span>Final total</span>
-                    <b>{money(subtotal + delivery)}</b>
+                    <span>
+                      {quote
+                        ? `Confirmed total · ${quote.currency}`
+                        : "Final total"}
+                    </span>
+                    <b>{invoiceMoney(quote?.total ?? subtotal + delivery)}</b>
                   </p>
                 </div>
                 <DemoNotice>
@@ -1287,7 +1383,9 @@ export function Bag({ review }: { review: boolean }) {
           <div className="total-row">
             <span>{review ? "Total with delivery" : "Subtotal"}</span>
             <b data-testid="bag-total">
-              {money(subtotal + (review ? delivery : 0))}
+              {review
+                ? invoiceMoney(quote?.total ?? subtotal + delivery)
+                : money(subtotal)}
             </b>
           </div>
           {review ? (
@@ -1295,7 +1393,14 @@ export function Bag({ review }: { review: boolean }) {
               className="primary"
               type="submit"
               form="order-review"
-              disabled={changed.length > 0 || crossBorder || !city.trim()}
+              disabled={
+                changed.length > 0 ||
+                crossBorder ||
+                !city.trim() ||
+                market.changing ||
+                !market.ready ||
+                (nativeBilling && !quote)
+              }
             >
               Place demo order
               <ArrowUpRight size={20} />

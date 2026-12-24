@@ -43,6 +43,13 @@ import {
   requireDemo,
 } from "./adapters";
 import { serviceReadiness } from "./services/config";
+import {
+  accountingCurrency,
+  convertMinor,
+  type ExchangeRate,
+} from "./international";
+import { checkoutQuoteSchema, type CheckoutQuoteInput } from "./contracts";
+import type { BillingSnapshot, CheckoutQuote } from "./billing";
 type DataRow = { id: string; data: string; [key: string]: unknown };
 type ProductRow = DataRow & {
   vendor_id: string;
@@ -2740,6 +2747,150 @@ export class Marketplace {
       );
     }
   }
+  private checkoutFingerprint(
+    bag: BagItem[],
+    country: string,
+    city: string,
+    mode: string,
+  ) {
+    return JSON.stringify({
+      country,
+      city: city.trim(),
+      mode,
+      lines: bag
+        .map((item) => [
+          item.id,
+          item.variantId,
+          item.quantity,
+          item.price,
+          item.negotiatedPrice ?? null,
+          item.version,
+          item.product.price,
+          item.product.version,
+        ])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    });
+  }
+  createCheckoutQuote(
+    actor: User | null,
+    input: CheckoutQuoteInput,
+    reference: ExchangeRate,
+  ): CheckoutQuote {
+    const user = this.auth(actor, ["buyer", "creator"]);
+    const parsed = checkoutQuoteSchema.safeParse(input);
+    if (!parsed.success) this.fail("Check the currency and delivery location.");
+    const destination = parsed.data;
+    if (!this.demo)
+      this.fail(
+        "Native-currency reference quotes are available only in the demo.",
+        409,
+      );
+    if (
+      destination.currency !== accountingCurrency &&
+      serviceReadiness().some(
+        (service) => service.name === "payments" && service.available,
+      )
+    )
+      this.fail(
+        "The connected payment provider bills in the listing currency. Native-currency demo checkout requires external payments to be off.",
+        409,
+      );
+    if (
+      reference.base !== accountingCurrency ||
+      reference.quote !== destination.currency ||
+      !Number.isFinite(reference.rate) ||
+      reference.rate <= 0 ||
+      (destination.currency === accountingCurrency && reference.rate !== 1) ||
+      !Number.isFinite(Date.parse(reference.date)) ||
+      Date.now() - Date.parse(reference.date) > 7 * 86400000 ||
+      Date.parse(reference.date) - Date.now() > 86400000
+    )
+      this.fail("A recent matching reference rate is required.", 409);
+    return this.store.tx(() => {
+      const bag = this.bag(user.id);
+      if (!bag.length) this.fail("Your bag is empty.");
+      if (
+        bag.some(
+          (item) => (item.product.country || "NG") !== destination.country,
+        )
+      )
+        this.fail(
+          "A cross-border delivery quote is required for these listings.",
+          409,
+        );
+      for (const item of bag) {
+        if (
+          item.price !== item.product.price ||
+          item.version !== item.product.version
+        )
+          this.fail(
+            "Approve the updated prices in your bag before requesting a checkout total.",
+            409,
+          );
+        if (this.vendor(item.product.vendorId).status !== "approved")
+          this.fail("A seller in your bag is no longer available.", 409);
+      }
+      const sourceSubtotal = bag.reduce(
+        (sum, item) =>
+          sum + (item.negotiatedPrice ?? item.price) * item.quantity,
+        0,
+      );
+      const sourceDelivery = deliveryQuote(
+        bag.map((item) => item.product),
+        destination.city,
+        destination.deliveryMode,
+      );
+      const total = convertMinor(
+        sourceSubtotal + sourceDelivery,
+        accountingCurrency,
+        destination.currency,
+        reference.rate,
+      );
+      const subtotal = convertMinor(
+        sourceSubtotal,
+        accountingCurrency,
+        destination.currency,
+        reference.rate,
+      );
+      if (total < 1)
+        this.fail(
+          "This total is below the minimum billable amount in that currency. Choose another currency.",
+          409,
+        );
+      const id = this.id("checkout-quote");
+      const quote: CheckoutQuote = {
+        ...destination,
+        id,
+        quoteId: id,
+        mode: "demo-reference",
+        subtotal,
+        delivery: total - subtotal,
+        total,
+        sourceCurrency: accountingCurrency,
+        sourceSubtotal,
+        sourceDelivery,
+        sourceTotal: sourceSubtotal + sourceDelivery,
+        rate: reference.rate,
+        rateDate: reference.date,
+        quotedAt: this.now(),
+        expiresAt: this.later(5 / 60),
+      };
+      this.store.run(
+        "INSERT INTO checkout_quotes(id,owner_id,expires_at,fingerprint,data) VALUES(?,?,?,?,?)",
+        id,
+        user.id,
+        quote.expiresAt,
+        this.checkoutFingerprint(
+          bag,
+          destination.country,
+          destination.city,
+          destination.deliveryMode,
+        ),
+        json(quote),
+      );
+      return quote;
+    });
+  }
   checkout(
     u: User,
     c: Extract<Command, { action: "checkout" }>,
@@ -2794,6 +2945,69 @@ export class Marketplace {
       ),
       id = this.id("order"),
       until = this.later(policy.reservationMinutes / 60);
+    let billing: BillingSnapshot | undefined;
+    const chargeCurrency = c.billingCurrency || accountingCurrency;
+    if (chargeCurrency !== accountingCurrency || c.quoteId) {
+      if (!c.quoteId || !c.billingCurrency)
+        this.fail(
+          "Request and review a checkout total in the selected currency first.",
+          409,
+        );
+      if (
+        chargeCurrency !== accountingCurrency &&
+        serviceReadiness().some(
+          (service) => service.name === "payments" && service.available,
+        )
+      )
+        this.fail(
+          "The connected payment provider does not support this checkout currency.",
+          409,
+        );
+      const row = this.store.get<{
+        owner_id: string;
+        expires_at: string;
+        fingerprint: string;
+        data: string;
+        order_id: string | null;
+      }>(
+        "SELECT * FROM checkout_quotes WHERE id=? AND owner_id=?",
+        c.quoteId,
+        u.id,
+      );
+      if (!row) this.fail("Checkout quote not found.", 404);
+      if (row.order_id)
+        this.fail(
+          "This checkout quote has already been used. Request another total.",
+          409,
+        );
+      if (row.expires_at <= this.now())
+        this.fail("Your checkout quote expired. Request a new total.", 409);
+      const quote = parse<CheckoutQuote>(row.data);
+      if (
+        quote.currency !== chargeCurrency ||
+        quote.sourceCurrency !== accountingCurrency ||
+        quote.sourceTotal !== subtotal + delivery ||
+        row.fingerprint !==
+          this.checkoutFingerprint(bag, deliveryCountry, c.city, c.deliveryMode)
+      )
+        this.fail(
+          "Your bag, currency or delivery changed. Request a new checkout total.",
+          409,
+        );
+      billing = {
+        currency: quote.currency,
+        subtotal: quote.subtotal,
+        delivery: quote.delivery,
+        total: quote.total,
+        sourceCurrency: quote.sourceCurrency,
+        sourceTotal: quote.sourceTotal,
+        rate: quote.rate,
+        rateDate: quote.rateDate,
+        quotedAt: quote.quotedAt,
+        quoteId: quote.id,
+        mode: "demo-reference",
+      };
+    }
     for (const vid of new Set(bag.map((b) => b.product.vendorId))) {
       const v = this.vendor(vid),
         caps = {
@@ -2826,6 +3040,7 @@ export class Marketplace {
       city: c.city,
       country: deliveryCountry,
       currency: "NGN",
+      ...(billing ? { billing } : {}),
       address: c.address,
       deliveryMode: c.deliveryMode,
       createdAt: this.now(),
@@ -2844,6 +3059,16 @@ export class Marketplace {
       until,
       json(order),
     );
+    if (billing) {
+      const used = this.store.run(
+        "UPDATE checkout_quotes SET order_id=? WHERE id=? AND owner_id=? AND order_id IS NULL",
+        id,
+        billing.quoteId,
+        u.id,
+      );
+      if (used.changes !== 1)
+        this.fail("This checkout quote is no longer available.", 409);
+    }
     for (const b of bag) {
       const p = b.product;
       const price = b.negotiatedPrice ?? b.price;

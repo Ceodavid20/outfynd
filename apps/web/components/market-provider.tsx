@@ -172,7 +172,8 @@ function RegionDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Your country & currency" onClose={onClose}>
       <p className="muted">
         Make outfynd feel local. Prices and dates adapt to your preferences;
-        listings keep their original billing currency.
+        listings keep their original price currency. Checkout shows the
+        confirmed billing currency.
       </p>
       <form
         className="region-form"
@@ -280,11 +281,11 @@ export function PriceNote({ total }: { total?: number }) {
           Local prices are estimates.{" "}
           {total !== undefined ? (
             <>
-              Billing total: {accountingCurrency} {market.sourceMoney(total)}
-              .{" "}
+              Listing-currency total: {accountingCurrency}{" "}
+              {market.sourceMoney(total)}.{" "}
             </>
           ) : (
-            <>Billing currency: {accountingCurrency}. </>
+            <>Listing currency: {accountingCurrency}. </>
           )}
           Reference rates as of {market.quote?.date}
           {market.quote?.stale ? " (last available)" : ""}.{" "}

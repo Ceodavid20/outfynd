@@ -1,6 +1,12 @@
 export { commandSchema, type Command, type CommandResult } from "./contracts";
 export type { AIInput, AIAnalysis, AIResult, AIGarment, ImageRect } from "./ai";
 export { aiCategories } from "./ai";
+export {
+  orderBilling,
+  type BillingSnapshot,
+  type CheckoutQuote,
+} from "./billing";
+import type { BillingSnapshot } from "./billing";
 import { formatMoney, accountingCurrency } from "./international";
 export {
   photoFitDraftSchema,
@@ -177,6 +183,7 @@ export type Parcel = {
   assignedHubId?: string;
 };
 export type Order = {
+  billing?: BillingSnapshot;
   currency?: string;
   id: string;
   buyerId: string;

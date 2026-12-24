@@ -17,7 +17,8 @@ import {
   LogOut,
   Plus,
 } from "lucide-react";
-import { type OrderLine } from "@outfynd/domain";
+import { orderBilling, type OrderLine } from "@outfynd/domain";
+import { formatMoney } from "../../../packages/domain/src/international";
 import { useApp } from "./context";
 import {
   Header,
@@ -457,7 +458,7 @@ export function Profile() {
   );
 }
 export function Orders() {
-  const { money, localDate } = useMarket();
+  const { locale, localDate } = useMarket();
   const { data, go } = useApp();
   return (
     <>
@@ -482,7 +483,12 @@ export function Orders() {
               <div>
                 <Status>{order.status.replaceAll("_", " ")}</Status>
                 <h2>
-                  {order.lines.length} pieces · {money(order.total)}
+                  {order.lines.length} pieces ·{" "}
+                  {formatMoney(
+                    orderBilling(order).total,
+                    orderBilling(order).currency,
+                    locale,
+                  )}
                 </h2>
                 <p>{localDate(order.createdAt)}</p>
                 <span>
@@ -503,7 +509,7 @@ export function Orders() {
   );
 }
 export function OrderDetail({ id }: { id: string }) {
-  const { localDate, money } = useMarket();
+  const { localDate, money: displayMoney, locale } = useMarket();
   const { data, send, go } = useApp();
   const o = data.orders.find((o) => o.id === id);
   const [claim, setClaim] = useState<OrderLine | null>(null),
@@ -527,6 +533,13 @@ export function OrderDetail({ id }: { id: string }) {
   ].includes(o.status);
   const successEvent = "success-" + o.id;
   const code = o.id.slice(-6).toUpperCase();
+  const billing = orderBilling(o);
+  const invoiceMoney = (amount: number) =>
+    formatMoney(amount, billing.currency, locale);
+  const money = (amount: number) =>
+    o.billing
+      ? `${o.currency} ${formatMoney(amount, o.currency, locale)}`
+      : displayMoney(amount);
   return (
     <>
       <Header title="Your order" back />
@@ -546,8 +559,24 @@ export function OrderDetail({ id }: { id: string }) {
           </p>
         </div>
         <DemoNotice />
+        {o.billing && (
+          <p className="region-price-note" role="note">
+            Confirmed demo billing: {billing.currency}{" "}
+            {invoiceMoney(billing.total)}. This total stays fixed when your
+            currency preferences change. Reference rate dated{" "}
+            {o.billing.rateDate}. Item agreements and simulated adjustments use
+            the original {o.currency} amounts; no real funds move.
+          </p>
+        )}
         {unpaid && (data.serviceFlags?.payments || o.paymentProvider) ? (
-          <HostedPayment order={o} />
+          o.billing && o.billing.currency !== "NGN" ? (
+            <p className="change-alert" role="status">
+              Connected checkout does not support this demo order’s{" "}
+              {billing.currency} billing currency yet.
+            </p>
+          ) : (
+            <HostedPayment order={o} />
+          )
         ) : (
           unpaid && (
             <section className="surface payment-simulator">
@@ -566,7 +595,7 @@ export function OrderDetail({ id }: { id: string }) {
                   })
                 }
               >
-                Simulate successful payment · {money(o.total)}
+                Simulate successful payment · {invoiceMoney(billing.total)}
               </Primary>
               <div className="inline-links">
                 <button
@@ -781,15 +810,15 @@ export function OrderDetail({ id }: { id: string }) {
         <div className="cost-breakdown">
           <p>
             <span>Merchandise</span>
-            <b>{money(o.subtotal)}</b>
+            <b>{invoiceMoney(billing.subtotal)}</b>
           </p>
           <p>
             <span>Delivery</span>
-            <b>{money(o.delivery)}</b>
+            <b>{invoiceMoney(billing.delivery)}</b>
           </p>
           <p className="grand-total">
-            <span>Total paid / payable</span>
-            <b>{money(o.total)}</b>
+            <span>Total paid / payable · {billing.currency}</span>
+            <b data-testid="invoice-total">{invoiceMoney(billing.total)}</b>
           </p>
         </div>
         <div className="inline-links">

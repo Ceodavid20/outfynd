@@ -250,7 +250,11 @@ export class ServiceCoordinator {
     const order = this.market.order(orderId);
     if (order.buyerId !== user.id)
       throw new DomainError("Order not found.", 404);
-    if ((order.country || "NG") !== "NG" || (order.currency || "NGN") !== "NGN")
+    if (
+      (order.country || "NG") !== "NG" ||
+      (order.billing?.currency || order.currency || "NGN") !== "NGN" ||
+      (order.billing && order.billing.total !== order.total)
+    )
       throw new DomainError(
         "No configured payment provider supports this order's country and billing currency yet.",
         409,

@@ -1872,6 +1872,26 @@ summary {
 .delivery-options > label > b {
   white-space: nowrap;
 }
+.checkout-quote {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--soft);
+}
+.checkout-quote h2 {
+  margin: 8px 0 12px;
+}
+.checkout-quote p {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.checkout-quote .secondary {
+  width: 100%;
+  margin-top: 8px;
+}
 .cost-breakdown {
   margin: 16px 0;
 }
