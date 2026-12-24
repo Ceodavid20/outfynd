@@ -8,10 +8,16 @@ import {
   ArrowUpRight,
   ShoppingBag,
 } from "lucide-react";
-import { money,photoFitDraftSchema,type PhotoFitChoice, type AIAnalysis, type Region } from "@outfynd/domain";
+import {
+  money,
+  photoFitDraftSchema,
+  type PhotoFitChoice,
+  type AIAnalysis,
+  type Region,
+} from "@outfynd/domain";
 import { useApp } from "./context";
 import { CheckLabel, Field, Modal, Primary } from "./ui";
-import PhotoFitReview from './photo-fit-review';
+import PhotoFitReview from "./photo-fit-review";
 type SearchRequest = { id: string; regions: Region[] };
 export default function AIPhotoAssistant({
   mediaId,
@@ -44,15 +50,15 @@ export default function AIPhotoAssistant({
     [city, setCity] = useState(""),
     [colour, setColour] = useState(""),
     [productId, setProductId] = useState<string>(),
-    [fitChoices,setFitChoices]=useState<PhotoFitChoice[]>([]);
+    [fitChoices, setFitChoices] = useState<PhotoFitChoice[]>([]);
   const source = [data.user?.id || "guest", mediaId || fixture || ""].join(":"),
     sourceRef = useRef(source),
     autoStarted = useRef(""),
     reviewStarted = useRef(""),
-    hydratedAnalysis=useRef(''),
-    draftOwner=useRef(data.user?.id);
+    hydratedAnalysis = useRef(""),
+    draftOwner = useRef(data.user?.id);
   sourceRef.current = source;
-  draftOwner.current=data.user?.id;
+  draftOwner.current = data.user?.id;
   useEffect(() => {
     const controller = new AbortController();
     setAvailable(null);
@@ -65,7 +71,7 @@ export default function AIPhotoAssistant({
     setSize("");
     setColour("");
     setFitChoices([]);
-    hydratedAnalysis.current='';
+    hydratedAnalysis.current = "";
     void fetch("/api/ai/analyses", {
       signal: controller.signal,
       cache: "no-store",
@@ -78,16 +84,39 @@ export default function AIPhotoAssistant({
   const accept = useCallback((body: AIAnalysis) => {
     setAnalysis(body);
     if (body.status === "completed" && body.result) {
-      if(hydratedAnalysis.current!==body.id){
-        const ids=body.result.garments.map(g=>g.id);
-        let wanted=ids,choices:PhotoFitChoice[]=[];
-        try{
-          const stored=photoFitDraftSchema.safeParse(JSON.parse(sessionStorage.getItem('outfynd-photo-fit-'+draftOwner.current+'-'+body.id)||'null'));
-          if(stored.success){wanted=stored.data.selected.filter(id=>ids.includes(id));choices=stored.data.choices.filter(choice=>wanted.includes(choice.garmentId));}
-        }catch{/* An unavailable local draft never blocks shopping. */}
-        setSelected(wanted);setFitChoices(choices);
-        setActiveId(body.result.garments.find(g=>wanted.includes(g.id)&&!choices.some(choice=>choice.garmentId===g.id))?.id||ids[0]||'');
-        hydratedAnalysis.current=body.id;
+      if (hydratedAnalysis.current !== body.id) {
+        const ids = body.result.garments.map((g) => g.id);
+        let wanted = ids,
+          choices: PhotoFitChoice[] = [];
+        try {
+          const stored = photoFitDraftSchema.safeParse(
+            JSON.parse(
+              sessionStorage.getItem(
+                "outfynd-photo-fit-" + draftOwner.current + "-" + body.id,
+              ) || "null",
+            ),
+          );
+          if (stored.success) {
+            wanted = stored.data.selected.filter((id) => ids.includes(id));
+            choices = stored.data.choices.filter((choice) =>
+              wanted.includes(choice.garmentId),
+            );
+          }
+        } catch {
+          /* An unavailable local draft never blocks shopping. */
+        }
+        setSelected(wanted);
+        setFitChoices(choices);
+        setActiveId(
+          body.result.garments.find(
+            (g) =>
+              wanted.includes(g.id) &&
+              !choices.some((choice) => choice.garmentId === g.id),
+          )?.id ||
+            ids[0] ||
+            "",
+        );
+        hydratedAnalysis.current = body.id;
       }
     }
   }, []);
@@ -110,11 +139,26 @@ export default function AIPhotoAssistant({
   }, [initialAnalysisId, source, accept]);
   const analysisId = analysis?.id,
     analysisStatus = analysis?.status;
-  const fitDraftKey=analysisId&&data.user?'outfynd-photo-fit-'+data.user.id+'-'+analysisId:undefined;
-  useEffect(()=>{
-    if(!fitDraftKey||analysisStatus!=='completed'||hydratedAnalysis.current!==analysisId)return;
-    try{sessionStorage.setItem(fitDraftKey,JSON.stringify({choices:fitChoices,selected}));}catch{/* Keep the in-memory selection if storage is unavailable. */}
-  },[fitDraftKey,analysisStatus,analysisId,fitChoices,selected]);
+  const fitDraftKey =
+    analysisId && data.user
+      ? "outfynd-photo-fit-" + data.user.id + "-" + analysisId
+      : undefined;
+  useEffect(() => {
+    if (
+      !fitDraftKey ||
+      analysisStatus !== "completed" ||
+      hydratedAnalysis.current !== analysisId
+    )
+      return;
+    try {
+      sessionStorage.setItem(
+        fitDraftKey,
+        JSON.stringify({ choices: fitChoices, selected }),
+      );
+    } catch {
+      /* Keep the in-memory selection if storage is unavailable. */
+    }
+  }, [fitDraftKey, analysisStatus, analysisId, fitChoices, selected]);
   useEffect(() => {
     if (
       !analysisId ||
@@ -259,12 +303,26 @@ export default function AIPhotoAssistant({
       (!city || p.city === city) &&
       (!colour || p.colour === colour),
   );
-  function chooseForFit(productId:string,variantId:string,price:number){
-    if(!active)return;
-    setFitChoices(choices=>[...choices.filter(choice=>choice.garmentId!==active.id),{garmentId:active.id,productId,variantId,price}]);
-    setSelected(ids=>ids.includes(active.id)?ids:[...ids,active.id]);
-    const next=garments.find(g=>g.id!==active.id&&selected.includes(g.id)&&!fitChoices.some(choice=>choice.garmentId===g.id));
-    if(next)changeActive(next.id);
+  function chooseForFit(productId: string, variantId: string, price: number) {
+    if (!active) return;
+    setFitChoices((choices) => [
+      ...choices.filter((choice) => choice.garmentId !== active.id),
+      { garmentId: active.id, productId, variantId, price },
+    ]);
+    setSelected((ids) => (ids.includes(active.id) ? ids : [...ids, active.id]));
+    const next = garments.find(
+      (g) =>
+        g.id !== active.id &&
+        selected.includes(g.id) &&
+        !fitChoices.some((choice) => choice.garmentId === g.id),
+    );
+    if (next) changeActive(next.id);
+    else
+      requestAnimationFrame(() =>
+        document
+          .querySelector(".ai-fit-review")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
   }
   function apply() {
     if (!analysis?.result) return;
@@ -309,7 +367,7 @@ export default function AIPhotoAssistant({
       </div>
       <p>
         Tap a piece in your photo. Explore similar stock, choose your size and
-        make it yours.
+        make it yours. Shop one piece or put several together below.
       </p>
       <div
         className={
@@ -418,8 +476,13 @@ export default function AIPhotoAssistant({
                       >
                         <CheckLabel
                           checked={selected.includes(garment.id)}
-                          onChange={() =>{
-                            if(selected.includes(garment.id))setFitChoices(choices=>choices.filter(choice=>choice.garmentId!==garment.id));
+                          onChange={() => {
+                            if (selected.includes(garment.id))
+                              setFitChoices((choices) =>
+                                choices.filter(
+                                  (choice) => choice.garmentId !== garment.id,
+                                ),
+                              );
                             setSelected((ids) =>
                               ids.includes(garment.id)
                                 ? ids.filter((id) => id !== garment.id)
@@ -441,15 +504,50 @@ export default function AIPhotoAssistant({
                             Piece {index + 1} · {garment.category}
                           </b>
                           <small>
-                            {fitChoices.some(choice=>choice.garmentId===garment.id)?'Listing & size chosen':garment.colour
-                              ? garment.colour + " suggested"
-                              : "Colour needs review"}{" "}
-                            {!fitChoices.some(choice=>choice.garmentId===garment.id)&&' · Size required'}
+                            {fitChoices.some(
+                              (choice) => choice.garmentId === garment.id,
+                            )
+                              ? "Listing & size chosen"
+                              : garment.colour
+                                ? garment.colour + " suggested"
+                                : "Colour needs review"}{" "}
+                            {!fitChoices.some(
+                              (choice) => choice.garmentId === garment.id,
+                            ) && " · Size required"}
                           </small>
                         </button>
                       </div>
                     ))}
                   </div>
+                  {fitChoices.length > 0 && (
+                    <button
+                      type="button"
+                      className="ai-fit-jump"
+                      aria-label="Review your photo fit"
+                      onClick={() =>
+                        document
+                          .querySelector(".ai-fit-review")
+                          ?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          })
+                      }
+                    >
+                      <ShoppingBag size={16} />
+                      <span>
+                        Your fit · {fitChoices.length}{" "}
+                        {fitChoices.length === 1 ? "piece" : "pieces"}
+                      </span>
+                      <b>
+                        {money(
+                          fitChoices.reduce(
+                            (sum, choice) => sum + choice.price,
+                            0,
+                          ),
+                        )}
+                      </b>
+                    </button>
+                  )}
                   {active && (
                     <div
                       className="ai-stock-results"
@@ -559,7 +657,35 @@ export default function AIPhotoAssistant({
                       )}
                     </div>
                   )}
-                  <PhotoFitReview choices={fitChoices} garments={garments} selected={selected} onRemove={id=>setFitChoices(choices=>choices.filter(choice=>choice.garmentId!==id))} onReview={choice=>{changeActive(choice.garmentId);if(data.products.some(product=>product.id===choice.productId))setProductId(choice.productId);}} onClear={()=>{setFitChoices([]);if(fitDraftKey)try{sessionStorage.removeItem(fitDraftKey);}catch{/* The bag was saved on the server. */}}}/>
+                  <PhotoFitReview
+                    choices={fitChoices}
+                    garments={garments}
+                    selected={selected}
+                    onRemove={(id) => {
+                      setFitChoices((choices) =>
+                        choices.filter((choice) => choice.garmentId !== id),
+                      );
+                      setSelected((ids) => ids.filter((value) => value !== id));
+                    }}
+                    onReview={(choice) => {
+                      changeActive(choice.garmentId);
+                      if (
+                        data.products.some(
+                          (product) => product.id === choice.productId,
+                        )
+                      )
+                        setProductId(choice.productId);
+                    }}
+                    onClear={() => {
+                      setFitChoices([]);
+                      if (fitDraftKey)
+                        try {
+                          sessionStorage.removeItem(fitDraftKey);
+                        } catch {
+                          /* The bag was saved on the server. */
+                        }
+                    }}
+                  />
                   <p className="small-note">
                     Visual suggestions can be wrong. Check each product photo
                     and size chart. Prices and stock come from seller listings;
@@ -611,8 +737,20 @@ export default function AIPhotoAssistant({
           key={productId}
           productId={productId}
           requestedSize={size}
-          initialVariantId={fitChoices.find(choice=>choice.garmentId===active?.id&&choice.productId===productId)?.variantId}
+          initialVariantId={
+            fitChoices.find(
+              (choice) =>
+                choice.garmentId === active?.id &&
+                choice.productId === productId,
+            )?.variantId
+          }
           onChooseFit={chooseForFit}
+          onAdded={() => {
+            if (active)
+              setFitChoices((choices) =>
+                choices.filter((choice) => choice.garmentId !== active.id),
+              );
+          }}
           close={() => setProductId(undefined)}
         />
       )}
@@ -624,17 +762,19 @@ function AIProductPicker({
   requestedSize,
   initialVariantId,
   onChooseFit,
+  onAdded,
   close,
 }: {
   productId: string;
   requestedSize: string;
-  initialVariantId?:string;
-  onChooseFit:(productId:string,variantId:string,price:number)=>void;
+  initialVariantId?: string;
+  onChooseFit: (productId: string, variantId: string, price: number) => void;
+  onAdded: () => void;
   close: () => void;
 }) {
   const { data, send, notify } = useApp();
   const product = data.products.find((p) => p.id === productId),
-    [variantId, setVariantId] = useState(initialVariantId||""),
+    [variantId, setVariantId] = useState(initialVariantId || ""),
     [error, setError] = useState("");
   const variant = product?.variants.find((v) => v.id === variantId);
   return (
@@ -700,21 +840,49 @@ function AIProductPicker({
               {error}
             </p>
           )}
-          <button type="button" className="secondary ai-use-in-fit" disabled={!variant||variant.stock-variant.reserved<=0} onClick={()=>{
-            if(!variant||variant.stock-variant.reserved<=0)return;
-            onChooseFit(product.id,variant.id,product.price);close();
-          }}>Use in my fit<Check size={17}/></button>
+          <button
+            type="button"
+            className="secondary ai-use-in-fit"
+            disabled={!variant || variant.stock - variant.reserved <= 0}
+            onClick={() => {
+              if (!variant || variant.stock - variant.reserved <= 0) return;
+              onChooseFit(product.id, variant.id, product.price);
+              close();
+            }}
+          >
+            Use in my fit
+            <Check size={17} />
+          </button>
           <Primary
             onClick={async () => {
               if (!variant) {
                 setError("Choose a size before adding this piece to your bag.");
                 return;
               }
+              const quantity =
+                (data.bag.find((item) => item.variantId === variant.id)
+                  ?.quantity || 0) + 1;
+              if (
+                quantity > 10 ||
+                quantity > variant.stock - variant.reserved
+              ) {
+                setError(
+                  "There is not enough stock for another unit in that size. Review your bag quantity.",
+                );
+                return;
+              }
               const result = await send({
                 action: "addBag",
-                items: [{ variantId: variant.id, quantity: (data.bag.find(item=>item.variantId===variant.id)?.quantity||0)+1,expectedPrice:product.price }],
+                items: [
+                  {
+                    variantId: variant.id,
+                    quantity,
+                    expectedPrice: product.price,
+                  },
+                ],
               });
               if (result) {
+                onAdded();
                 notify(
                   product.name +
                     " added in " +

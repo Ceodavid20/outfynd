@@ -21,7 +21,7 @@ Scope: local photo understanding and image-similarity search. No external infere
 
 ## Complete photo outfit prototype
 
-- [ ] Keep explicitly chosen listings and sizes for several detected pieces.
-- [ ] Restore the chosen fit after refresh and show its combined merchandise price.
-- [ ] Recheck stock and confirmed prices before adding the fit atomically.
-- [ ] Exercise one photo → four confirmed pieces → bag and delivery review.
+- [x] Keep explicitly chosen listings and sizes for several detected pieces.
+- [x] Restore the chosen fit after refresh and show its combined merchandise price.
+- [x] Recheck stock and confirmed prices before adding the fit atomically.
+- [x] Exercise one photo → four confirmed pieces → bag and delivery review.

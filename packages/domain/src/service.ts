@@ -399,13 +399,18 @@ export class Marketplace {
       );
       if (!v) this.fail("Select an available size for every piece.");
       const p = this.product(v.product_id);
-      if(item.expectedPrice!==undefined&&item.expectedPrice!==p.price)
-        this.fail('The price of '+p.name+' changed. Review the listing before adding it.',409);
       if (
         this.vendor(p.vendorId).status !== "approved" ||
         (p.moderation && p.moderation !== "approved")
       )
         this.fail(p.name + " is currently unavailable.");
+      if (item.expectedPrice !== undefined && item.expectedPrice !== p.price)
+        this.fail(
+          "The price of " +
+            p.name +
+            " changed. Review the listing before adding it.",
+          409,
+        );
       if (item.quantity > v.stock - v.reserved)
         this.fail(p.name + " has insufficient stock.");
       if (

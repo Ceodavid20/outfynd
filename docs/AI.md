@@ -10,6 +10,14 @@ Sign in and open the Fynd tab. Upload a private photograph to start local analys
 
 For edited crops, use the suggested pieces in the manual editor, adjust geometry/category and choose Search these crops with AI. The worker embeds the actual reviewed pixels again and preserves reviewed piece IDs. Explicitly entered sizes survive applying a new result for the same piece/category. New detections and new manual pieces always start with blank sizes. The private-request form remains available for pieces that need seller offers or a complete basket. Manual crop/tag entry remains available when models are missing, busy, or fail.
 
+## Build a photo outfit
+
+Each detected piece can be shopped individually or added to Your photo fit. Choose a real listing, explicitly select its size and press Use in my fit. The next unchosen piece becomes active. The review shows chosen listings, confirmed sizes, colours and their combined merchandise subtotal. Change or remove a piece, or add only the pieces chosen so far. Delivery is quoted in the bag.
+
+The fit draft is stored in session storage under the signed-in owner and analysis ID. Refresh restores choices for that analysis. Starting a new analysis has a separate selection; adding the fit to the bag clears the draft. Drafts contain public listing/variant IDs and the price the buyer reviewed, not an inferred size or an automatic purchase decision.
+
+Adding a fit sends one command for all chosen variants. Repeated variants are combined, and the current bag quantity is retained. The server rechecks approved inventory, available stock and each confirmed unit price in a transaction. A late failure rolls back the entire addition. A changed price requires another review rather than silently accepting the new value. Existing checkout approval and stock-reservation rules still apply.
+
 ## Models and provenance
 
 | Purpose            | Local model                                  | Pinned revision                          | Provenance                                                                                                                                                                              |
@@ -33,9 +41,9 @@ Private analysis and source photographs are owner-only. Private inspiration stil
 
 ## Checks and limitations
 
-`npm test` covers authorisation, input/crop validation, queue limits, result sanitisation, source binding, explicit sizes, stock/vendor filtering, geometry changes and visual basket policy. It uses labelled test results and requires no model files. `npm run ai:smoke -- look-1` and `-- look-2` run actual models. Private diagnostic JSON is saved under `.data/ai-checks`.
+`npm test` covers authorisation, input/crop validation, queue limits, result sanitisation, source binding, explicit sizes, stock/vendor filtering, geometry changes and visual basket policy. It also covers combined outfit quantities, stale confirmed prices and atomic rollback. It uses labelled test results and requires no model files. `npm run ai:smoke -- look-1` and `-- look-2` run actual models. Private diagnostic JSON is saved under `.data/ai-checks`.
 
-`npm run test:e2e` includes an actual private upload → local model → refresh/resume → price/size filters → explicit variant selection → bag → edited-crop re-search → private request journey when model files are installed. That test explicitly skips when the models are absent. It checks cross-account permissions and mobile/desktop overflow, and saves `docs/screenshots/ai-photo-*.png`.
+`npm run test:e2e` includes an actual private upload → local model → refresh/resume → price/size filters → explicit variant selection → bag → edited-crop re-search → private request journey when model files are installed. A second real-model journey chooses four pieces from one photo, restores them after refresh, removes/re-adds a piece, adds the whole fit and checks the delivery review. Model journeys explicitly skip when the models are absent. It checks cross-account permissions and mobile/desktop overflow, and saves `docs/screenshots/ai-photo-*.png`.
 
 `npm run ai:index` warms the approved local catalogue cache without uploading a private user image. `npm run ai:evaluate` executes the models on all six supplied public reference photos and a reviewed-crop search, writing `.data/ai-checks/evaluation.json`. The latest run found all 24 expected garment categories and ranked each indexed reference first; it also proposed two extra garment regions. This is a closed-catalogue regression check: the query photographs are themselves indexed references. It does not establish accuracy on unseen photographs, verified identity or calibrated confidence.
 
