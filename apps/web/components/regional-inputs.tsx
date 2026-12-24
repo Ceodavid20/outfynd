@@ -4,6 +4,7 @@ import {
   countryCodes,
   countryName,
   localDateInput,
+  accountingCurrency,
 } from "../../../packages/domain/src/international";
 import { useMarket } from "./market-context";
 import { Field } from "./ui";
@@ -74,6 +75,12 @@ export function MoneyInput({
         }}
       />
       {name && <input type="hidden" name={name} value={submitted ?? ""} />}
+      {market.converted && submitted !== undefined && (
+        <small className="money-source">
+          Original-currency value: {accountingCurrency}{" "}
+          {market.sourceMoney(submitted)}
+        </small>
+      )}
     </>
   );
 }

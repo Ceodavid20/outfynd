@@ -2,7 +2,7 @@
 
 See it. Fynd it. Wear it.
 
-A working local fashion-marketplace demo for Lagos and Ibadan. The shopper PWA and seller website run as separate Next.js applications. The seller site also hosts role-restricted operations, support, rider and hub workspaces. Shared TypeScript domain rules live in `packages/domain`; SQLite and private photographs stay in `.data`.
+A working, country-neutral fashion marketplace with automatic regional pricing and worldwide country/city fields. The shopper PWA and seller website run as separate Next.js applications. The seller site also hosts role-restricted operations, support, rider and hub workspaces. Shared TypeScript domain rules live in `packages/domain`; SQLite and private photographs stay in `.data`.
 
 ## Run locally
 
@@ -21,6 +21,12 @@ The command starts two independent websites:
 Discovery on the shopper website is available as a guest. Save or follow to open sign-in, then choose **Continue as David**. Verification, payments, delivery, catalogue identities and payouts are simulated. Optional photo AI runs real local models after the one-time setup below. The server binds to loopback; nothing is published.
 
 The database migrates and seeds automatically on first use. To reset, stop the server, run `npm run db:reset`, then restart `npm run dev`. Reset deletes the synthetic local database and uploaded demo media. The browser’s optional address and request drafts are separate; clear site data to remove them.
+
+## International settings
+
+Use the globe control on Home, Profile or the desktop navigation to change country, display currency and time zone. Initial settings use the device locale/time zone, with an edge-country hint where available. Preferences persist on the current website. Local prices are estimates; checkout shows the original billing currency. Rates are cached and an outage keeps original-currency prices available. Registration, profiles, requests and checkout accept worldwide cities and countries.
+
+Legacy catalogue locations below remain synthetic fixtures. Current payment and shipping adapters retain their configured country coverage; selecting a region does not enable unsupported international fulfilment. See [INTERNATIONAL.md](docs/INTERNATIONAL.md).
 
 ## Separate seller website
 
@@ -106,7 +112,7 @@ The accessibility checks run axe against core shopper screens and seller sign-in
 
 ## Implementation and limits
 
-Money is integer kobo. UTC timestamps are displayed in Africa/Lagos. Stock reservations and seller order/value limits use SQLite `BEGIN IMMEDIATE` transactions. Checkout keys, provider-simulator events, scans, rewards and payout-line claims have unique constraints. Order snapshots preserve product, size, colour, measurements, seller, price, source attribution, percentages and timing policy. The balanced journal is append-only with database triggers.
+Money uses integer minor units in the source billing currency. The existing catalogue and journal remain in NGN; regional display prices use dated Frankfurter reference rates. Dates are displayed in the selected time zone, while stored timestamps stay in UTC. See [international settings](docs/INTERNATIONAL.md). Stock reservations and seller order/value limits use SQLite `BEGIN IMMEDIATE` transactions. Checkout keys, provider-simulator events, scans, rewards and payout-line claims have unique constraints. Order snapshots preserve product, size, colour, measurements, seller, price, source attribution, percentages and timing policy. The balanced journal is append-only with database triggers.
 
 Commission sales charge 10% once; eligible creator rewards use 2% from that platform share. Authorised fixed retail listings instead preserve a private supplier-net agreement and use the residual margin. Negotiation is an explicit bounded 3% demo quote, honours seller opt-in and floors, and shows actual buyer savings before acceptance. Existing paid agreements are immutable. Attribution follows the latest explicitly selected source for an item within seven days; original creator IDs survive attributed repost records. Self-referrals and duplicate rewards are excluded.
 

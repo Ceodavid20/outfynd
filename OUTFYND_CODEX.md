@@ -4,11 +4,11 @@ You are the lead engineer, product designer and QA engineer for outfynd. Build t
 
 ## Product
 
-**outfynd** is a universal, mobile-first fashion marketplace launching with a Nigerian pilot in Lagos and Ibadan. The name is always lowercase. The tagline is **See it. Fynd it. Wear it.**
+**outfynd** is a universal, mobile-first fashion marketplace for shoppers, creators and independent sellers worldwide. The name is always lowercase. The tagline is **See it. Fynd it. Wear it.**
 
 Start with this situation. David sees a picture of someone wearing a jacket, tee, jeans and sneakers. He wants the whole look, or just the jeans, in his size and within his budget. He can tap a creator's look or upload a reference photo privately. The platform finds in-stock pieces, gathers private offers from relevant approved vendors, lets him compare exact and similar options, and assembles one basket, even when different vendors supply the items. Each vendor sees their own fulfilment task. The buyer sees one order. An eligible creator earns from purchases inspired by their original post.
 
-Build for different genders, sizes, ages, styles and budgets. Use Nigerian English, NGN, the ₦ symbol, kobo as integer money units, Africa/Lagos for display and UTC for stored timestamps. Separate non-negotiable product rules below from configurable launch assumptions. Demo inventory, payout rules, fees, cities and provider integrations are adjustable examples.
+Build for different genders, sizes, ages, styles and budgets. Keep the brand and core flows country-neutral. Detect regional preferences from the device or available edge-country hints, allow manual country/currency/time-zone overrides, and format prices and dates accordingly. Store money in integer minor units with its source currency and store timestamps in UTC. Existing NGN demo records keep their original amounts; convert reference display prices using dated exchange rates, never by swapping currency symbols. Country/city inputs must accept worldwide locations. Payment, verification, payout and delivery availability depend on configured provider coverage. The Nigerian locations and NGN amounts below are legacy synthetic test fixtures, not geographic restrictions or a launch market.
 
 ## First inspect the references
 
@@ -41,14 +41,14 @@ Make this the first working vertical slice. Seed the first look and make every v
 
 Seed the six example creators with these totals. Names and prices are fictional.
 
-| Creator | Look | Total |
-|---|---|---:|
-| Kola Ade | Boxy ivory jacket ₦35,000, wine tee ₦15,000, wide-leg jeans ₦30,000, low-top sneakers ₦38,000 | ₦118,000 |
-| Teni Ojo | Black tank, ivory skirt, mini bag, black pumps | ₦76,000 |
-| Femi Lawal | Racing jacket, white tee, faded jeans, retro sneakers | ₦95,000 |
-| Ada Okeke | Blue blazer, white tank, suit trousers, heeled sandals | ₦110,000 |
-| Tayo Bello | Knit polo, olive trousers, loafers | ₦65,000 |
-| Zainab Ali | Denim jacket, white tank, baggy jeans, white trainers, yellow bag | ₦99,000 |
+| Creator    | Look                                                                                          |    Total |
+| ---------- | --------------------------------------------------------------------------------------------- | -------: |
+| Kola Ade   | Boxy ivory jacket ₦35,000, wine tee ₦15,000, wide-leg jeans ₦30,000, low-top sneakers ₦38,000 | ₦118,000 |
+| Teni Ojo   | Black tank, ivory skirt, mini bag, black pumps                                                |  ₦76,000 |
+| Femi Lawal | Racing jacket, white tee, faded jeans, retro sneakers                                         |  ₦95,000 |
+| Ada Okeke  | Blue blazer, white tank, suit trousers, heeled sandals                                        | ₦110,000 |
+| Tayo Bello | Knit polo, olive trousers, loafers                                                            |  ₦65,000 |
+| Zainab Ali | Denim jacket, white tank, baggy jeans, white trainers, yellow bag                             |  ₦99,000 |
 
 For Kola's outfit, include jacket L, tee M, jeans W34 and sneakers EU 42 as a test combination. Make other sizes available including EU 45. The ₦118,000 total plus a sample ₦6,500 delivery fee must display ₦124,500. The jeans alone must show ₦30,000 before delivery. Seed multiple vendors and locations for the first outfit.
 
@@ -122,4 +122,3 @@ Write and execute unit, integration and end-to-end tests that cover at minimum t
 Run formatting, type checks, lint, tests and build. Launch the app, inspect actual screens on small and large mobile sizes and desktop, and fix clipping, covered hotspots, unreadable text and broken controls. Verify the key flows against the running implementation. Do not claim a test passed if it was not run.
 
 Deliver the code in the repo, lockfile, migrations, seed/reset scripts, sample environment configuration without secrets, a concise README, demo accounts by role, exact startup and test commands, and screen captures if available. Report working features, tests run, what is simulated, genuine blockers and remaining work. Keep the final report brief. Start building now.
-

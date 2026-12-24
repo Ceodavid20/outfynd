@@ -292,8 +292,8 @@ export function HomeFeed() {
               <em>Great fynds.</em>
             </h2>
             <p className="muted">
-              Real people. Looks you love. Discover the pieces that make a look
-              yours, from independent sellers around the world.
+              Individual style. Looks you love. Discover the pieces that make a
+              look yours, from independent sellers.
             </p>
             <button className="editorial-fynd" onClick={() => go("/find")}>
               <ScanLine size={20} />

@@ -1,6 +1,7 @@
 export { commandSchema, type Command, type CommandResult } from "./contracts";
 export type { AIInput, AIAnalysis, AIResult, AIGarment, ImageRect } from "./ai";
 export { aiCategories } from "./ai";
+import { formatMoney, accountingCurrency } from "./international";
 export {
   photoFitDraftSchema,
   reviewPhotoFit,
@@ -379,14 +380,14 @@ export type Bootstrap = {
     stockGaps: number;
   };
 };
-export const money = (kobo: Money) =>
-  "₦" +
-  (kobo / 100).toLocaleString("en-NG", {
-    maximumFractionDigits: kobo % 100 ? 2 : 0,
-  });
-export const lagosDate = (iso: string) =>
-  new Date(iso).toLocaleString("en-NG", {
-    timeZone: "Africa/Lagos",
+export const money = (
+  minor: Money,
+  currency = accountingCurrency,
+  locale = "en",
+) => formatMoney(minor, currency, locale, true);
+export const formatDate = (iso: string, locale = "en", timeZone = "UTC") =>
+  new Date(iso).toLocaleString(locale, {
+    timeZone,
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -401,7 +402,7 @@ export function allocation(
   creatorBps = 200,
 ) {
   if (!Number.isSafeInteger(amount) || amount < 0)
-    throw new Error("Amount must be non-negative integer kobo");
+    throw new Error("Amount must be non-negative integer minor units");
   const vendor =
     model === "fixed"
       ? vendorNet

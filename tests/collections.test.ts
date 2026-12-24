@@ -247,7 +247,7 @@ test("migration upgrades an existing database without losing saved looks and run
     assert.equal(reopened.all("SELECT * FROM social").length, 1);
     assert.equal(reopened.all("SELECT * FROM collections").length, 1);
     assert.equal(reopened.all("SELECT * FROM collection_looks").length, 1);
-    assert.equal(reopened.all("SELECT * FROM migrations").length, 8);
+    assert.equal(reopened.all("SELECT * FROM migrations").length, 9);
     assert.equal(reopened.all("SELECT * FROM service_operations").length, 0);
     assert.equal(reopened.all("SELECT * FROM service_events").length, 0);
     reopened.close();

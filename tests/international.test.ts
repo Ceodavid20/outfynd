@@ -35,6 +35,7 @@ test("countries choose local currencies and use device/edge location without a f
   assert.equal(detectCountry(["en-US"], "Africa/Lagos"), "NG");
   assert.equal(detectCountry(["en-US"], "America/New_York", "GB"), "GB");
   assert.equal(detectCountry(["ja-JP"], "UTC"), "JP");
+  assert.equal(detectCountry(["en-US"], "Europe/Kyiv"), "UA");
 });
 test("currency conversion uses integer minor units including zero- and three-decimal currencies", () => {
   assert.equal(convertMinor(100000, "NGN", "USD", 0.001), 100);
@@ -77,6 +78,10 @@ test("local deadlines round-trip through UTC and reject missing or ambiguous day
   );
   assert.throws(
     () => localDateToISO("2026-11-01T01:30", "America/New_York"),
+    /occurs twice/,
+  );
+  assert.throws(
+    () => localDateToISO("2026-04-05T01:45", "Australia/Lord_Howe"),
     /occurs twice/,
   );
 });
@@ -213,19 +218,56 @@ test("country metadata migration preserves old paid orders and every ledger entr
   const file = join(folder, "legacy.sqlite");
   let store = new Store(file);
   try {
-    const market = new Marketplace(store, true), buyer = market.user("david");
-    market.execute(buyer, { action: "addBag", items: [{ variantId: market.product("piece-1-3").variants.find((v) => v.size === "W34 / L32")!.id, quantity: 1 }] });
-    const { id } = market.execute(buyer, { action: "checkout", key: "legacy-international", city: "Lagos", address: "17 Example Street, Lagos", deliveryMode: "consolidated" });
-    market.execute(buyer, { action: "payment", orderId: id!, eventId: "legacy-payment", result: "success" });
-    const total = market.order(id!).total, journal = store.all("SELECT * FROM ledger ORDER BY rowid");
+    const market = new Marketplace(store, true),
+      buyer = market.user("david");
+    market.execute(buyer, {
+      action: "addBag",
+      items: [
+        {
+          variantId: market
+            .product("piece-1-3")
+            .variants.find((v) => v.size === "W34 / L32")!.id,
+          quantity: 1,
+        },
+      ],
+    });
+    const { id } = market.execute(buyer, {
+      action: "checkout",
+      key: "legacy-international",
+      city: "Lagos",
+      address: "17 Example Street, Lagos",
+      deliveryMode: "consolidated",
+    });
+    market.execute(buyer, {
+      action: "payment",
+      orderId: id!,
+      eventId: "legacy-payment",
+      result: "success",
+    });
+    const total = market.order(id!).total,
+      journal = store.all("SELECT * FROM ledger ORDER BY rowid");
     store.run("DELETE FROM migrations WHERE version=9");
-    for (const table of ["users", "vendors", "products", "looks", "requests", "orders"]) store.run(`UPDATE ${table} SET data=json_remove(data,'$.country','$.currency')`);
-    store.close(); store = new Store(file);
+    for (const table of [
+      "users",
+      "vendors",
+      "products",
+      "looks",
+      "requests",
+      "orders",
+    ])
+      store.run(
+        `UPDATE ${table} SET data=json_remove(data,'$.country','$.currency')`,
+      );
+    store.close();
+    store = new Store(file);
     const upgraded = new Marketplace(store, true);
     assert.equal(upgraded.order(id!).total, total);
     assert.equal(upgraded.order(id!).status, "paid");
     assert.equal(upgraded.order(id!).currency, "NGN");
     assert.equal(upgraded.order(id!).country, "NG");
     assert.deepEqual(store.all("SELECT * FROM ledger ORDER BY rowid"), journal);
-  } finally { store.close(); rmSync(folder, { recursive: true, force: true }); }
+  } finally {
+    store.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

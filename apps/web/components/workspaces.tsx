@@ -948,8 +948,8 @@ function VendorApplication({ vendor: v }: { vendor: Vendor }) {
       </ol>
       <p>{v.verification}</p>
       <p className="small-note">
-        Only provider references and outcomes are retained in this demo. No NIN,
-        bank account or raw biometric is requested.
+        Only provider references and outcomes are retained in this demo. No
+        government identity number, bank account or raw biometric is requested.
       </p>
       <form
         onSubmit={async (e) => {

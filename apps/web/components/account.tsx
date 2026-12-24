@@ -43,7 +43,7 @@ export function Profile() {
       <div className="page-scroll profile-scroll">
         <section className="profile-region">
           <div>
-            <h3>Your country & currency</h3>
+            <h2>Your country & currency</h2>
             <p>Local prices, dates and preferences.</p>
           </div>
           <CountryButton />

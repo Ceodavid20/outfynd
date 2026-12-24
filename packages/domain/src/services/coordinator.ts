@@ -250,7 +250,11 @@ export class ServiceCoordinator {
     const order = this.market.order(orderId);
     if (order.buyerId !== user.id)
       throw new DomainError("Order not found.", 404);
-    if ((order.country || "NG") !== "NG" || (order.currency || "NGN") !== "NGN") throw new DomainError("No configured payment provider supports this order's country and billing currency yet.", 409);
+    if ((order.country || "NG") !== "NG" || (order.currency || "NGN") !== "NGN")
+      throw new DomainError(
+        "No configured payment provider supports this order's country and billing currency yet.",
+        409,
+      );
     const existing = this.market.store.get<Operation>(
       "SELECT * FROM service_operations WHERE kind='payment' AND subject_id=? AND environment=?",
       order.id,
@@ -436,7 +440,11 @@ export class ServiceCoordinator {
 
   async startVerification(user: User, consent: boolean) {
     this.market.auth(user, ["vendor"]);
-    if ((user.country || "NG") !== "NG") throw new DomainError("A verification provider must be configured for your business country.", 409);
+    if ((user.country || "NG") !== "NG")
+      throw new DomainError(
+        "A verification provider must be configured for your business country.",
+        409,
+      );
     requireService("verification", this.providers.config);
     if (!consent)
       throw new DomainError(
@@ -529,7 +537,11 @@ export class ServiceCoordinator {
     consent: boolean,
   ) {
     this.market.auth(user, ["vendor"]);
-    if ((user.country || "NG") !== "NG") throw new DomainError("A payout provider must be configured for your business country.", 409);
+    if ((user.country || "NG") !== "NG")
+      throw new DomainError(
+        "A payout provider must be configured for your business country.",
+        409,
+      );
     this.market.ownVendor(user, false);
     requireService("payouts", this.providers.config);
     if (!consent)
@@ -766,7 +778,11 @@ export class ServiceCoordinator {
     );
     if (!parcel) throw new DomainError("Package not found.", 404);
     const order = this.market.order(parcel.order_id);
-    if ((order.country || "NG") !== "NG") throw new DomainError("A delivery provider must be configured for the destination country.", 409);
+    if ((order.country || "NG") !== "NG")
+      throw new DomainError(
+        "A delivery provider must be configured for the destination country.",
+        409,
+      );
     const savedParcel = order.packages.find((p) => p.id === packageId)!;
     if (
       !["paid", "delivered", "partially_refunded"].includes(order.status) ||

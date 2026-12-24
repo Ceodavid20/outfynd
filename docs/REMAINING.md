@@ -5,7 +5,7 @@ The local web demo implements the main shopping, private-request, seller, fulfil
 ## Product work still outstanding
 
 - Expo React Native / Expo Router clients. The reusable TypeScript domain and request contracts are ready; the executable client here is the responsive PWA.
-- Full fit-exchange and replacement dispatch loops, return-label capture, interstate carrier legs across separate Lagos and Ibadan hubs, inspections and payout-destination change / reverification screens. Current handovers use one assigned rider and hub, and those follow-up cases remain platform-reviewed.
+- Full fit-exchange and replacement dispatch loops, return-label capture, international and regional carrier legs across separate hubs, inspections and payout-destination change / reverification screens. Current handovers use one assigned rider and hub, and those follow-up cases remain platform-reviewed.
 - Automated OCR/QR/contact detection, garment segmentation, fashion-specific model evaluation and broader category support. Local OWL-ViT detection and CLIP image embeddings are implemented; public/commercial uploads still require human review. Colour and garment suggestions need buyer confirmation, and product identity remains unverified.
 - Automated creator referral-ring investigation, evidence similarity/reuse detection and a qualified-tier review beyond the configurable local trust/cap examples. Current fraud and verification concerns can be routed to audited human support/moderation.
 - Optional styling, wardrobes, recommended outfit-completion editors, vendor plans, staff/store permissions, bulk CSV uploads, cohort-safe demand insights, sponsorships, campaigns and bulk procurement. Feature flags keep unimplemented modules out of primary navigation. Saved searches and relevant restock alerts are implemented.
@@ -22,6 +22,8 @@ The local web demo implements the main shopping, private-request, seller, fulfil
 The next session should start from the recorded checks in PROGRESS.md, preserve the working local journeys, and address these items as distinct verified modules. No service account, paid integration or deployment is required to inspect the present demo.
 
 ## Completed since the first local demo
+
+- Country-neutral branding, device/edge-assisted country detection, saved country/currency/time-zone preferences, dated reference-rate price conversion, zero-/three-decimal currency handling, localized money/date inputs and worldwide country/city validation. Existing financial records retain their source currency. Live multi-currency settlement, provider coverage in additional countries and cross-border delivery quotes remain separate operational work; unsupported routes fail closed. See [INTERNATIONAL.md](INTERNATIONAL.md).
 
 - Keyboard and screen-reader foundations on both websites: skip links, focusable main content, focus after page navigation, distinguishable landmarks, stronger text contrast and named dialogs with Tab wrapping, Escape and restored opener focus. Run `npm run test:a11y` for the automated checks.
 - Creator product-ring placement with photo taps, dragging, keyboard controls and saved photo-relative coordinates.

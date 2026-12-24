@@ -7,6 +7,7 @@ export const countries = geography.countries as Record<
   { currency: string; timeZone: string }
 >;
 export const countryCodes = Object.keys(countries);
+let canonicalZones: Record<string, string> | undefined;
 export type RegionalSettings = {
   country: string;
   currency: string;
@@ -67,6 +68,25 @@ export function detectCountry(
       timeZone,
     }).resolvedOptions().timeZone;
     zoneCountry = zones[canonical];
+    if (!zoneCountry) {
+      canonicalZones ??= Object.fromEntries(
+        Object.entries(zones).flatMap(([name, country]) => {
+          try {
+            return [
+              [
+                new Intl.DateTimeFormat("en", {
+                  timeZone: name,
+                }).resolvedOptions().timeZone,
+                country,
+              ],
+            ];
+          } catch {
+            return [];
+          }
+        }),
+      );
+      zoneCountry = canonicalZones[canonical];
+    }
   }
   if (zoneCountry && validCountry(zoneCountry)) return zoneCountry;
   for (const language of languages) {
@@ -137,11 +157,13 @@ export function formatMoney(
   currency = accountingCurrency,
   locale = "en",
   trim = false,
+  currencyDisplay: "symbol" | "narrowSymbol" = "symbol",
 ) {
   const unit = 10 ** minorDigits(currency);
   return new Intl.NumberFormat(validLocale(locale), {
     style: "currency",
     currency,
+    currencyDisplay,
     ...(trim && amount % unit === 0
       ? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
       : {}),
@@ -193,11 +215,18 @@ export function localDateToISO(value: string, timeZone: string) {
       "That time does not exist in this time zone. Choose another time.",
     );
   if (
-    [-3600000, 3600000].some(
-      (offset) =>
-        localDateInput(new Date(guess + offset).toISOString(), timeZone) ===
-        value,
-    )
+    [-86400000, 86400000].some((delta) => {
+      const sample = guess + delta;
+      const offset =
+        Date.parse(
+          localDateInput(new Date(sample).toISOString(), timeZone) + ":00Z",
+        ) - sample;
+      const alternative = target - offset;
+      return (
+        alternative !== guess &&
+        localDateInput(new Date(alternative).toISOString(), timeZone) === value
+      );
+    })
   )
     throw new Error(
       "That time occurs twice because the clocks change. Choose another time.",
@@ -250,7 +279,13 @@ export function regionalFormat(
         currency === accountingCurrency,
       ),
     sourceMoney: (amount: number) =>
-      formatMoney(amount, accountingCurrency, settings.locale, true),
+      formatMoney(
+        amount,
+        accountingCurrency,
+        settings.locale,
+        true,
+        "narrowSymbol",
+      ),
     localDate: (iso: string) =>
       new Intl.DateTimeFormat(settings.locale, {
         timeZone: settings.timeZone,
