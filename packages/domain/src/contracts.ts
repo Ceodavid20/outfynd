@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { validCountry, countries } from "./international";
+import { addressInputSchema, type DeliveryAddress } from "./addresses";
 const id = z.string().min(1).max(120),
   text = z.string().min(1).max(1000),
   amount = z.number().int().positive().max(10000000000),
@@ -45,6 +46,8 @@ const billingCurrency = z
     "Choose a supported currency",
   );
 export const checkoutQuoteSchema = z.object({
+  savedAddressId: id.optional(),
+  addressVersion: z.number().int().positive().optional(),
   currency: billingCurrency,
   country: z.string().refine(validCountry, "Choose a valid country"),
   city,
@@ -52,6 +55,22 @@ export const checkoutQuoteSchema = z.object({
 });
 export type CheckoutQuoteInput = z.infer<typeof checkoutQuoteSchema>;
 export const commandSchema = z.discriminatedUnion("action", [
+  addressInputSchema.extend({
+    action: z.literal("saveAddress"),
+    id: id.optional(),
+    version: z.number().int().positive().optional(),
+    makeDefault: z.boolean().default(false),
+  }),
+  z.object({
+    action: z.literal("deleteAddress"),
+    id,
+    version: z.number().int().positive(),
+  }),
+  z.object({
+    action: z.literal("defaultAddress"),
+    id,
+    version: z.number().int().positive(),
+  }),
   z.object({ action: z.literal("demoLogin"), userId: id }),
   z.object({
     action: z.literal("signIn"),
@@ -162,6 +181,8 @@ export const commandSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("negotiateBag"), accept: z.boolean() }),
   z.object({
     action: z.literal("checkout"),
+    savedAddressId: id.optional(),
+    addressVersion: z.number().int().positive().optional(),
     billingCurrency: billingCurrency.optional(),
     quoteId: id.optional(),
     key: id,
@@ -371,6 +392,7 @@ export const commandSchema = z.discriminatedUnion("action", [
 ]);
 export type Command = z.infer<typeof commandSchema>;
 export type CommandResult = {
+  address?: DeliveryAddress;
   id?: string;
   session?: string;
   logout?: boolean;

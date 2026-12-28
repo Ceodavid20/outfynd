@@ -28,6 +28,9 @@ const common = new Set<Command["action"]>([
   "ticket",
 ]);
 const shopping = new Set<Command["action"]>([
+  "saveAddress",
+  "deleteAddress",
+  "defaultAddress",
   "signUp",
   "becomeCreator",
   "repostLook",

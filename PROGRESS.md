@@ -1,9 +1,10 @@
 # Progress
 
-Updated 24 December 2026. The local marketplace now runs separate shopper and seller Next.js websites, with shared TypeScript domain rules, SQLite migrations and private filesystem media. `npm run dev` starts shoppers on port 3000 and sellers on port 3001. See README.md for accounts and walkthroughs.
+Updated 28 December 2026. The local marketplace now runs separate shopper and seller Next.js websites, with shared TypeScript domain rules, SQLite migrations and private filesystem media. `npm run dev` starts shoppers on port 3000 and sellers on port 3001. See README.md for accounts and walkthroughs.
 
 ## Working local scope
 
+- Private delivery address book: save up to 10 international addresses, edit/remove places and choose a default from Profile → Delivery addresses. Checkout reuses the default or saves a new address inline. The server resolves the owner's current address version, native-currency quotes bind the selected address/version, stale edits require review and placed orders keep an immutable destination. Region and postal-code fields are optional. Migration 011 adds address records without changing existing orders or journals. Address fields are checked locally; carrier-backed verification remains outstanding.
 - Native-currency demo checkout: server-calculated five-minute quotes, explicit buyer confirmation, owner/bag/delivery binding, atomic single use and immutable billing-currency receipts. Simulated payments show the confirmed amount; source NGN agreements and seller journals remain unchanged. Real provider checkout still requires supported country/currency coverage. See docs/INTERNATIONAL.md.
 
 - Country-neutral marketplace: automatic device/edge-assisted regional preferences, a globe control for saved country/currency/time-zone overrides, dated Frankfurter price conversion and worldwide country/city/address inputs on both websites. Money inputs retain canonical integer amounts when currencies change; deadlines retain UTC instants. Migration 009 labels legacy countries/currencies without rewriting amounts or journals. Existing inventory uses NGN billing; displayed local prices are estimates. Unsupported provider countries and cross-border checkout fail closed. See docs/INTERNATIONAL.md.

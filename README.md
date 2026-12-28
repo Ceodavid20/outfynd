@@ -26,6 +26,8 @@ The database migrates and seeds automatically on first use. To reset, stop the s
 
 Use the globe control on Home, Profile or the desktop navigation to change country, display currency and time zone. Initial settings use the device locale/time zone, with an edge-country hint where available. Preferences persist on the current website. Browsing prices are estimates. With external payments off, confirm a five-minute local-currency demo total at checkout; its receipt keeps the accepted currency after preferences change. Connected checkout uses only supported provider currencies. Rates are cached and an outage keeps original-currency prices available. Registration, profiles, requests and checkout accept worldwide cities and countries.
 
+Use **Profile → Delivery addresses** to save up to 10 private addresses and choose a default. Checkout fills the selected address and can save a new one without leaving review. Address country stays separate from display currency, and region/postal-code fields are optional. Edits and removals do not change destinations on existing orders. These are field checks; a carrier has not verified the address.
+
 Legacy catalogue locations below remain synthetic fixtures. Current payment and shipping adapters retain their configured country coverage; selecting a region does not enable unsupported international fulfilment. See [INTERNATIONAL.md](docs/INTERNATIONAL.md).
 
 ## Separate seller website

@@ -16,6 +16,7 @@ function isShopperRoute(route?: string[]) {
     "bag",
     "review",
     "profile",
+    "addresses",
     "orders",
     "activity",
     "find",

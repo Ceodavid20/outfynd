@@ -50,6 +50,11 @@ import {
 } from "./international";
 import { checkoutQuoteSchema, type CheckoutQuoteInput } from "./contracts";
 import type { BillingSnapshot, CheckoutQuote } from "./billing";
+import {
+  addressInputSchema,
+  deliveryAddressText,
+  type DeliveryAddress,
+} from "./addresses";
 type DataRow = { id: string; data: string; [key: string]: unknown };
 type ProductRow = DataRow & {
   vendor_id: string;
@@ -117,6 +122,47 @@ export class Marketplace {
   }
   fail(message: string, status = 400): never {
     throw new DomainError(message, status);
+  }
+  private deliveryAddresses(user: User | null): DeliveryAddress[] {
+    if (!user || !["buyer", "creator"].includes(user.role)) return [];
+    return this.store
+      .all<{
+        id: string;
+        version: number;
+        is_default: number;
+        created_at: string;
+        updated_at: string;
+        data: string;
+      }>(
+        "SELECT * FROM delivery_addresses WHERE owner_id=? ORDER BY is_default DESC,created_at,id",
+        user.id,
+      )
+      .map((row) => ({
+        ...parse<DeliveryAddress>(row.data),
+        id: row.id,
+        version: row.version,
+        isDefault: !!row.is_default,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+      }));
+  }
+  private deliveryAddress(user: User, id: string, version: number) {
+    this.auth(user, ["buyer", "creator"]);
+    const address = this.deliveryAddresses(user).find(
+      (value) => value.id === id,
+    );
+    if (!address) this.fail("Saved address not found.", 404);
+    if (address.version !== version)
+      this.fail(
+        "This saved address changed. Reload it before continuing.",
+        409,
+      );
+    return address;
+  }
+  private checkoutAddress(user: User, id?: string, version?: number) {
+    if (!!id !== (version !== undefined))
+      this.fail("Choose a saved address and its current version.");
+    return id ? this.deliveryAddress(user, id, version!) : undefined;
   }
   user(id: string): User {
     const row = this.store.get<DataRow>("SELECT * FROM users WHERE id=?", id);
@@ -958,6 +1004,7 @@ export class Marketplace {
       products: publicProducts,
       vendors,
       saved: social("saved"),
+      addresses: this.deliveryAddresses(user),
       collections: user
         ? this.store
             .all<{
@@ -1196,6 +1243,86 @@ export class Marketplace {
         };
         this.store.run("UPDATE users SET data=? WHERE id=?", json(next), u.id);
         return { message: "Profile updated." };
+      }
+      case "saveAddress": {
+        this.auth(u, ["buyer", "creator"]);
+        if (!!c.id !== (c.version !== undefined))
+          this.fail("Reload the address before editing it.");
+        const old = c.id
+          ? this.deliveryAddress(u, c.id, c.version!)
+          : undefined;
+        const addresses = this.deliveryAddresses(u);
+        if (!old && addresses.length >= 10)
+          this.fail(
+            "You can save up to 10 delivery addresses. Remove one to add another.",
+            409,
+          );
+        const id = old?.id || this.id("address");
+        const fields = addressInputSchema.parse(c);
+        if (c.makeDefault)
+          this.store.run(
+            "UPDATE delivery_addresses SET is_default=0 WHERE owner_id=?",
+            u.id,
+          );
+        if (old) {
+          this.store.run(
+            "UPDATE delivery_addresses SET data=?,version=version+1,updated_at=?,is_default=? WHERE id=? AND owner_id=?",
+            json(fields),
+            this.now(),
+            c.makeDefault || old.isDefault ? 1 : 0,
+            id,
+            u.id,
+          );
+        } else {
+          this.store.run(
+            "INSERT INTO delivery_addresses VALUES(?,?,?,?,?,?,?)",
+            id,
+            u.id,
+            c.makeDefault || !addresses.length ? 1 : 0,
+            1,
+            this.now(),
+            this.now(),
+            json(fields),
+          );
+        }
+        this.audit(u.id, old ? "address.updated" : "address.created", id);
+        return {
+          id,
+          address: this.deliveryAddress(u, id, (old?.version || 0) + 1),
+          message: "Delivery address saved.",
+        };
+      }
+      case "defaultAddress": {
+        const address = this.deliveryAddress(u, c.id, c.version);
+        this.store.run(
+          "UPDATE delivery_addresses SET is_default=0 WHERE owner_id=?",
+          u.id,
+        );
+        this.store.run(
+          "UPDATE delivery_addresses SET is_default=1 WHERE id=? AND owner_id=?",
+          address.id,
+          u.id,
+        );
+        this.audit(u.id, "address.default", address.id);
+        return { message: "Default delivery address updated." };
+      }
+      case "deleteAddress": {
+        const address = this.deliveryAddress(u, c.id, c.version);
+        this.store.run(
+          "DELETE FROM delivery_addresses WHERE id=? AND owner_id=?",
+          address.id,
+          u.id,
+        );
+        if (address.isDefault)
+          this.store.run(
+            "UPDATE delivery_addresses SET is_default=1 WHERE id=(SELECT id FROM delivery_addresses WHERE owner_id=? ORDER BY created_at,id LIMIT 1)",
+            u.id,
+          );
+        this.audit(u.id, "address.deleted", address.id);
+        return {
+          message:
+            "Delivery address removed. Existing orders keep their delivery details.",
+        };
       }
       case "deleteAccount": {
         this.store.run(
@@ -2752,11 +2879,13 @@ export class Marketplace {
     country: string,
     city: string,
     mode: string,
+    address?: DeliveryAddress,
   ) {
     return JSON.stringify({
       country,
       city: city.trim(),
       mode,
+      ...(address ? { savedAddress: [address.id, address.version] } : {}),
       lines: bag
         .map((item) => [
           item.id,
@@ -2779,7 +2908,18 @@ export class Marketplace {
     const user = this.auth(actor, ["buyer", "creator"]);
     const parsed = checkoutQuoteSchema.safeParse(input);
     if (!parsed.success) this.fail("Check the currency and delivery location.");
-    const destination = parsed.data;
+    const savedAddress = this.checkoutAddress(
+      user,
+      parsed.data.savedAddressId,
+      parsed.data.addressVersion,
+    );
+    const destination = savedAddress
+      ? {
+          ...parsed.data,
+          country: savedAddress.country,
+          city: savedAddress.city,
+        }
+      : parsed.data;
     if (!this.demo)
       this.fail(
         "Native-currency reference quotes are available only in the demo.",
@@ -2885,6 +3025,7 @@ export class Marketplace {
           destination.country,
           destination.city,
           destination.deliveryMode,
+          savedAddress,
         ),
         json(quote),
       );
@@ -2902,6 +3043,18 @@ export class Marketplace {
       c.key,
     );
     if (existing) return { id: existing.id };
+    const savedAddress = this.checkoutAddress(
+      u,
+      c.savedAddressId,
+      c.addressVersion,
+    );
+    if (savedAddress)
+      c = {
+        ...c,
+        country: savedAddress.country,
+        city: savedAddress.city,
+        address: deliveryAddressText(savedAddress),
+      };
     this.jobs();
     const bag = this.bag(u.id);
     if (!bag.length) this.fail("Your bag is empty.");
@@ -2988,7 +3141,13 @@ export class Marketplace {
         quote.sourceCurrency !== accountingCurrency ||
         quote.sourceTotal !== subtotal + delivery ||
         row.fingerprint !==
-          this.checkoutFingerprint(bag, deliveryCountry, c.city, c.deliveryMode)
+          this.checkoutFingerprint(
+            bag,
+            deliveryCountry,
+            c.city,
+            c.deliveryMode,
+            savedAddress,
+          )
       )
         this.fail(
           "Your bag, currency or delivery changed. Request a new checkout total.",

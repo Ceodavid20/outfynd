@@ -16,9 +16,13 @@ import {
   Check,
   LogOut,
   Plus,
+  MapPin,
 } from "lucide-react";
 import { orderBilling, type OrderLine } from "@outfynd/domain";
-import { formatMoney } from "../../../packages/domain/src/international";
+import {
+  formatMoney,
+  countryName,
+} from "../../../packages/domain/src/international";
 import { useApp } from "./context";
 import {
   Header,
@@ -98,6 +102,12 @@ export function Profile() {
         )}
         <div className="profile-menu">
           {[
+            {
+              icon: MapPin,
+              label: "Delivery addresses",
+              href: "/addresses",
+              detail: "Your saved places, ready for checkout",
+            },
             {
               icon: Package,
               label: "My orders",
@@ -559,6 +569,16 @@ export function OrderDetail({ id }: { id: string }) {
           </p>
         </div>
         <DemoNotice />
+        <section
+          className="order-destination"
+          aria-label="Delivery destination"
+        >
+          <h3>Deliver to</h3>
+          <p>{o.address}</p>
+          <p>
+            {o.city} · {countryName(o.country || "NG")}
+          </p>
+        </section>
         {o.billing && (
           <p className="region-price-note" role="note">
             Confirmed demo billing: {billing.currency}{" "}

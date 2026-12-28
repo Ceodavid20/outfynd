@@ -8,6 +8,9 @@ export function useCheckoutQuote(input: {
   city: string;
   deliveryMode: string;
   currency: string;
+  savedAddressId?: string;
+  addressVersion?: number;
+  addressText?: string;
 }) {
   const key = JSON.stringify(input);
   const [result, setResult] = useState<{
@@ -43,11 +46,15 @@ export function useCheckoutQuote(input: {
           city: input.city,
           deliveryMode: input.deliveryMode,
           currency: input.currency,
+          savedAddressId: input.savedAddressId,
+          addressVersion: input.addressVersion,
         }),
       });
       const body = await response.json();
-      if (!response.ok)
+      if (!response.ok) {
+        if (response.status === 409) setResult(null);
         throw new Error(body.error || "Could not confirm your checkout total.");
+      }
       const receivedAt = Date.now();
       setNow(receivedAt);
       setResult({ key, quote: body, receivedAt });

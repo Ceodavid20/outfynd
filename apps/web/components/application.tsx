@@ -33,6 +33,7 @@ import {
 import CreatorPage from "./creator-profile";
 import { LocationFields } from "./regional-inputs";
 import { CountryButton } from "./market-provider";
+import AddressBook from "./delivery-addresses";
 export default function Application() {
   const router = useRouter(),
     path = usePathname(),
@@ -163,7 +164,9 @@ export default function Application() {
     { path: "/profile", label: "Profile", icon: UserRound },
   ];
   const active = (url: string) =>
-    url === "/" ? path === "/" : path.startsWith(url);
+    url === "/"
+      ? path === "/"
+      : path.startsWith(url) || (url === "/profile" && path === "/addresses");
   const parts = path.split("/").filter(Boolean);
   const page = parts[0] || "home";
   const back = () => {
@@ -266,9 +269,11 @@ export default function Application() {
               single={query.get("piece")}
             />
           ) : page === "bag" || page === "review" ? (
-            <Bag review={page === "review"} />
+            <Bag key={data.user?.id || "guest"} review={page === "review"} />
           ) : page === "profile" ? (
             <Profile />
+          ) : page === "addresses" ? (
+            <AddressBook key={data.user?.id || "guest"} />
           ) : page === "creators" ? (
             <CreatorPage key={parts[1]} id={parts[1]} />
           ) : page === "orders" ? (
@@ -294,6 +299,7 @@ export default function Application() {
           "explore",
           "saved",
           "profile",
+          "addresses",
           "activity",
           "orders",
           "requests",

@@ -31,6 +31,8 @@ import {
   type Look,
   type Product,
   type City,
+  type DeliveryAddress,
+  deliveryAddressText,
 } from "@outfynd/domain";
 import { useApp } from "./context";
 import SavedCollections from "./saved-collections";
@@ -38,6 +40,7 @@ import { RepostEditor } from "./creator-profile";
 import { CountryButton, PriceNote } from "./market-provider";
 import { MoneyInput, LocationFields } from "./regional-inputs";
 import { useCheckoutQuote } from "./checkout-pricing";
+import { AddressEditor, AddressDetails } from "./delivery-addresses";
 import {
   accountingCurrency,
   formatMoney,
@@ -975,12 +978,27 @@ export function Bag({ review }: { review: boolean }) {
   const market = useMarket();
   const { money, country: marketCountry } = market;
   const { data, send, go } = useApp();
-  const [city, setCity] = useState<City>(data.user?.city || ""),
+  const defaultAddress = data.addresses.find((value) => value.isDefault);
+  const initialSavedAddress = useRef(defaultAddress);
+  const [selectedAddress, setSelectedAddress] =
+    useState<DeliveryAddress | null>(defaultAddress || null);
+  const [savingAddress, setSavingAddress] = useState(false);
+  const currentAddress = data.addresses.find(
+    (value) => value.id === selectedAddress?.id,
+  );
+  const staleAddress =
+    !!selectedAddress &&
+    (!currentAddress || currentAddress.version !== selectedAddress.version);
+  const [city, setCity] = useState<City>(
+      defaultAddress?.city || data.user?.city || "",
+    ),
     [deliveryCountry, setDeliveryCountry] = useState(
-      data.user?.country || marketCountry,
+      defaultAddress?.country || data.user?.country || marketCountry,
     ),
     [mode, setMode] = useState("consolidated"),
-    [address, setAddress] = useState(""),
+    [address, setAddress] = useState(
+      defaultAddress ? deliveryAddressText(defaultAddress) : "",
+    ),
     [negotiation, setNegotiation] = useState<{
       before: number;
       after: number;
@@ -1011,6 +1029,9 @@ export function Bag({ review }: { review: boolean }) {
     city,
     deliveryMode: mode,
     currency: market.currency,
+    savedAddressId: selectedAddress?.id,
+    addressVersion: selectedAddress?.version,
+    addressText: address,
   });
   const quote = nativeBilling ? pricing.quote : null;
   const invoiceMoney = (amount: number) =>
@@ -1020,17 +1041,30 @@ export function Bag({ review }: { review: boolean }) {
         ? market.sourceMoney(amount)
         : money(amount);
   useEffect(() => {
-    setAddress(localStorage.getItem("outfynd-address-" + data.user?.id) || "");
+    if (!initialSavedAddress.current)
+      setAddress(
+        localStorage.getItem("outfynd-address-" + data.user?.id) || "",
+      );
   }, [data.user?.id]);
+  function chooseAddress(value: DeliveryAddress | null) {
+    setSelectedAddress(value);
+    setAddress(value ? deliveryAddressText(value) : "");
+    if (value) {
+      setDeliveryCountry(value.country);
+      setCity(value.city);
+    }
+  }
   const checkout = async () => {
     if (
       address.trim().length < 3 ||
       market.changing ||
       !market.ready ||
+      staleAddress ||
       (nativeBilling && !quote)
     )
       return;
-    localStorage.setItem("outfynd-address-" + data.user?.id, address);
+    if (!selectedAddress)
+      localStorage.setItem("outfynd-address-" + data.user?.id, address);
     const fingerprint =
       bag
         .map(
@@ -1050,7 +1084,9 @@ export function Bag({ review }: { review: boolean }) {
       deliveryCountry +
       mode +
       market.currency +
-      address;
+      (selectedAddress
+        ? selectedAddress.id + ":" + selectedAddress.version
+        : address);
     const stored = sessionStorage.getItem("checkout-fingerprint");
     let key = sessionStorage.getItem("checkout-key");
     if (stored !== fingerprint || !key) {
@@ -1063,7 +1099,13 @@ export function Bag({ review }: { review: boolean }) {
       key,
       city,
       country: deliveryCountry,
-      address,
+      address: selectedAddress ? "Saved delivery address" : address,
+      ...(selectedAddress
+        ? {
+            savedAddressId: selectedAddress.id,
+            addressVersion: selectedAddress.version,
+          }
+        : {}),
       deliveryMode: mode as "consolidated" | "split" | "station",
       ...(quote ? { billingCurrency: quote.currency, quoteId: quote.id } : {}),
     });
@@ -1207,31 +1249,98 @@ export function Bag({ review }: { review: boolean }) {
                     international checkout is not available for this basket yet.
                   </p>
                 )}
-                <LocationFields
-                  country={deliveryCountry}
-                  city={city}
-                  onCountryChange={(value) => {
-                    setDeliveryCountry(value);
-                    setCity("");
-                  }}
-                  onCityChange={setCity}
-                />
-                <Field
-                  label={
-                    mode === "station"
-                      ? "Pickup station / recipient reference"
-                      : "Delivery address"
-                  }
-                >
-                  <textarea
-                    required
-                    minLength={3}
-                    value={address}
-                    placeholder="Address lines and delivery instructions"
-                    autoComplete="street-address"
-                    onChange={(e) => setAddress(e.target.value)}
-                  />
-                </Field>
+                {data.addresses.length > 0 && (
+                  <Field label="Saved delivery address">
+                    <select
+                      value={selectedAddress?.id || ""}
+                      onChange={(event) =>
+                        chooseAddress(
+                          data.addresses.find(
+                            (value) => value.id === event.target.value,
+                          ) || null,
+                        )
+                      }
+                    >
+                      <option value="">Enter a different address</option>
+                      {selectedAddress && !currentAddress && (
+                        <option value={selectedAddress.id}>
+                          Removed address
+                        </option>
+                      )}
+                      {data.addresses.map((value) => (
+                        <option value={value.id} key={value.id}>
+                          {value.label} · {value.city}
+                          {value.isDefault ? " · Default" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+                {selectedAddress ? (
+                  <div className="checkout-address">
+                    <AddressDetails address={selectedAddress} />
+                    {staleAddress && (
+                      <p role="alert">
+                        {currentAddress
+                          ? "This saved address changed. Load its latest details to continue."
+                          : "This saved address was removed. Choose another address to continue."}
+                      </p>
+                    )}
+                    <div className="inline-links">
+                      {staleAddress && currentAddress && (
+                        <button
+                          type="button"
+                          onClick={() => chooseAddress(currentAddress)}
+                        >
+                          Use updated address
+                        </button>
+                      )}
+                      <button type="button" onClick={() => chooseAddress(null)}>
+                        Enter a different address
+                      </button>
+                      <button type="button" onClick={() => go("/addresses")}>
+                        Manage addresses
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <LocationFields
+                      country={deliveryCountry}
+                      city={city}
+                      onCountryChange={(value) => {
+                        setDeliveryCountry(value);
+                        setCity("");
+                      }}
+                      onCityChange={setCity}
+                    />
+                    <Field
+                      label={
+                        mode === "station"
+                          ? "Pickup station / recipient reference"
+                          : "Delivery address"
+                      }
+                    >
+                      <textarea
+                        required
+                        minLength={3}
+                        maxLength={500}
+                        value={address}
+                        placeholder="Address lines and delivery instructions"
+                        autoComplete="street-address"
+                        onChange={(e) => setAddress(e.target.value)}
+                      />
+                    </Field>
+                    <button
+                      type="button"
+                      className="text-button address-save-link"
+                      onClick={() => setSavingAddress(true)}
+                    >
+                      Save an address for next time
+                      <Plus size={16} />
+                    </button>
+                  </>
+                )}
                 <fieldset className="delivery-options">
                   <legend>Choose how it arrives</legend>
                   {[
@@ -1316,6 +1425,7 @@ export function Bag({ review }: { review: boolean }) {
                       className="secondary"
                       disabled={
                         pricing.pending ||
+                        staleAddress ||
                         changed.length > 0 ||
                         crossBorder ||
                         !city.trim() ||
@@ -1399,6 +1509,7 @@ export function Bag({ review }: { review: boolean }) {
                 !city.trim() ||
                 market.changing ||
                 !market.ready ||
+                staleAddress ||
                 (nativeBilling && !quote)
               }
             >
@@ -1429,6 +1540,16 @@ export function Bag({ review }: { review: boolean }) {
             </>
           )}
         </section>
+      )}
+      {savingAddress && (
+        <AddressEditor
+          initial={{ country: deliveryCountry, city, address }}
+          onClose={() => setSavingAddress(false)}
+          onSaved={(saved) => {
+            chooseAddress(saved);
+            setSavingAddress(false);
+          }}
+        />
       )}
       {negotiation && (
         <Modal

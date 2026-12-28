@@ -9,6 +9,12 @@ export {
 import type { BillingSnapshot } from "./billing";
 import { formatMoney, accountingCurrency } from "./international";
 export {
+  deliveryAddressText,
+  type AddressInput,
+  type DeliveryAddress,
+} from "./addresses";
+import type { DeliveryAddress } from "./addresses";
+export {
   photoFitDraftSchema,
   reviewPhotoFit,
   type PhotoFitChoice,
@@ -358,6 +364,7 @@ export type Bootstrap = {
   vendors: Vendor[];
   saved: string[];
   collections: LookCollection[];
+  addresses: DeliveryAddress[];
   savedSearches: string[];
   liked: string[];
   following: string[];

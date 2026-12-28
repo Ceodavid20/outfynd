@@ -15,6 +15,8 @@ export type BillingSnapshot = {
   mode: "demo-reference";
 };
 export type CheckoutQuote = BillingSnapshot & {
+  savedAddressId?: string;
+  addressVersion?: number;
   id: string;
   country: string;
   city: string;

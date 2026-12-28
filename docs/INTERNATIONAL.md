@@ -24,6 +24,14 @@ Conversion and inverse conversion use decimal rational arithmetic and integer ro
 
 Local deadlines preserve their UTC instant when time zones change. Local-to-UTC conversion rejects nonexistent or ambiguous clock-change times instead of silently shifting a deadline. Dates in order histories, requests, notifications and business operations use the selected time zone.
 
+## Saved delivery addresses
+
+Profile → Delivery addresses stores up to 10 owner-only places with a recipient, Unicode address lines/city, country, optional region and optional postal code. The first address becomes the default; selecting a different default leaves exactly one, and removing it promotes a remaining address. No country-specific postal pattern, compulsory state or phone format is assumed. Saving validates field lengths and control characters, not carrier deliverability.
+
+Checkout starts with the default, lets the buyer select another address or enter a new destination, and supports inline saving. Country/city and the delivery text are resolved from the owner's saved record on the server; browser copies cannot replace them. Content versions reject stale edits and checkout with old details. Native-currency quotes also bind the selected saved-address ID/version, so switching or editing a saved place needs fresh confirmation. Existing manual-address checkout remains supported. Changing a default or regional display preference does not silently overwrite an in-progress delivery choice.
+
+Migration 011 creates the address table without changing previous orders or journal amounts. Orders retain a delivery-text snapshot, country and city. Editing or deleting a saved address does not rewrite that snapshot. Private address books are absent from guest, other shoppers and all business-role bootstrap data. Address audit entries record action/ID only. The existing order permissions continue to restrict destination text outside the buyer's account; an assigned rider receives it only at dispatch. Production privacy/deletion and carrier-backed address verification remain separate work.
+
 ## Availability
 
 Worldwide accounts and localized browsing do not imply worldwide provider coverage. The current OPay/Paystack, identity, payout and carrier integrations retain their existing supported-country/currency contracts. The server rejects unsupported provider actions before sending them. The demo supports domestic baskets in a seller's country; cross-border checkout requires a real route quote and currently fails with an explanation before reserving stock. No international carrier route, tax calculation, identity approval or native-currency settlement is fabricated.
