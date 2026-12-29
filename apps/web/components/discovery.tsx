@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bookmark,
-  Camera,
   Check,
   Heart,
   Search,
@@ -26,6 +25,7 @@ import {
 } from "./ui";
 import { MoneyInput } from "./regional-inputs";
 import { AppMenuButton } from "./app-menu-context";
+import FashionCover, { PhotoShoppingStory } from "./fashion-cover";
 
 function publicPieces(products: Product[]) {
   return products.filter(
@@ -182,57 +182,66 @@ export function HomeHub() {
           <BagButton />
         </div>
       </header>
-      <div className="page-scroll home-hub">
-        <section className="hub-hero" aria-labelledby="hub-title">
-          <span className="eyebrow">FIND YOUR KIND OF STYLE</span>
-          <h1 id="hub-title">
-            Your next look,
-            <br />
-            <span>found.</span>
-          </h1>
-          <p>
-            A photo you saved. A piece you love. Start anywhere and make it
-            yours.
-          </p>
-          <form
-            className="hub-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              go(
-                "/shop" +
-                  (search.trim()
-                    ? "?q=" + encodeURIComponent(search.trim())
-                    : ""),
-              );
-            }}
-          >
-            <Search size={21} aria-hidden="true" />
-            <input
-              aria-label="Search pieces, colours or sellers"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search pieces, colours or sellers"
-              type="search"
-            />
-            <button type="submit" aria-label="Search pieces">
-              <ArrowRight size={21} />
-            </button>
-          </form>
-          <button className="hub-photo-action" onClick={() => go("/find")}>
-            <Camera size={20} />
-            Fynd with a photo
-            <ArrowUpRight size={18} />
-          </button>
-          <span className="hub-photo-note">
-            Private photo search · choose every piece and size
-          </span>
+      <div className="page-scroll home-hub runway-home">
+        <FashionCover />
+        <div className="runway-ribbon" aria-hidden="true">
+          <span>SEE IT.</span>
+          <i>✳</i>
+          <span>FYND IT.</span>
+          <i>✳</i>
+          <span>WEAR IT.</span>
+          <i>✳</i>
+          <span>MAKE IT YOURS.</span>
+          <i>✳</i>
+          <span>SEE IT.</span>
+        </div>
+        <section
+          className="home-discovery-tools"
+          id="home-discovery"
+          aria-labelledby="home-search-title"
+        >
+          <div>
+            <span className="eyebrow">A WORLD OF INDIVIDUAL STYLE</span>
+            <h2 id="home-search-title">
+              Your taste.
+              <br />
+              <span>Your terms.</span>
+            </h2>
+          </div>
+          <div className="home-search-wrap">
+            <p>Know what you’re looking for? Make your move.</p>
+            <form
+              className="hub-search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                go(
+                  "/shop" +
+                    (search.trim()
+                      ? "?q=" + encodeURIComponent(search.trim())
+                      : ""),
+                );
+              }}
+            >
+              <Search size={21} aria-hidden="true" />
+              <input
+                aria-label="Search pieces, colours or sellers"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search pieces, colours or sellers"
+                type="search"
+              />
+              <button type="submit" aria-label="Search pieces">
+                <ArrowRight size={21} />
+              </button>
+            </form>
+          </div>
         </section>
         <section
           className="hub-section hub-categories"
           aria-labelledby="categories-title"
         >
           <div className="hub-section-heading">
-            <h2 id="categories-title">A good place to start.</h2>
+            <h2 id="categories-title">Follow your instinct.</h2>
             <button onClick={() => go("/shop")}>
               Shop everything
               <ArrowUpRight size={16} />
@@ -261,10 +270,12 @@ export function HomeHub() {
         <section className="hub-section" aria-labelledby="pieces-title">
           <div className="hub-section-heading">
             <div>
-              <span className="eyebrow">
-                INDIVIDUAL PIECES. YOUR PERSPECTIVE.
-              </span>
-              <h2 id="pieces-title">Shop the pieces.</h2>
+              <span className="eyebrow">THE PIECES THAT MAKE IT PERSONAL</span>
+              <h2 id="pieces-title">
+                Good pieces.
+                <br />
+                <em>Great possibilities.</em>
+              </h2>
             </div>
             <button onClick={() => go("/shop")}>
               View all pieces
@@ -283,11 +294,16 @@ export function HomeHub() {
             />
           )}
         </section>
+        <PhotoShoppingStory />
         <section className="hub-section" aria-labelledby="outfits-title">
           <div className="hub-section-heading">
             <div>
               <span className="eyebrow">GOOD LOOKS, WORTH A CLOSER LOOK</span>
-              <h2 id="outfits-title">The outfit edit.</h2>
+              <h2 id="outfits-title">
+                Good style
+                <br />
+                <em>is contagious.</em>
+              </h2>
             </div>
             <button onClick={() => go("/explore")}>
               Discover outfits
@@ -306,11 +322,12 @@ export function HomeHub() {
             />
           )}
         </section>
-        <section className="hub-bottom-note">
-          <span>SEE IT. FYND IT. WEAR IT.</span>
+        <section className="hub-bottom-note runway-signoff">
+          <span>INDEPENDENT SELLERS. INDIVIDUAL STYLE.</span>
           <p>
-            Independent sellers. Individual style. One place to bring it
-            together.
+            Your next
+            <br />
+            <em>“where’s that from?”</em>
           </p>
           <button onClick={() => go("/find")}>
             Start with a photo

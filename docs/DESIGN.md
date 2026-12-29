@@ -10,7 +10,11 @@ The water-like glass treatment uses translucent burgundy gradients, actual backd
 
 ## Shopper
 
-Burgundy surfaces, cream text, citron actions, generous spacing and simple typography keep the buyer site aligned with the seller site and the original brand artwork. The scrolling home opens with catalogue search and a prominent photo-search action. Real category shortcuts lead into individual pieces and an outfit edit. This replaces the former full-screen/split-screen lookbook on both mobile and desktop.
+The buyer home opens as a shoppable fashion cover: full-height photography, oversized brand typography, garment hotspots, a floating glass piece card and a manual three-look selector. A citron ribbon leads into catalogue search, photographic category panels, individual pieces, a larger photo-shopping feature and the outfit grid. The burgundy/citron palette and app dock remain shared with the seller studio.
+
+The featured photos, tags, names and prices come from the actual public look and product data. Selecting a hotspot changes the piece card; opening it uses the tagged-look route so creator attribution survives the purchase. Whole-look shopping remains separate, and every size requires confirmation. There is no pretend AI result or confidence score on the cover. The photo-search actions open the existing private-photo workflow.
+
+Mouse movement changes only the cover’s lighting, with no React updates per pointer frame. Look changes are manual. Reduced-motion users receive static lighting and no image-hover zoom. Short and narrow phones use a compact piece card, leaving the garment controls and primary photo-search action accessible above the dock.
 
 The three discovery modes have distinct destinations. **Home** is the starting point, **Shop** (`/shop`) is a product catalogue with category, keyword, size, price, availability and sort controls, and **Explore** is an outfit grid with For you and Following feeds. **Fynd** stays directly accessible in navigation and at the top of Home. A catalogue piece opens its own `/product/:id` page; photo markers and whole outfits keep their existing look routes. Both buying paths require an explicit size. Standalone products do not invent creator attribution.
 
@@ -40,7 +44,9 @@ Photography is subdued on the seller sign-in page; authenticated business screen
 - `apps/web/app/globals.css`: shared base layout and components.
 - `apps/web/app/palette.css`: the single brand palette imported by both websites.
 - `apps/web/app/buyer-theme.css`: buyer content, forms, purchase controls and photo-search surfaces.
-- `apps/web/app/liquid-glass.css`: the final layer on both portals, with water-like highlights, burgundy glass, citron icons and reduced-transparency presentation.
+- `apps/web/app/liquid-glass.css`: shared water-like highlights, burgundy glass, citron icons and reduced-transparency presentation.
+- `apps/web/app/runway.css`: the buyer’s final composition layer, with the fashion cover, photographic categories, photo-shopping story and responsive product cards.
+- `apps/web/components/fashion-cover.tsx`: real-data look switching, garment inspection, credited shopping links and the photo-shopping introduction.
 - `apps/web/app/shopper.css`: shopper composition and typography.
 - `apps/web/app/discovery.css`: scrolling home, catalogue, outfit cards and discovery navigation, loaded after the shared shopper styles.
 - `apps/web/app/app-menu.css`: shared icon, launcher, dock and sidebar structure, loaded after the portal styles.
@@ -58,4 +64,4 @@ Some shared token names predate this design. Use the shared variables for compon
 
 Review both portals at mobile and desktop widths, including native dialogs, stock editing, regional preferences and page focus after navigation. Existing browser journeys exercise the product behavior; axe checks supplement visual inspection. A manual assistive-technology audit remains part of the production work.
 
-Current captures use the `brand-` prefix under `docs/screenshots`, including buyer home/catalogue/photo search, both app menus and the seller workspace. Earlier `glass-` captures show the preceding palette. The earlier `hub-`, `catalogue-`, `dashboard-`, `quiet-` and `studio-` captures record prior arrangements or additional content screens.
+Current buyer captures use `runway-home-`, `runway-discovery-` and `runway-photo-story-` under `docs/screenshots`, each at mobile and desktop sizes. The `brand-` captures also record the shared palette, app menus and seller workspace. Earlier `glass-` captures show the preceding palette. The earlier `hub-`, `catalogue-`, `dashboard-`, `quiet-` and `studio-` captures record prior arrangements or additional content screens.
