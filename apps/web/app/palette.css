@@ -1,0 +1,16 @@
+/* Original outfynd logo colours, shared by both separate portals. */
+:root[data-theme="brand"] {
+  color-scheme: dark;
+  --brand-wine: #3d0a20;
+  --brand-citron: #e1ff53;
+  --cherry: #faf5ed;
+  --ivory: var(--brand-wine);
+  --paper: #4b142c;
+  --soft: #5a1d36;
+  --line: #8c566b;
+  --muted: #e5cbd2;
+  --citron: var(--brand-citron);
+  --red: #ffbbc7;
+  --accent: var(--brand-citron);
+  --on-accent: var(--brand-wine);
+}

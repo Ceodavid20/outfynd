@@ -1,9 +1,5 @@
-/* Quiet luxury: neutral surfaces, considered spacing and photography first. */
+/* Shopper composition: considered spacing, simple typography and photography. */
 .shopper-app {
-  --ivory: #f7f7f2;
-  --line: #dedfd7;
-  --muted: #666c62;
-  --citron: #e8eadf;
   background: var(--ivory);
 }
 .shopper-app .home-stage {

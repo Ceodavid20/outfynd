@@ -328,22 +328,22 @@
 .seller-mobile-dock {
   display: none;
 }
-[data-portal="seller"] .app-tile {
+[data-theme="brand"] .app-tile {
   color: var(--cherry);
 }
-[data-portal="seller"] .app-tile[aria-current="page"] {
-  background: #c5b8ff14;
-  border-color: #c5b8ff35;
+[data-theme="brand"] .app-tile[aria-current="page"] {
+  background: #e1ff5314;
+  border-color: #e1ff5359;
 }
-[data-portal="seller"] .app-dock {
-  background: linear-gradient(140deg, #5a657357, #282e3e94);
-  border-color: #e9f2ff47;
+[data-theme="brand"] .app-dock {
+  background: linear-gradient(140deg, #aa758957, #4b142c94);
+  border-color: #faf5ed47;
   box-shadow:
     0 6px 30px #0004,
     inset 0 1px 1px #ffffff4f,
     inset 0 -1px 1px #ffffff24;
 }
-[data-portal="seller"] .app-icon {
+[data-theme="brand"] .app-icon {
   color: #fff;
   border-color: #ffffff57;
   background:
@@ -358,37 +358,37 @@
     inset 0 -1px 1px #ffffff1a,
     0 5px 12px #0003;
 }
-[data-portal="seller"] .app-icon > svg {
+[data-theme="brand"] .app-icon > svg {
   filter: drop-shadow(0 1px 1px #0005);
 }
-[data-portal="seller"] .app-menu-trigger {
+[data-theme="brand"] .app-menu-trigger {
   border-color: #ffffff3b;
   background: linear-gradient(140deg, #ffffff1f, #ffffff05);
 }
-[data-portal="seller"] .app-dock .app-tile {
+[data-theme="brand"] .app-dock .app-tile {
   border: 0;
   background: transparent;
 }
-[data-portal="seller"] .app-dock [aria-current="page"] .app-icon {
+[data-theme="brand"] .app-dock [aria-current="page"] .app-icon {
   outline-color: var(--accent);
 }
-[data-portal="seller"] .modal:has(.app-launcher) {
-  --cherry: #f4f7ff;
-  --muted: #d0d9e7;
-  --line: #e1eaff30;
-  color: #f4f7ff;
-  border-color: #e9f2ff47;
-  background: linear-gradient(145deg, #303e55db, #171f31c9);
+[data-theme="brand"] .modal:has(.app-launcher) {
+  --cherry: #faf5ed;
+  --muted: #e5cbd2;
+  --line: #faf5ed30;
+  color: #faf5ed;
+  border-color: #faf5ed47;
+  background: linear-gradient(145deg, #682b45ed, #3d0a20e0);
   box-shadow:
     0 25px 95px #0006,
     inset 0 1px 1px #ffffff59,
     inset 0 -1px 1px #ffffff17;
 }
-[data-portal="seller"] .app-menu-search {
-  background: #f0f5ff12;
-  border-color: #e9f2ff3b;
+[data-theme="brand"] .app-menu-search {
+  background: #faf5ed12;
+  border-color: #faf5ed3b;
 }
-[data-portal="seller"] .app-menu-search input {
+[data-theme="brand"] .app-menu-search input {
   color: var(--cherry);
 }
 .seller-sidebar .seller-app-grid {
@@ -412,11 +412,11 @@
   color: #fff;
 }
 .seller-sidebar .seller-app-grid > .app-tile:hover {
-  background: #c5b8ff0c;
+  background: #e1ff5314;
 }
 .seller-sidebar .seller-app-grid > .app-tile[aria-current="page"] {
-  background: #c5b8ff14;
-  border-color: #c5b8ff35;
+  background: #e1ff5314;
+  border-color: #e1ff5359;
 }
 .seller-sidebar .seller-app-grid .app-name {
   font-size: 10px;
@@ -448,11 +448,11 @@
     inset: 12px auto 12px 12px;
     width: 224px;
     padding: 22px 15px 18px;
-    border: 1px solid #e9f2ff30;
+    border: 1px solid #faf5ed30;
     border-radius: 28px;
     background:
-      radial-gradient(ellipse at 0% 0%, #8e99c53b, transparent 55%),
-      linear-gradient(145deg, #273346b8, #18212eb3);
+      radial-gradient(ellipse at 0% 0%, #d18a9d3b, transparent 55%),
+      linear-gradient(145deg, #682b45b8, #3d0a20b3);
     backdrop-filter: blur(30px) saturate(160%);
     box-shadow:
       inset 0 1px 1px #ffffff36,
@@ -587,7 +587,7 @@
 @media (max-width: 680px) {
   .seller-sidebar {
     padding: 13px 18px;
-    background: #192333b8;
+    background: #4b142cb8;
     backdrop-filter: blur(26px) saturate(160%);
     border-bottom: 1px solid #e9f2ff26;
   }
@@ -666,10 +666,10 @@
     background: #edf2f8;
     backdrop-filter: none;
   }
-  [data-portal="seller"] .modal:has(.app-launcher),
-  [data-portal="seller"] .app-dock,
+  [data-theme="brand"] .modal:has(.app-launcher),
+  [data-theme="brand"] .app-dock,
   .seller-sidebar {
-    background: #202b3d;
+    background: #50152e;
     backdrop-filter: none;
   }
 }

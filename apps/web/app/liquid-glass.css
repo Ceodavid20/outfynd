@@ -1,0 +1,101 @@
+/* Clear, rounded highlights give the shared glass a water-like finish. */
+[data-theme="brand"] .app-icon {
+  color: var(--accent);
+  border-color: #faf5ed80;
+  background:
+    radial-gradient(ellipse at 20% 0%, #faf5ed57, transparent 48%),
+    linear-gradient(145deg, #faf5ed1f, #faf5ed05 48%, #faf5ed1f),
+    linear-gradient(155deg, #8a4866aa, #3d0a2066);
+  box-shadow:
+    inset 0 2px 2px #ffffff94,
+    inset 1px 0 1px #ffffff45,
+    inset 0 -2px 3px #f4d9c538,
+    0 6px 15px #0004;
+}
+[data-theme="brand"] .app-icon::before {
+  inset: 3px;
+  border-color: #faf5ed66;
+  background: linear-gradient(
+    145deg,
+    #ffffff5c,
+    transparent 34%,
+    transparent 72%,
+    #faf5ed33
+  );
+}
+[data-theme="brand"] .app-icon::after {
+  content: "";
+  position: absolute;
+  inset: 5px 8px auto;
+  height: 34%;
+  border-radius: 70% 70% 45% 45%;
+  background: linear-gradient(#ffffff3b, #ffffff00);
+  pointer-events: none;
+}
+[data-theme="brand"] .app-dock,
+[data-theme="brand"] .shopper-app .bottom-nav.app-dock {
+  background:
+    radial-gradient(ellipse at 15% 0%, #faf5ed29, transparent 60%),
+    linear-gradient(130deg, #b3768e70, #4b142cc9 60%, #9b60754d);
+  border-color: #faf5ed75;
+  box-shadow:
+    inset 0 2px 2px #ffffff70,
+    inset 1px 0 1px #ffffff29,
+    inset 0 -2px 2px #f4d9c52b,
+    0 8px 30px #0005;
+  backdrop-filter: blur(30px) saturate(180%);
+}
+[data-theme="brand"] .modal:has(.app-launcher) {
+  background:
+    radial-gradient(ellipse at 0% 0%, #d7a8ac2b, transparent 55%),
+    linear-gradient(145deg, #682b45eb, #3d0a20e0);
+  border-color: #faf5ed70;
+  border-radius: 32px;
+  box-shadow:
+    inset 0 2px 2px #ffffff6b,
+    inset 1px 0 1px #ffffff29,
+    inset 0 -2px 2px #f4d9c524,
+    0 25px 95px #0006;
+  backdrop-filter: blur(38px) saturate(180%);
+}
+[data-theme="brand"] .app-menu-trigger {
+  border-color: #faf5ed59;
+  background:
+    radial-gradient(ellipse at 15% 0%, #ffffff3b, transparent 60%),
+    linear-gradient(145deg, #ffffff14, #ffffff05);
+  box-shadow:
+    inset 0 1px 1px #ffffff66,
+    inset 0 -1px 1px #f4d9c529,
+    0 3px 12px #0002;
+}
+[data-theme="brand"] .app-tile[aria-current="page"] .app-icon {
+  color: var(--on-accent);
+  background:
+    radial-gradient(ellipse at 20% 0%, #ffffffe0, transparent 55%),
+    linear-gradient(145deg, #efffa1, #e1ff53 55%, #bad436);
+  border-color: #f1ffb0;
+}
+.seller-sidebar .seller-app-grid .app-icon > svg {
+  color: inherit;
+}
+[data-theme="brand"]
+  :is(.initial > img, .seller-brand img, .brand-button img, .hub-wordmark img) {
+  filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="brand"] .app-tile:active .app-icon {
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="brand"] .app-dock,
+  [data-theme="brand"] .shopper-app .bottom-nav.app-dock,
+  [data-theme="brand"] .modal:has(.app-launcher) {
+    background: #50152e;
+    backdrop-filter: none;
+  }
+  [data-theme="brand"] .app-icon {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+}

@@ -28,7 +28,7 @@
 }
 
 .brand img {
-  filter: brightness(0) invert(1);
+  filter: none;
   width: 150px;
   height: auto;
 }
@@ -505,11 +505,11 @@
   }
 }
 
-:global(html[data-portal="seller"]) .page {
-  --error-bg: #111216;
-  --error-fg: #eef0f5;
-  --error-accent: #bdb2ff;
+:global(html[data-theme="brand"]) .page {
+  --error-bg: #3d0a20;
+  --error-fg: #faf5ed;
+  --error-accent: #e1ff53;
 }
-:global(html[data-portal="seller"]) .numbers {
-  color: #66617f;
+:global(html[data-theme="brand"]) .numbers {
+  color: #b78295;
 }

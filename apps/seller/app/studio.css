@@ -1,23 +1,11 @@
-/* Graphite studio: shared outfynd typography with a focused business interface. */
-:root {
-  color-scheme: dark;
-  --cherry: #eef0f5;
-  --ivory: #111216;
-  --paper: #1a1c22;
-  --soft: #22242d;
-  --line: #30333d;
-  --muted: #b0b4c0;
-  --citron: #29263c;
-  --red: #ffb4c0;
-  --accent: #bdb2ff;
-}
+/* Brand-colour studio: shared outfynd typography and business layouts. */
 body {
   background: var(--ivory);
   color: var(--cherry);
 }
 .initial > img,
 .seller-brand img {
-  filter: brightness(0) invert(1);
+  filter: none;
 }
 .initial {
   background: var(--ivory);
@@ -64,7 +52,7 @@ body {
   padding: 42px clamp(30px, 5vw, 80px) 32px;
   border-right: 1px solid var(--line);
   min-height: 100dvh;
-  background: #14151c;
+  background: #431027;
 }
 .seller-story-photo {
   position: absolute;
@@ -84,9 +72,9 @@ body {
   z-index: -1;
   background: linear-gradient(
     180deg,
-    #11121618 5%,
-    #14151c6e 35%,
-    #111216e8 100%
+    #3d0a2018 5%,
+    #4310276e 35%,
+    #3d0a20e8 100%
   );
 }
 .seller-story-copy {
@@ -94,7 +82,7 @@ body {
   max-width: 500px;
 }
 .seller-story-copy > .eyebrow {
-  color: #d1caff;
+  color: #ecff93;
   font-size: 10px;
   font-weight: 400;
   letter-spacing: 0.13em;
@@ -107,14 +95,14 @@ body {
   margin: 25px 0;
 }
 .seller-story-copy em {
-  color: #c9bfff;
+  color: #e1ff53;
   font-style: normal;
 }
 .seller-story-copy > p {
   max-width: 38ch;
   font-size: 14px;
   line-height: 1.85;
-  color: #c3c5cf;
+  color: #e5cbd2;
 }
 .seller-story-points {
   display: flex;
@@ -181,7 +169,7 @@ body {
 }
 .seller-auth-links button {
   padding: 5px 0;
-  color: #c9bfff;
+  color: #e1ff53;
   font-weight: 400;
 }
 .seller-demo-accounts {
@@ -229,7 +217,7 @@ body {
   display: flex;
   flex-direction: column;
   padding: 30px 16px 20px;
-  background: #15161c;
+  background: #451027;
   border-right: 1px solid var(--line);
   overflow-y: auto;
 }
@@ -245,13 +233,13 @@ body {
   margin: 28px 0;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #1b1d24;
+  background: #51182f;
 }
 .seller-store-card > span {
   display: grid;
   place-items: center;
   padding: 9px;
-  background: #2a273c;
+  background: #66243f;
   color: var(--accent);
   border-radius: 6px;
 }
@@ -290,7 +278,7 @@ body {
   gap: 11px;
   padding: 11px 12px;
   min-height: 41px;
-  color: #b8bbc8;
+  color: #e5cbd2;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -306,13 +294,13 @@ body {
 }
 .seller-sidebar nav > button:hover,
 .seller-sidebar-bottom > button:hover {
-  background: #20222b;
-  color: #f1f0f8;
+  background: #5a1d36;
+  color: #faf5ed;
 }
 .seller-sidebar nav > button.active {
-  color: #e2dcff;
-  background: #292638;
-  border-color: #383348;
+  color: #f1ffb0;
+  background: #5b2935;
+  border-color: #a0aa49;
 }
 .seller-sidebar nav > button.active svg {
   color: var(--accent);
@@ -321,7 +309,7 @@ body {
   margin-left: auto;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #30313e;
+  background: #69334b;
   font-size: 10px;
 }
 .seller-sidebar-bottom {
@@ -354,7 +342,7 @@ body {
   justify-content: space-between;
   gap: 16px;
   border-bottom: 1px solid var(--line);
-  background: #14151b;
+  background: #451027;
 }
 .seller-topbar > div:first-child {
   min-width: 0;
@@ -372,7 +360,7 @@ body {
 }
 .studio-environment {
   padding: 6px 9px;
-  color: #c6c2d9;
+  color: #e8d3d8;
   border: 1px solid var(--line);
   border-radius: 5px;
   font-size: 10px;
@@ -525,8 +513,8 @@ body {
   border-color: var(--line);
 }
 .seller-content .variant-table-row.heading {
-  background: #21232c;
-  color: #bfc2cf;
+  background: #572039;
+  color: #e5cbd2;
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -546,7 +534,7 @@ body {
   flex-wrap: wrap;
 }
 .seller-content .task-shortcuts button {
-  color: #d9dce5;
+  color: #f5e3e8;
   border-color: var(--line);
   font-size: 13px;
   font-weight: 400;
@@ -604,7 +592,7 @@ body {
 .primary,
 .region-form .primary {
   background: var(--accent);
-  color: #171421;
+  color: #3d0a20;
   border-radius: 6px;
   min-height: 44px;
   font-size: 13px;
@@ -612,18 +600,18 @@ body {
 }
 .secondary,
 .chip {
-  background: #22242d;
-  color: #e7e9f0;
-  border: 1px solid #4d5260;
+  background: #5a1d36;
+  color: #f5e3e8;
+  border: 1px solid #9b687b;
   border-radius: 5px;
   font-size: 12px;
   min-height: 40px;
   font-weight: 400;
 }
 .chip[aria-pressed="true"] {
-  background: #38304f;
-  color: #eee6ff;
-  border-color: #8c80b4;
+  background: #64702b;
+  color: #f1ffb0;
+  border-color: #c9e34d;
 }
 .field {
   font-size: 12px;
@@ -631,14 +619,14 @@ body {
 input,
 select,
 textarea {
-  background: #16181e;
-  border-color: #626877;
-  color: #eef0f5;
+  background: #451027;
+  border-color: #b48798;
+  color: #faf5ed;
   border-radius: 5px;
 }
 input::placeholder,
 textarea::placeholder {
-  color: #a2a8b9;
+  color: #d9b9c4;
 }
 input[type="file"] {
   background: var(--soft);
@@ -650,11 +638,11 @@ input[type="radio"] {
 .modal {
   background: var(--paper);
   color: var(--cherry);
-  border: 1px solid #494b58;
+  border: 1px solid #9b687b;
   border-radius: 10px;
 }
 .modal::backdrop {
-  background: #06070bbd;
+  background: #25000fbd;
   backdrop-filter: blur(5px);
 }
 .demo-notice,
@@ -669,7 +657,7 @@ input[type="radio"] {
 .logistics-task,
 .provider-setup {
   color: var(--muted);
-  background: #20222a;
+  background: #51182f;
   border-color: var(--line);
 }
 .table-wrap,
@@ -687,8 +675,8 @@ input[type="radio"] {
   color: var(--cherry);
 }
 th {
-  background: #21232c;
-  color: #c3c6d2;
+  background: #572039;
+  color: #e5cbd2;
 }
 th,
 td {
@@ -698,9 +686,9 @@ td {
   color: var(--muted);
 }
 .status {
-  color: #d8d9e5;
-  background: #292b34;
-  border-color: #4c4e5b;
+  color: #f0dce3;
+  background: #632741;
+  border-color: #9b687b;
 }
 .change-alert,
 .form-error {
@@ -709,16 +697,16 @@ td {
   border-color: #75584c;
 }
 .toast {
-  color: #e5e6f0;
-  background: #282934;
-  border: 1px solid #555466;
+  color: #f5e3e8;
+  background: #642b45;
+  border: 1px solid #a17385;
   border-radius: 8px;
   font-size: 12px;
 }
 .busy-line,
 .skip-link {
   background: var(--accent);
-  color: #171421;
+  color: #3d0a20;
 }
 .connected-services {
   display: grid;
@@ -757,7 +745,7 @@ td {
 }
 .service-card a,
 .service-card > .between > svg {
-  color: #c9bfff;
+  color: #e1ff53;
 }
 .service-card a {
   display: inline-flex;
@@ -850,9 +838,9 @@ td {
   text-align: left;
   gap: 10px;
   min-width: 0;
-  background: #22242d;
+  background: #5a1d36;
   padding: 16px 13px;
-  border: 1px solid #373a45;
+  border: 1px solid #8b556a;
   border-radius: 6px;
   font-weight: 400;
 }
