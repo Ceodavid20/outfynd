@@ -11,13 +11,16 @@
   font-display: swap;
 }
 :root {
-  --cherry: #3d0a20;
-  --citron: #e1ff53;
-  --ivory: #faf5ea;
-  --muted: #7a6269;
-  --line: #e1d6ca;
-  --soft: #eee5db;
-  --red: #a52d4d;
+  color-scheme: light;
+  --cherry: #262b24;
+  --citron: #e8eadf;
+  --ivory: #f7f7f2;
+  --muted: #666c62;
+  --line: #dedfd7;
+  --soft: #eeefe7;
+  --red: #a2444b;
+  --paper: #fdfdf9;
+  --accent: #636d55;
   --nav-height: 66px;
 }
 * {
@@ -62,9 +65,9 @@ button:disabled {
 input,
 select,
 textarea {
-  border: 1px solid #cdbdb3;
-  background: #fffcf5;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 4px;
   padding: 12px;
   width: 100%;
   font-size: 16px;
@@ -92,7 +95,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #9375e2;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 button:hover {
@@ -289,20 +292,20 @@ summary {
   font-size: 10px;
 }
 .primary {
-  border-radius: 99px;
-  background: var(--citron);
-  color: var(--cherry);
-  min-height: 55px;
+  border-radius: 3px;
+  background: var(--cherry);
+  color: var(--ivory);
+  min-height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   width: 100%;
   padding: 13px 20px;
-  font-size: 19px;
-  letter-spacing: -0.035em;
+  font-size: 14px;
+  letter-spacing: -0.01em;
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: 400;
   border: 1px solid transparent;
 }
 .secondary {
@@ -311,8 +314,8 @@ summary {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px solid var(--cherry);
-  border-radius: 99px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
   padding: 10px 17px;
   line-height: 1.2;
   font-size: 14px;
@@ -469,8 +472,8 @@ summary {
 .initial {
   position: fixed;
   inset: 0;
-  background: var(--cherry);
-  color: var(--ivory);
+  background: var(--ivory);
+  color: var(--cherry);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -480,6 +483,7 @@ summary {
 }
 .initial > img {
   width: 210px;
+  filter: brightness(0);
 }
 .initial p {
   max-width: 420px;
@@ -491,8 +495,8 @@ summary {
 .loader {
   width: 24px;
   height: 24px;
-  border: 2px solid #ffffff40;
-  border-top-color: var(--citron);
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -531,7 +535,7 @@ summary {
   left: 0;
   top: 0;
   height: 3px;
-  background: var(--citron);
+  background: var(--accent);
   width: 100%;
   z-index: 110;
   animation: pulse 0.8s ease infinite alternate;

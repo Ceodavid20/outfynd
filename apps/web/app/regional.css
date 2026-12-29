@@ -26,13 +26,13 @@
 }
 .region-form .primary {
   margin-top: 20px;
-  background: #3d0a20;
-  color: #fff9ef;
+  background: var(--cherry);
+  color: var(--ivory);
   font-size: 15px;
   border-radius: 6px;
 }
 .region-price-note {
-  color: #6e5961;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.8;
   margin: 16px 0;
@@ -45,7 +45,7 @@
 .money-source {
   display: block;
   font-size: 11px;
-  color: #6e5961;
+  color: var(--muted);
   line-height: 1.6;
   margin-top: 5px;
 }
@@ -78,8 +78,8 @@
   color: #fff9ef;
 }
 .seller-login-region .country-button {
-  background: #3d0a20c9;
-  border: 1px solid #fff9ef60;
+  background: #17181fbb;
+  border: 1px solid #ffffff30;
 }
 .delivery-unavailable {
   padding: 15px;

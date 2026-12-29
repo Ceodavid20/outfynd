@@ -173,15 +173,17 @@ export default function SellerApplication() {
               <span>sellers</span>
             </div>
             <div className="seller-story-copy">
-              <span className="eyebrow">GOOD FINDS. GREAT BUSINESS.</span>
+              <span className="eyebrow">
+                THE INDEPENDENT SELLER’S WORKSPACE
+              </span>
               <h1>
-                Good style.
+                Everything
                 <br />
-                <em>Great business.</em>
+                <em>in good order.</em>
               </h1>
               <p>
-                Bring your pieces to the people looking for them. Manage your
-                stock, respond to requests and keep every order moving.
+                A considered workspace for your next chapter. Keep stock in
+                view, find relevant requests and move each order forward.
               </p>
               <div className="seller-story-points">
                 <span>
@@ -315,6 +317,7 @@ export default function SellerApplication() {
                 </h1>
               </div>
               <div className="seller-topbar-actions">
+                <span className="studio-environment">Demo workspace</span>
                 <CountryButton />
                 <button
                   className="seller-notifications"

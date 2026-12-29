@@ -11,6 +11,7 @@ function isShopperRoute(route?: string[]) {
   const segments = route || [];
   const singlePages = [
     "home",
+    "shop",
     "explore",
     "saved",
     "bag",
@@ -27,7 +28,7 @@ function isShopperRoute(route?: string[]) {
     segments.length === 0 ||
     (segments.length === 1 && singlePages.includes(segments[0])) ||
     (segments.length === 2 &&
-      ["look", "creators", "orders"].includes(segments[0]))
+      ["look", "creators", "orders", "product"].includes(segments[0]))
   );
 }
 

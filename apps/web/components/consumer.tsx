@@ -5,8 +5,6 @@ export { FindFit, Requests, PostLook } from "./requests";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Search,
-  Heart,
   Bookmark,
   Check,
   Plus,
@@ -22,13 +20,10 @@ import {
   ScanLine,
   FolderPlus,
   Repeat2,
-  ArrowLeft,
-  ArrowRight,
 } from "lucide-react";
 import {
   deliveryQuote,
   available,
-  type Look,
   type Product,
   type City,
   type DeliveryAddress,
@@ -37,7 +32,7 @@ import {
 import { useApp } from "./context";
 import SavedCollections from "./saved-collections";
 import { RepostEditor } from "./creator-profile";
-import { CountryButton, PriceNote } from "./market-provider";
+import { PriceNote } from "./market-provider";
 import { MoneyInput, LocationFields } from "./regional-inputs";
 import { useCheckoutQuote } from "./checkout-pricing";
 import { AddressEditor, AddressDetails } from "./delivery-addresses";
@@ -47,7 +42,6 @@ import {
 } from "../../../packages/domain/src/international";
 import {
   Header,
-  BagButton,
   IconButton,
   Primary,
   Empty,
@@ -58,328 +52,10 @@ import {
   Field,
 } from "./ui";
 const categories = ["All", "Streetwear", "Casual", "Tailored"];
-function Avatar({ look }: { look: Look }) {
-  return (
-    <span
-      className="avatar"
-      style={{
-        backgroundImage: `url(${look.image})`,
-        backgroundPosition: `${look.face[0] * 100}% 2%`,
-      }}
-    />
-  );
-}
 function socialAction(kind: "liked" | "saved" | "following", targetId: string) {
   return { action: "social" as const, kind, targetId };
 }
-export function HomeFeed() {
-  const { money } = useMarket();
-  const { data, go, send } = useApp();
-  const [following, setFollowing] = useState(false),
-    [current, setCurrent] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const looks = data.looks.filter(
-    (l) => !following || data.following.includes(l.postedById || l.creatorId),
-  );
-  const selected = looks[current] || looks[0];
-  useEffect(() => {
-    if (ref.current) {
-      const i = Number(sessionStorage.getItem("outfynd-feed-index") || 0);
-      ref.current.scrollTop = i * ref.current.clientHeight;
-    }
-  }, []);
-  return (
-    <>
-      <div className="home-stage">
-        <h1 className="visually-hidden">Discover shoppable looks</h1>
-        <div className="home-stream">
-          <header className="home-header">
-            <div className="home-search">
-              <IconButton label="Search looks" onClick={() => go("/explore")}>
-                <Search />
-              </IconButton>
-              <CountryButton compact />
-            </div>
-            <button
-              className="home-wordmark"
-              aria-label="outfynd home"
-              onClick={() =>
-                ref.current?.scrollTo({ top: 0, behavior: "smooth" })
-              }
-            >
-              <img src="/brand/wordmark.svg?v=2" alt="outfynd" />
-            </button>
-            <BagButton />
-          </header>
-          <div className="feed-area">
-            <div className="feed-tabs">
-              <button
-                aria-pressed={!following}
-                onClick={() => {
-                  setFollowing(false);
-                  setCurrent(0);
-                }}
-              >
-                For you
-              </button>
-              <button
-                aria-pressed={following}
-                onClick={() => {
-                  setFollowing(true);
-                  setCurrent(0);
-                }}
-              >
-                Following
-              </button>
-            </div>
-            <div
-              className="look-feed"
-              ref={ref}
-              onScroll={(e) => {
-                const el = e.currentTarget;
-                const i = Math.round(el.scrollTop / el.clientHeight);
-                setCurrent(i);
-                sessionStorage.setItem("outfynd-feed-index", String(i));
-              }}
-            >
-              {looks.length ? (
-                looks.map((look, index) => (
-                  <article
-                    className="look-slide"
-                    key={look.id}
-                    aria-label={`${look.creator}’s look`}
-                  >
-                    <div
-                      className="photo-blur"
-                      style={{ backgroundImage: `url(${look.image})` }}
-                    />
-                    <div className="photo-canvas">
-                      <img
-                        className="look-photo"
-                        src={look.image}
-                        alt={`${look.creator} wearing ${look.items
-                          .map(
-                            (i) =>
-                              data.products.find((p) => p.id === i.productId)
-                                ?.name,
-                          )
-                          .filter(Boolean)
-                          .join(", ")}`}
-                        loading={index === 0 ? "eager" : "lazy"}
-                      />
-                      {look.items.map((item) => {
-                        const p = data.products.find(
-                          (p) => p.id === item.productId,
-                        );
-                        return (
-                          p && (
-                            <button
-                              key={p.id}
-                              className="product-marker"
-                              style={{
-                                left: item.x * 100 + "%",
-                                top: item.y * 100 + "%",
-                              }}
-                              aria-label={"Shop " + p.name}
-                              onClick={() =>
-                                go(`/look/${look.id}?piece=${p.id}`)
-                              }
-                            >
-                              <span />
-                              <span className="marker-label">
-                                {p.name} · {money(p.price)}
-                              </span>
-                            </button>
-                          )
-                        );
-                      })}
-                    </div>
-                    <div className="look-shade" />
-                    <div className="feed-actions">
-                      <IconButton
-                        label="Like look"
-                        pressed={data.liked.includes(look.id)}
-                        className={
-                          data.liked.includes(look.id) ? "is-liked" : ""
-                        }
-                        onClick={() =>
-                          void send(socialAction("liked", look.id))
-                        }
-                      >
-                        <Heart />
-                      </IconButton>
-                      <IconButton
-                        label="Save look"
-                        pressed={data.saved.includes(look.id)}
-                        className={
-                          data.saved.includes(look.id) ? "is-saved" : ""
-                        }
-                        onClick={() =>
-                          void send(socialAction("saved", look.id))
-                        }
-                      >
-                        <Bookmark />
-                      </IconButton>
-                    </div>
-                    <div className="look-footer">
-                      <div className="creator-strip">
-                        <button
-                          className="creator-profile-link"
-                          aria-label={"View " + look.creator + "’s profile"}
-                          onClick={() => go("/creators/" + look.creatorId)}
-                        >
-                          <Avatar look={look} />
-                          <span>
-                            <b>{look.creator}</b>
-                            <span>
-                              {look.city} ·{" "}
-                              {look.originalId
-                                ? "Reposted by " + look.postedBy
-                                : look.style}
-                            </span>
-                          </span>
-                        </button>
-                        <button
-                          className="follow-button"
-                          aria-label={"Follow " + look.creator}
-                          aria-pressed={data.following.includes(look.creatorId)}
-                          onClick={() =>
-                            void send(socialAction("following", look.creatorId))
-                          }
-                        >
-                          {data.following.includes(look.creatorId)
-                            ? "Following"
-                            : "Follow"}
-                        </button>
-                      </div>
-                      <button
-                        className="primary fit-cta"
-                        onClick={() => go("/look/" + look.id)}
-                      >
-                        Get this fit <span>·</span> {money(look.total)}
-                      </button>
-                    </div>
-                  </article>
-                ))
-              ) : (
-                <Empty
-                  title="Find your people"
-                  detail="Follow a creator from For you to see their outfits here."
-                  action="Explore creators"
-                />
-              )}
-            </div>
-            {looks.length > 1 && (
-              <div className="feed-dots">
-                {looks.map((l, i) => (
-                  <button
-                    key={l.id}
-                    aria-label={"Show " + l.creator + "’s look"}
-                    aria-current={current === i ? "true" : undefined}
-                    onClick={() =>
-                      ref.current?.scrollTo({
-                        top: i * ref.current.clientHeight,
-                        behavior: "smooth",
-                      })
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-        {selected && (
-          <aside className="fit-sidebar" aria-label="Current look details">
-            <div className="eyebrow">
-              <span className="status-dot" />
-              STYLE, EVERYWHERE
-            </div>
-            <h2>
-              Good style.
-              <br />
-              <em>Great fynds.</em>
-            </h2>
-            <p className="muted">
-              Individual style. Looks you love. Discover the pieces that make a
-              look yours, from independent sellers.
-            </p>
-            <button className="editorial-fynd" onClick={() => go("/find")}>
-              <ScanLine size={20} />
-              Fynd a look from a photo
-              <ArrowUpRight size={20} />
-            </button>
-            <div className="fit-sidebar-look">
-              <span className="eyebrow">
-                ON {selected.creator.toUpperCase()}
-              </span>
-              <h3>{selected.title}</h3>
-              <div className="fit-mini-list">
-                {selected.items.map((i) => {
-                  const p = data.products.find((p) => p.id === i.productId);
-                  return (
-                    p && (
-                      <button
-                        key={p.id}
-                        onClick={() =>
-                          go("/look/" + selected.id + "?piece=" + p.id)
-                        }
-                      >
-                        <img src={p.image} alt="" />
-                        <span>
-                          {p.name}
-                          <small>{p.colour}</small>
-                        </span>
-                        <b>{money(p.price)}</b>
-                        <ArrowUpRight size={17} />
-                      </button>
-                    )
-                  );
-                })}
-              </div>
-            </div>
-            <div className="edit-pagination">
-              <span>
-                THE LOOKBOOK <b>{String(current + 1).padStart(2, "0")}</b> /{" "}
-                {String(looks.length).padStart(2, "0")}
-              </span>
-              <div>
-                <IconButton
-                  label="Previous look"
-                  disabled={current === 0}
-                  onClick={() =>
-                    ref.current?.scrollTo({
-                      top: (current - 1) * ref.current.clientHeight,
-                      behavior: "smooth",
-                    })
-                  }
-                >
-                  <ArrowLeft size={19} />
-                </IconButton>
-                <IconButton
-                  label="Next look"
-                  disabled={current >= looks.length - 1}
-                  onClick={() =>
-                    ref.current?.scrollTo({
-                      top: (current + 1) * ref.current.clientHeight,
-                      behavior: "smooth",
-                    })
-                  }
-                >
-                  <ArrowRight size={19} />
-                </IconButton>
-              </div>
-            </div>
-            <p className="small-note">
-              Curated looks. Independent sellers. Your point of view.
-              <br />
-              Local demo · fictional inventory and prices.
-            </p>
-          </aside>
-        )}
-      </div>
-    </>
-  );
-}
+export { HomeHub as HomeFeed } from "./discovery";
 export function Explore({
   query,
   saved = false,
@@ -393,6 +69,7 @@ export function Explore({
   const [filter, setFilter] = useState(false);
   const [organiseLookId, setOrganiseLookId] = useState<string | null>(null);
   const q = query.get("q") || "",
+    followingOnly = query.get("feed") === "following",
     cat = query.get("cat") || "All",
     size = query.get("size") || "",
     budget = query.get("budget") || "",
@@ -409,6 +86,7 @@ export function Explore({
       budget,
       stock: stock ? "yes" : "",
       collection: collectionId,
+      feed: followingOnly ? "following" : "",
       ...values,
     }))
       if (v && v !== "All") params.set(k, v);
@@ -441,6 +119,8 @@ export function Explore({
     .filter(
       (l) =>
         (!saved || data.saved.includes(l.id)) &&
+        (!followingOnly ||
+          data.following.includes(l.postedById || l.creatorId)) &&
         (!collectionId || !!collection?.lookIds.includes(l.id)) &&
         (cat === "All" || l.style === cat) &&
         q
@@ -483,6 +163,20 @@ export function Explore({
       {!saved && (
         <div className="explore-controls">
           <SearchBox value={q} onChange={(value) => update({ q: value })} />
+          <div className="discover-feed-tabs">
+            <button
+              aria-pressed={!followingOnly}
+              onClick={() => update({ feed: "" })}
+            >
+              For you
+            </button>
+            <button
+              aria-pressed={followingOnly}
+              onClick={() => update({ feed: "following" })}
+            >
+              Following
+            </button>
+          </div>
           <div className="category-row">
             {categories.map((c) => (
               <button
@@ -588,7 +282,9 @@ export function Explore({
                   : "Collection unavailable"
                 : saved
                   ? "Your next great fynd starts here"
-                  : "No looks just yet"
+                  : followingOnly
+                    ? "Your followed creators, all here"
+                    : "No looks just yet"
             }
             detail={
               collectionId
@@ -597,7 +293,9 @@ export function Explore({
                   : "This private collection is unavailable for this account."
                 : saved
                   ? "Tap the bookmark on any look to keep it here."
-                  : "Try a different style, size or budget."
+                  : followingOnly && !data.following.length
+                    ? "Follow a creator from For you or Home to see their looks here."
+                    : "Try a different style, size or budget."
             }
           />
         )}
@@ -651,16 +349,21 @@ type Selection = { included: boolean; productId: string; variantId: string };
 export function ShopLook({
   id,
   single,
+  productId,
 }: {
   id: string;
   single: string | null;
+  productId?: string;
 }) {
   const { money } = useMarket();
   const { data, go, send, notify } = useApp();
-  const look = data.looks.find((l) => l.id === id);
+  const look = productId ? undefined : data.looks.find((l) => l.id === id);
+  const product = productId
+    ? data.products.find((value) => value.id === productId)
+    : undefined;
   const [selections, setSelections] = useState<Selection[]>(
       () =>
-        look?.items.map((i) => ({
+        (product ? [{ productId: product.id }] : look?.items)?.map((i) => ({
           included: !single || single === i.productId,
           productId: i.productId,
           variantId: "",
@@ -674,13 +377,20 @@ export function ShopLook({
     setSelections((s) =>
       s.map((i, j) => (j === index ? { ...i, ...patch } : i)),
     );
-  if (!look)
+  if (!look && !product)
     return (
       <>
-        <Header title="Look unavailable" back />
+        <Header
+          title={productId ? "Piece unavailable" : "Look unavailable"}
+          back
+        />
         <Empty
-          title="This look has moved on"
-          detail="Explore more looks from independent creators."
+          title={
+            productId
+              ? "This piece is no longer available"
+              : "This look has moved on"
+          }
+          detail="Explore more pieces and looks from independent sellers."
         />
       </>
     );
@@ -714,65 +424,77 @@ export function ShopLook({
       items: selected.map((s) => ({
         variantId: s.variantId,
         quantity: 1,
-        lookId: look.id,
+        ...(look ? { lookId: look.id } : {}),
       })),
     });
     if (result) go("/bag");
   };
   return (
     <>
-      <Header title="Shop the look" back />
+      <Header title={product ? "The piece" : "Shop the look"} back />
       <div className="page-scroll shop-scroll">
         <button
           className="shop-reference"
-          aria-label="See full outfit"
+          aria-label={product ? "See product photo" : "See full outfit"}
           onClick={() => setFull(true)}
         >
-          <img src={look.image} alt={look.creator + "’s full look"} />
+          <img
+            src={product?.image || look!.image}
+            alt={product?.name || look!.creator + "’s full look"}
+          />
           <span>
             <ScanLine size={18} />
-            See the look
+            {product ? "View photo" : "See the look"}
           </span>
         </button>
-        <div className="look-attribution">
-          <button
-            className="text-button"
-            onClick={() => go("/creators/" + look.creatorId)}
-          >
-            Original by{" "}
-            {data.creators.find((profile) => profile.id === look.creatorId)
-              ?.name || look.creator}
-            <ArrowUpRight size={13} />
-          </button>
-          {look.originalId && (
+        {look && (
+          <div className="look-attribution">
             <button
               className="text-button"
-              onClick={() => go("/creators/" + look.postedById)}
+              onClick={() => go("/creators/" + look.creatorId)}
             >
-              Reposted by {look.postedBy}
+              Original by{" "}
+              {data.creators.find((profile) => profile.id === look.creatorId)
+                ?.name || look.creator}
+              <ArrowUpRight size={13} />
             </button>
-          )}
-          {look.creatorId !== data.user?.id && (
-            <button className="text-button" onClick={() => setRepost(true)}>
-              <Repeat2 size={14} />
-              Repost this look
-            </button>
-          )}
-        </div>
-        {look.repostCaption && (
+            {look.originalId && (
+              <button
+                className="text-button"
+                onClick={() => go("/creators/" + look.postedById)}
+              >
+                Reposted by {look.postedBy}
+              </button>
+            )}
+            {look.creatorId !== data.user?.id && (
+              <button className="text-button" onClick={() => setRepost(true)}>
+                <Repeat2 size={14} />
+                Repost this look
+              </button>
+            )}
+          </div>
+        )}
+        {look?.repostCaption && (
           <p className="look-repost-caption">{look.repostCaption}</p>
         )}
         <div className="shop-intro">
-          <span>Make the look your own.</span>
-          <button
-            onClick={() =>
-              setSelections((s) =>
-                s.map((i) => ({ ...i, included: !s.every((x) => x.included) })),
-              )
-            }
-          >
-            {selections.every((s) => s.included) ? "Clear all" : "Select all"}
-          </button>
+          <span>
+            {product ? "Choose your exact size." : "Make the look your own."}
+          </span>
+          {!product && (
+            <button
+              onClick={() =>
+                setSelections((s) =>
+                  s.map((i) => ({
+                    ...i,
+                    included: !s.every((x) => x.included),
+                  })),
+                )
+              }
+            >
+              {selections.every((s) => s.included) ? "Clear all" : "Select all"}
+            </button>
+          )}
         </div>
         <div className="shop-pieces">
           {selections.map((s, i) => {
@@ -893,24 +615,35 @@ export function ShopLook({
           Add to bag
         </Primary>
       </section>
-      {repost && <RepostEditor look={look} onClose={() => setRepost(false)} />}
+      {repost && look && (
+        <RepostEditor look={look} onClose={() => setRepost(false)} />
+      )}
       {full && (
-        <Modal title={look.creator + "’s look"} onClose={() => setFull(false)}>
-          <img className="full-look" src={look.image} alt={look.title} />
-          <button
-            className="text-button"
-            onClick={() =>
-              void send({
-                action: "ticket",
-                type: "Report look",
-                targetId: look.id,
-                reason: "Please review this look for policy compliance.",
-              })
-            }
-          >
-            <Flag size={16} />
-            Report this look
-          </button>
+        <Modal
+          title={product?.name || look!.creator + "’s look"}
+          onClose={() => setFull(false)}
+        >
+          <img
+            className="full-look"
+            src={product?.image || look!.image}
+            alt={product?.name || look!.title}
+          />
+          {look && (
+            <button
+              className="text-button"
+              onClick={() =>
+                void send({
+                  action: "ticket",
+                  type: "Report look",
+                  targetId: look.id,
+                  reason: "Please review this look for policy compliance.",
+                })
+              }
+            >
+              <Flag size={16} />
+              Report this look
+            </button>
+          )}
         </Modal>
       )}
       {alternatives !== null && (

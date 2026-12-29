@@ -1,31 +1,41 @@
-/* The shopper's editorial layer is kept separate from the seller workspace. */
+/* Quiet luxury: neutral surfaces, considered spacing and photography first. */
 .shopper-app {
-  --ivory: #f8f4ed;
-  --line: #e4d9d2;
-  --muted: #6e5961;
-  --citron: #f5eddf;
+  --ivory: #f7f7f2;
+  --line: #dedfd7;
+  --muted: #666c62;
+  --citron: #e8eadf;
   background: var(--ivory);
+}
+.shopper-app .home-stage {
+  background: var(--ivory);
+}
+.shopper-app .look-feed > .empty {
+  padding-top: 96px;
+}
+.shopper-app .empty h2 {
+  font-weight: 400;
 }
 .shopper-app .primary {
   background: var(--cherry);
-  color: #fff9f1;
-  font-size: 15px;
+  color: #fdfdf9;
+  font-size: 14px;
+  font-weight: 400;
   letter-spacing: -0.02em;
   min-height: 52px;
-  border-radius: 7px;
+  border-radius: 3px;
 }
 .shopper-app .secondary {
-  border-radius: 7px;
+  border-radius: 3px;
 }
 .shopper-app .surface {
-  border-radius: 8px;
-  background: #fffcf7;
+  border-radius: 2px;
+  background: #fdfdf9;
 }
 .shopper-app .eyebrow {
   letter-spacing: 0.14em;
 }
 .shopper-app .chip {
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .shopper-app .page-header {
   background: var(--ivory);
@@ -40,8 +50,7 @@
   border-bottom: 1px solid var(--line);
 }
 .shopper-app :is(.brand-button, .home-wordmark) img {
-  filter: brightness(0) saturate(100%) invert(7%) sepia(38%) saturate(2446%)
-    hue-rotate(301deg) brightness(94%) contrast(100%);
+  filter: brightness(0);
 }
 .shopper-app .bottom-nav {
   background: var(--ivory);
@@ -64,52 +73,129 @@
   color: white;
 }
 .shopper-app .feed-tabs {
-  inset: 12px auto auto 50%;
-  transform: translateX(-50%);
+  inset: 16px auto auto 18px;
+  transform: none;
   width: max-content;
-  gap: 5px;
-  padding: 4px;
-  background: #30192370;
-  backdrop-filter: blur(16px);
-  border: 1px solid #ffffff30;
-  border-radius: 40px;
+  gap: 0;
+  padding: 3px;
+  color: var(--cherry);
+  background: #f7f7f2f2;
+  border: 1px solid #ffffff70;
+  border-radius: 3px;
 }
 .shopper-app .feed-tabs button {
   padding: 8px 17px;
-  min-height: 36px;
-  font-size: 12px;
+  min-height: 38px;
+  font-size: 11px;
   font-weight: 400;
   border: 0;
-  border-radius: 30px;
+  border-radius: 1px;
+  text-shadow: none;
   white-space: nowrap;
 }
 .shopper-app .feed-tabs [aria-pressed="true"] {
-  color: var(--cherry);
-  background: #fff9ef;
+  color: #fdfdf9;
+  background: var(--cherry);
   text-shadow: none;
 }
 .shopper-app .product-marker > span:first-child {
-  border-color: #fff9ef;
-  background: #fff9ef30;
+  border-color: #fdfdf9;
+  background: #fdfdf930;
   box-shadow:
     0 0 0 5px #ffffff20,
     0 2px 8px #210b1a45;
 }
 .shopper-app .product-marker:hover > span:first-child {
-  background: #fff9ef;
+  background: #fdfdf9;
 }
 .shopper-app .fit-cta {
-  background: #fff9ef;
-  color: var(--cherry);
-  border-radius: 6px;
-  font-size: 18px;
+  background: var(--cherry);
+  color: #fdfdf9;
+  border-radius: 3px;
+  font-size: 14px;
+  min-height: 48px;
 }
 .shopper-app .look-shade {
-  background: linear-gradient(transparent 55%, #230f1d40 72%, #230f1deb 100%);
+  display: none;
 }
-.shopper-app .is-saved svg {
-  fill: #fff9ef;
-  stroke: #fff9ef;
+.shopper-app .look-slide {
+  background: #e5e6df;
+}
+.shopper-app .photo-blur {
+  display: none;
+}
+.shopper-app .photo-canvas {
+  width: min(100cqw, calc((100cqh - 142px) * 0.666667));
+}
+.shopper-app .look-footer {
+  inset: auto 0 0;
+  padding: 14px 17px;
+  background: var(--ivory);
+  color: var(--cherry);
+  border-top: 1px solid var(--line);
+}
+.shopper-app .creator-profile-link {
+  color: var(--cherry);
+}
+.shopper-app .creator-strip b {
+  text-shadow: none;
+  font-size: 12px;
+  font-weight: 400;
+}
+.shopper-app .follow-button {
+  color: var(--cherry);
+  border-color: var(--line);
+  font-weight: 400;
+  font-size: 11px;
+  border-radius: 3px;
+  background: transparent;
+}
+.shopper-app .feed-actions .icon-button {
+  background: #fdfdf9ed;
+  color: var(--cherry);
+  width: 40px;
+  height: 40px;
+}
+.shopper-app .feed-actions {
+  bottom: 155px;
+}
+.shopper-app .feed-actions svg {
+  width: 23px;
+  height: 23px;
+  filter: none;
+  stroke-width: 1.5;
+}
+.shopper-app .feed-actions .is-saved svg {
+  fill: var(--cherry);
+  stroke: var(--cherry);
+}
+.shopper-app .feed-actions .is-liked svg {
+  fill: var(--red);
+  stroke: var(--red);
+}
+.home-fynd-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 43px;
+  padding: 7px 14px;
+  background: var(--soft);
+  color: var(--cherry);
+  font-size: 11px;
+  font-weight: 400;
+}
+.explore-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  padding: 12px 0;
+  margin-top: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 400;
 }
 .collection-intro {
   margin: -6px 20px 20px;
@@ -119,9 +205,9 @@
   flex-shrink: 0;
 }
 .shopper-app .search-box {
-  background: #fffcf7;
+  background: #fdfdf9;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 3px;
   height: 50px;
 }
 .shopper-app .category-row {
@@ -147,7 +233,7 @@
 .shopper-app .look-tile {
   height: auto;
   aspect-ratio: auto;
-  border-radius: 4px;
+  border-radius: 2px;
   background: transparent;
   overflow: visible;
 }
@@ -168,7 +254,7 @@
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 .shopper-app .tile-caption {
   position: static;
@@ -204,7 +290,7 @@
   font-size: 11px;
 }
 .shopper-app .look-tile > .icon-button {
-  background: #fff9efed;
+  background: #fdfdf9ed;
   color: var(--cherry);
   width: 40px;
   height: 40px;
@@ -229,9 +315,10 @@
   margin-block: 19px;
 }
 .shopper-app :is(.find-intro h2, .fit-sidebar h2) em {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: inherit;
+  font-style: normal;
   font-weight: 400;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.055em;
 }
 .shopper-app .find-intro p {
   max-width: 46ch;
@@ -249,14 +336,14 @@
   margin-block: 24px 30px;
 }
 .upload-invitation {
-  border: 1px dashed #bc9ca7;
-  background: #f0e6e3;
+  border: 1px dashed #bfc6b5;
+  background: #eeefe7;
   padding: 34px 22px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: 8px;
+  border-radius: 2px;
 }
 .upload-invitation > svg {
   margin-bottom: 18px;
@@ -296,7 +383,7 @@
   width: 130px;
   height: 180px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 .upload-sample > div {
   min-width: 0;
@@ -316,9 +403,9 @@
   font-size: 11px;
 }
 .shopper-app .ai-photo-assistant {
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 22px;
-  background: #fffcf7;
+  background: #fdfdf9;
 }
 .shopper-app .ai-photo-assistant > .between h3 {
   font-size: 23px;
@@ -328,10 +415,10 @@
   line-height: 1.7;
 }
 .shopper-app .ai-piece-list > button {
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .shopper-app .ai-product-card {
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .shopper-app .field {
   font-size: 13px;
@@ -341,15 +428,110 @@
   line-height: 1.6;
 }
 .shopper-app .size-options button {
-  border-radius: 5px;
+  border-radius: 2px;
   min-height: 42px;
 }
 .shopper-app .purchase-footer {
-  background: #fffcf7;
+  background: #fdfdf9;
   border-top: 1px solid var(--line);
 }
 .shopper-app .shop-piece {
-  border-radius: 8px;
+  border-radius: 2px;
+}
+.shopper-app
+  :is(
+    .demo-notice,
+    .demo-panel,
+    .checkout-quote,
+    .earnings-card,
+    .activity-card,
+    .address-empty
+  ) {
+  background: var(--soft);
+  border-color: var(--line);
+  border-radius: 3px;
+}
+.shopper-app
+  :is(
+    .address-card,
+    .order-card,
+    .order-destination,
+    .checkout-address,
+    .photo-fit-review,
+    .ai-product-card,
+    .ai-search-result,
+    .request-card
+  ) {
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: 3px;
+  box-shadow: none;
+}
+.shopper-app
+  :is(.address-intro h2, .profile-card h2, .shop-intro h2, .piece-heading h2) {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.shopper-app .size-options button {
+  font-weight: 400;
+}
+.shopper-app .privacy-note {
+  color: var(--muted);
+}
+.shopper-app .delivery-unavailable {
+  background: #f1eee4;
+  border-color: #dbd5c2;
+}
+.shopper-app .look-slide .follow-button[aria-pressed="true"] {
+  background: var(--cherry);
+  color: var(--paper);
+}
+.shopper-app .feed-dots button {
+  background: transparent;
+  box-shadow: none;
+}
+.shopper-app .feed-dots button::after {
+  background: #7b8173;
+  box-shadow: 0 0 0 1px #f7f7f2;
+}
+.shopper-app .feed-dots [aria-current="true"]::after {
+  background: var(--cherry);
+}
+.shopper-app .editorial-fynd {
+  font-weight: 400;
+}
+.shopper-app :is(.ai-fit-review, .ai-piece-list .ai-garment) {
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: 3px;
+}
+.shopper-app .ai-piece-list .ai-garment.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.shopper-app .ai-photo-region.active {
+  border-color: #fdfdf9;
+  box-shadow: 0 0 0 1px var(--cherry);
+  background: #636d5517;
+}
+.shopper-app :is(.ai-photo-region.active > span, .region-box > span) {
+  background: var(--cherry);
+  color: var(--paper);
+}
+.shopper-app .region-box {
+  border-color: #fdfdf9;
+  box-shadow: 0 0 0 1px var(--cherry);
+  background: #636d5517;
+}
+.shopper-app .ai-fit-jump {
+  color: var(--cherry);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.shopper-app .ai-photo-working {
+  background: #262b24bd;
+  color: #fdfdf9;
 }
 @media (min-width: 900px) {
   .shopper-app.app {
@@ -393,8 +575,7 @@
     gap: 7px;
   }
   .shopper-app .desktop-rail nav button > svg {
-    width: 17px;
-    height: 17px;
+    display: none;
   }
   .shopper-app .desktop-rail nav button.active {
     color: var(--cherry);
@@ -431,7 +612,7 @@
   }
   .shopper-app .rail-account > span {
     background: var(--cherry);
-    color: #fff9ef;
+    color: #fdfdf9;
     width: 36px;
     height: 36px;
     border: 0;
@@ -454,25 +635,27 @@
     background: var(--ivory);
   }
   .shopper-app .home-stream {
-    order: 2;
+    order: 1;
     flex: 1 1 52%;
     max-width: 690px;
-    border-radius: 5px;
+    border-radius: 2px;
     box-shadow: none;
-    background: #38232d;
+    background: #e5e6df;
   }
   .shopper-app .home-header {
     display: none;
   }
+  .home-fynd-link {
+    display: none;
+  }
   .shopper-app .photo-canvas {
-    width: min(100cqw, calc((100cqh - 128px) * 0.666667));
+    width: min(100cqw, calc((100cqh - 142px) * 0.666667));
   }
   .shopper-app .photo-blur {
-    filter: blur(28px);
-    opacity: 0.45;
+    display: none;
   }
   .shopper-app .fit-sidebar {
-    order: 1;
+    order: 2;
     display: flex;
     flex: 1 1 42%;
     max-width: 550px;
@@ -488,10 +671,10 @@
     background: var(--cherry);
   }
   .shopper-app .fit-sidebar h2 {
-    font-size: clamp(62px, 6.2vw, 94px);
+    font-size: clamp(58px, 5.8vw, 84px);
     font-weight: 400;
-    line-height: 0.99;
-    letter-spacing: -0.075em;
+    line-height: 1.04;
+    letter-spacing: -0.06em;
     margin: 28px 0 21px;
   }
   .shopper-app .fit-sidebar > .muted {
@@ -507,10 +690,10 @@
     min-height: 52px;
     width: fit-content;
     background: var(--cherry);
-    color: #fff9ef;
+    color: #fdfdf9;
     padding: 12px 20px;
     font-size: 13px;
-    border-radius: 5px;
+    border-radius: 2px;
   }
   .editorial-fynd > svg:last-child {
     margin-left: 17px;
@@ -707,8 +890,8 @@
     width: 100%;
     max-width: none;
     aspect-ratio: auto;
-    background: #e9dfd7;
-    border-radius: 6px;
+    background: #eeefe7;
+    border-radius: 3px;
   }
   .shopper-app .shop-reference img {
     object-fit: contain;

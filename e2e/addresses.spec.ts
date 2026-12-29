@@ -315,4 +315,5 @@ test("checkout saves an address, rejects stale details and keeps the accepted de
   expect(
     result.addresses.some((a: { id: string }) => a.id === updated.id),
   ).toBe(false);
+  await command(page, { action: "cancelOrder", orderId: result.orders[0].id });
 });

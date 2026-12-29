@@ -13,10 +13,11 @@ import {
   WifiOff,
   RotateCw,
   X,
+  ShoppingBag,
 } from "lucide-react";
 import type { Bootstrap, Command, CommandResult } from "@outfynd/domain";
 import { AppContext } from "./context";
-import { Modal, Primary, Field } from "./ui";
+import { Modal, Primary, Field, BagButton } from "./ui";
 import {
   HomeFeed,
   Explore,
@@ -34,6 +35,7 @@ import CreatorPage from "./creator-profile";
 import { LocationFields } from "./regional-inputs";
 import { CountryButton } from "./market-provider";
 import AddressBook from "./delivery-addresses";
+import { Catalogue } from "./discovery";
 export default function Application() {
   const router = useRouter(),
     path = usePathname(),
@@ -158,15 +160,18 @@ export default function Application() {
     );
   const nav = [
     { path: "/", label: "Home", icon: Home },
-    { path: "/explore", label: "Explore", icon: Compass },
+    { path: "/shop", label: "Shop", icon: ShoppingBag },
     { path: "/find", label: "Fynd", icon: Camera },
+    { path: "/explore", label: "Explore", icon: Compass },
     { path: "/saved", label: "Saved", icon: Bookmark },
     { path: "/profile", label: "Profile", icon: UserRound },
   ];
   const active = (url: string) =>
     url === "/"
       ? path === "/"
-      : path.startsWith(url) || (url === "/profile" && path === "/addresses");
+      : path.startsWith(url) ||
+        (url === "/shop" && path.startsWith("/product/")) ||
+        (url === "/profile" && path === "/addresses");
   const parts = path.split("/").filter(Boolean);
   const page = parts[0] || "home";
   const back = () => {
@@ -216,6 +221,7 @@ export default function Application() {
           </nav>
           <div className="rail-extra">
             <CountryButton />
+            {page === "home" && <BagButton />}
             <button onClick={() => go("/activity")}>
               <Bell />
               Activity
@@ -258,6 +264,8 @@ export default function Application() {
           )}
           {page === "home" ? (
             <HomeFeed />
+          ) : page === "shop" ? (
+            <Catalogue query={query} />
           ) : page === "explore" ? (
             <Explore query={query} />
           ) : page === "saved" ? (
@@ -267,6 +275,13 @@ export default function Application() {
               key={path + "?" + query.toString()}
               id={parts[1]}
               single={query.get("piece")}
+            />
+          ) : page === "product" ? (
+            <ShopLook
+              key={parts[1]}
+              id=""
+              single={parts[1]}
+              productId={parts[1]}
             />
           ) : page === "bag" || page === "review" ? (
             <Bag key={data.user?.id || "guest"} review={page === "review"} />
@@ -296,6 +311,7 @@ export default function Application() {
         </main>
         {[
           "home",
+          "shop",
           "explore",
           "saved",
           "profile",
@@ -306,17 +322,19 @@ export default function Application() {
           "find",
         ].includes(page) && (
           <nav className="bottom-nav" aria-label="Main navigation">
-            {nav.map((n) => (
-              <button
-                key={n.path}
-                aria-label={n.label}
-                aria-current={active(n.path) ? "page" : undefined}
-                onClick={() => go(n.path)}
-              >
-                <n.icon />
-                <span>{n.label}</span>
-              </button>
-            ))}
+            {nav
+              .filter((item) => item.path !== "/saved")
+              .map((n) => (
+                <button
+                  key={n.path}
+                  aria-label={n.label}
+                  aria-current={active(n.path) ? "page" : undefined}
+                  onClick={() => go(n.path)}
+                >
+                  <n.icon />
+                  <span>{n.label}</span>
+                </button>
+              ))}
           </nav>
         )}
       </div>

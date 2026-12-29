@@ -2,16 +2,15 @@
 import { MoneyInput, LocationFields } from "./regional-inputs";
 import { useMarket } from "./market-context";
 import { useState } from "react";
+import SellerOverview from "./seller-overview";
 import {
   ArrowUpRight,
   Check,
-  ChevronRight,
   Package,
   Plus,
   RefreshCw,
   ScanLine,
   ShieldCheck,
-  Search,
 } from "lucide-react";
 import {
   type Product,
@@ -160,76 +159,13 @@ export function VendorWorkspace({
           </div>
         )}
         {tab === "Overview" && (
-          <>
-            <div className="metric-grid">
-              <Metric
-                label="Available variants"
-                value={String(
-                  products.reduce(
-                    (n, p) =>
-                      n + p.variants.filter((v) => v.stock > v.reserved).length,
-                    0,
-                  ),
-                )}
-              />
-              <Metric
-                label="Open item tasks"
-                value={String(
-                  lines.filter((l) => ["paid", "ready"].includes(l.status))
-                    .length,
-                )}
-              />
-              <Metric
-                label="Pending vendor earnings"
-                value={money(
-                  lines
-                    .filter((l) => !l.settledAt && l.status !== "refunded")
-                    .reduce((n, l) => n + l.vendorPayable, 0),
-                )}
-              />
-              <Metric
-                label="Eligible for payout"
-                value={money(
-                  data.payouts
-                    .filter((p) => p.status === "eligible")
-                    .reduce((n, p) => n + p.amount, 0),
-                )}
-              />
-            </div>
-            <section className="surface">
-              <h3>Your trust level: {vendor.tier}</h3>
-              <p>
-                {vendor.completed} synthetic successful deliveries in the seed
-                profile. Trust progression requires delivery, reliability and
-                dispute review. A paid plan cannot buy a badge.
-              </p>
-              <p className="small-note">
-                New: 3 open orders / {money(10000000)} · Established: 15 /{" "}
-                {money(50000000)} · Trusted: 50 / {money(200000000)} · Elite:
-                individual review. Caps are enforced atomically at checkout.
-              </p>
-            </section>
-            <section className="surface">
-              <h3>Today’s next steps</h3>
-              <div className="task-shortcuts">
-                <button onClick={() => setTab("Fulfilment")}>
-                  <Package />
-                  Prepare paid pieces
-                  <ChevronRight size={17} />
-                </button>
-                <button onClick={() => setTab("Requests")}>
-                  <Search />
-                  Review relevant fit requests
-                  <ChevronRight size={17} />
-                </button>
-                <button onClick={() => setNewProduct(true)}>
-                  <Plus />
-                  List a size variant
-                  <ChevronRight size={17} />
-                </button>
-              </div>
-            </section>
-          </>
+          <SellerOverview
+            vendor={vendor}
+            products={products}
+            lines={lines}
+            open={setTab}
+            create={() => setNewProduct(true)}
+          />
         )}
         {tab === "Inventory" && (
           <>

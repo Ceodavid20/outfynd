@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next";
 import PageAccess from "../../web/components/page-access";
 import MarketProvider from "../../web/components/market-provider";
 import "../../web/app/globals.css";
-import "./seller.css";
-import "./editorial.css";
 import "../../web/app/regional.css";
+import "./studio.css";
 export const metadata: Metadata = {
   title: "outfynd sellers — Your business, in good company.",
   description:
@@ -15,11 +14,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#3D0A20",
+  themeColor: "#111216",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-portal="seller">
       <body>
         <MarketProvider>
           <PageAccess />

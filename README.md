@@ -28,6 +28,8 @@ Use the globe control on Home, Profile or the desktop navigation to change count
 
 Use **Profile → Delivery addresses** to save up to 10 private addresses and choose a default. Checkout fills the selected address and can save a new one without leaving review. Address country stays separate from display currency, and region/postal-code fields are optional. Edits and removals do not change destinations on existing orders. These are field checks; a carrier has not verified the address.
 
+The shopper site uses quiet luxury: neutral surfaces, generous space and fashion photography. Home starts with catalogue search and **Fynd with a photo**, followed by category shortcuts, individual pieces and the outfit edit. **Shop** is a separate searchable, sortable catalogue with size, budget and stock filters; each piece opens its own product page. **Explore** has For you and Following outfit feeds. The separate graphite seller studio leads with a daily work queue, preparation tasks and inventory/request shortcuts. Both retain outfynd's identity. See [design notes](docs/DESIGN.md) for the palette, style files and screenshots.
+
 Legacy catalogue locations below remain synthetic fixtures. Current payment and shipping adapters retain their configured country coverage; selecting a region does not enable unsupported international fulfilment. See [INTERNATIONAL.md](docs/INTERNATIONAL.md).
 
 ## Separate seller website
@@ -73,7 +75,7 @@ Use **Profile → Switch demo account** on the shopper website for buyers and cr
 
 ## Try the complete journey
 
-1. Tap the jeans ring on Kola’s look. Only the jeans are selected at **₦30,000**. Choose **W34 / L32** and add them to the bag.
+1. Scroll Home to **The outfit edit** and tap the jeans ring on Kola’s look. Only the jeans are selected at **₦30,000**. Choose **W34 / L32** and add them to the bag. You can also find individual pieces directly through **Shop**.
 2. Open the whole look. Confirm jacket **L**, tee **M**, jeans **W34 / L32**, sneakers **EU 42**. It totals **₦118,000**. Removing sneakers gives **₦80,000**. Consolidated delivery to Lagos adds **₦6,500**, producing **₦124,500**. EU 45 is also available.
 3. Place the order and use the local payment simulator. Test failure, delayed confirmation, retry or replay. Payment is confirmed on the server before seller tasks appear.
 4. Switch to each seller, open **Fulfilment**, confirm the exact variant and save the labelled synthetic evidence, or upload actual demo evidence. Each seller sees only their lines and own earnings.

@@ -42,6 +42,8 @@ for (const width of [390, 1440]) {
     for (const [path, selector] of [
       ["/", ".fit-cta"],
       ["/explore", ".look-tile"],
+      ["/shop", ".catalogue-card"],
+      ["/product/piece-1-1", ".shop-piece"],
       ["/find", ".upload-invitation"],
       ["/look/look-1", ".shop-piece"],
       ["/profile", ".profile-scroll"],
@@ -49,6 +51,16 @@ for (const width of [390, 1440]) {
       await page.goto(shopper + path);
       await expect(page.locator(selector).first()).toBeVisible();
       await audit(page);
+      if (path === "/shop") {
+        await page
+          .getByRole("button", { name: "Filters", exact: true })
+          .click();
+        await expect(
+          page.getByRole("dialog", { name: "Find your pieces" }),
+        ).toBeVisible();
+        await audit(page);
+        await page.keyboard.press("Escape");
+      }
     }
   });
 }
@@ -149,6 +161,11 @@ test("seller account access and inventory support keyboard navigation and access
       );
     }
     await audit(page);
+    await page.goto(seller + "/");
+    await expect(page.locator(".dashboard-grid")).toBeVisible();
+    await audit(page);
+    await page.goto(seller + "/inventory");
+    await expect(page.locator(".inventory-product").first()).toBeVisible();
   }
   const listing = page.getByRole("button", {
     name: "List product",

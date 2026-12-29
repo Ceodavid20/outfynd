@@ -34,7 +34,7 @@ async function login(page: Page, userId = "david") {
   ).toBeTruthy();
 }
 
-test("guest opens directly on a full-colour look, signs in, follows, saves and buys only W34 jeans", async ({
+test("guest discovers an outfit from home, signs in, follows, saves and buys only W34 jeans", async ({
   page,
 }) => {
   await go(page, "/");
@@ -307,8 +307,11 @@ test("paid order crosses seller, rider and hub workspaces; one wrong-size claim 
     await go(page, "/workspace");
     await page.getByRole("button", { name: "Fulfilment", exact: true }).click();
     await expect(page).toHaveURL(sellerOrigin + "/fulfilment");
-    await expect(page.locator(".vendor-line").first()).toBeVisible();
-    for (const task of await page.locator(".vendor-line").all()) {
+    const readyToPrepare = page
+      .locator(".vendor-line")
+      .filter({ has: page.getByRole("checkbox") });
+    await expect(readyToPrepare.first()).toBeVisible();
+    for (const task of await readyToPrepare.all()) {
       await task.getByRole("checkbox").check();
       await task
         .getByRole("button", { name: "Confirm exact variant & mark ready" })
@@ -686,7 +689,7 @@ test("private saved collections survive refresh, support edits and keep looks af
     ),
   ).toBeFalsy();
 });
-test("small, large mobile and desktop screens retain visible CTA, usable rings and no horizontal overflow", async ({
+test("scrolling home retains visible photo search, usable outfit markers and no horizontal overflow", async ({
   page,
 }) => {
   for (const viewport of [
@@ -696,16 +699,26 @@ test("small, large mobile and desktop screens retain visible CTA, usable rings a
   ]) {
     await page.setViewportSize(viewport);
     await go(page, "/");
-    const first = page.locator(".look-slide").first();
+    await expect(page.locator(".hub-photo-action")).toBeInViewport();
     await expect(
-      first.getByRole("button", { name: "Get this fit" }),
+      page
+        .getByRole("button", { name: /Shopping bag/ })
+        .filter({ visible: true }),
     ).toBeInViewport();
+    const first = page.locator(".look-slide").first();
+    await first.locator(".photo-canvas").scrollIntoViewIfNeeded();
     for (const marker of await first.locator(".product-marker").all()) {
-      await expect(marker).toBeInViewport();
       const box = await marker.boundingBox(),
+        photo = await first.locator(".photo-canvas").boundingBox(),
         footer = await first.locator(".look-footer").boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(photo!.x);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(photo!.x + photo!.width);
+      expect(box!.y).toBeGreaterThanOrEqual(photo!.y);
       expect(box!.y + box!.height).toBeLessThan(footer!.y + 2);
     }
+    const purchase = first.getByRole("button", { name: "Get this fit" });
+    await purchase.scrollIntoViewIfNeeded();
+    await expect(purchase).toBeInViewport();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
