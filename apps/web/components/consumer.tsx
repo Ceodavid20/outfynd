@@ -2,7 +2,7 @@
 import { useMarket } from "./market-context";
 export { Profile, Orders, OrderDetail, Activity } from "./account";
 export { FindFit, Requests, PostLook } from "./requests";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bookmark,
@@ -33,6 +33,7 @@ import { useApp } from "./context";
 import SavedCollections from "./saved-collections";
 import { RepostEditor } from "./creator-profile";
 import { PriceNote } from "./market-provider";
+import PriceTicket from "./price-ticket";
 import { MoneyInput, LocationFields } from "./regional-inputs";
 import { useCheckoutQuote } from "./checkout-pricing";
 import { AddressEditor, AddressDetails } from "./delivery-addresses";
@@ -64,6 +65,7 @@ export function Explore({
   saved?: boolean;
 }) {
   const { money, currency } = useMarket();
+  const priceId = useId();
   const { data, send, go } = useApp(),
     router = useRouter();
   const [filter, setFilter] = useState(false);
@@ -223,20 +225,28 @@ export function Explore({
                   <button
                     className="tile-open"
                     aria-label={"Open " + look.creator + "’s look"}
+                    aria-describedby={`${priceId}-${look.id}`}
                     onClick={() => go("/look/" + look.id)}
                   >
-                    <img
-                      src={look.image}
-                      alt={look.creator + " · " + look.title}
-                      loading={i < 2 ? "eager" : "lazy"}
-                    />
+                    <span className="tile-photo">
+                      <img
+                        src={look.image}
+                        alt={look.creator + " · " + look.title}
+                        loading={i < 2 ? "eager" : "lazy"}
+                      />
+                      <PriceTicket
+                        id={`${priceId}-${look.id}`}
+                        amount={look.total}
+                        label="Look subtotal"
+                      />
+                    </span>
                     <div className="tile-caption">
                       <span className="tile-category">
                         {look.style} · {look.city}
                       </span>
                       <strong>{look.title}</strong>
                       <span>
-                        {look.creator} <b>{money(look.total)}</b>{" "}
+                        {look.creator}
                         <ArrowUpRight size={17} />
                       </span>
                     </div>

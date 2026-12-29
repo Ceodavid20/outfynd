@@ -171,7 +171,7 @@
   border-color: #b48798;
   border-radius: 8px;
 }
-.shopper-app .catalogue-photo > span {
+.shopper-app .catalogue-photo > .catalogue-unavailable {
   background: #4b142ced;
   color: var(--cherry);
 }

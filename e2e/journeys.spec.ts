@@ -39,9 +39,9 @@ test("guest discovers an outfit from home, signs in, follows, saves and buys onl
 }) => {
   await go(page, "/");
   const first = page.locator(".look-slide").first();
-  await expect(first.getByRole("button", { name: "Get this fit" })).toHaveText(
-    "Get this fit · ₦118,000",
-  );
+  await expect(
+    first.locator(".outfit-price-ticket .retail-ticket-amount"),
+  ).toHaveText("₦118,000");
   await first.getByRole("button", { name: "Follow Kola Ade" }).click();
   await page.getByRole("button", { name: "Continue as David" }).click();
   await first.getByRole("button", { name: "Follow Kola Ade" }).click();

@@ -41,6 +41,7 @@ import { LocationFields } from "./regional-inputs";
 import { CountryButton } from "./market-provider";
 import AddressBook from "./delivery-addresses";
 import { Catalogue } from "./discovery";
+import ShopperBackdrop from "./shopper-backdrop";
 export default function Application() {
   const router = useRouter(),
     path = usePathname(),
@@ -252,6 +253,7 @@ export default function Application() {
         <div
           className={"app shopper-app " + (page === "home" ? "home-app" : "")}
         >
+          <ShopperBackdrop />
           <aside className="desktop-rail" aria-label="Shopper navigation">
             <div className="menu-sidebar-top">
               <button

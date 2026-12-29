@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -26,6 +26,7 @@ import {
 import { MoneyInput } from "./regional-inputs";
 import { AppMenuButton } from "./app-menu-context";
 import FashionCover, { PhotoShoppingStory } from "./fashion-cover";
+import PriceTicket from "./price-ticket";
 
 function publicPieces(products: Product[]) {
   return products.filter(
@@ -34,17 +35,21 @@ function publicPieces(products: Product[]) {
 }
 export function PieceCard({ product }: { product: Product }) {
   const { data, go } = useApp();
-  const { money } = useMarket();
+  const priceId = useId();
   const vendor = data.vendors.find((value) => value.id === product.vendorId);
   return (
     <article className="catalogue-card">
       <button
         aria-label={`View ${product.name} from ${vendor?.name || "the seller"}`}
+        aria-describedby={priceId}
         onClick={() => go("/product/" + product.id)}
       >
         <div className="catalogue-photo">
           <img src={product.image} alt={product.name} loading="lazy" />
-          {available(product) < 1 && <span>Currently unavailable</span>}
+          {available(product) < 1 && (
+            <span className="catalogue-unavailable">Currently unavailable</span>
+          )}
+          <PriceTicket id={priceId} amount={product.price} />
         </div>
         <div className="catalogue-caption">
           <span>
@@ -52,7 +57,6 @@ export function PieceCard({ product }: { product: Product }) {
           </span>
           <h3>{product.name}</h3>
           <p>{vendor?.name}</p>
-          <b>{money(product.price)}</b>
         </div>
       </button>
     </article>
@@ -61,6 +65,7 @@ export function PieceCard({ product }: { product: Product }) {
 function OutfitCard({ look }: { look: Look }) {
   const { data, send, go } = useApp();
   const { money } = useMarket();
+  const priceId = useId();
   return (
     <article
       className="home-look-card look-slide"
@@ -116,6 +121,19 @@ function OutfitCard({ look }: { look: Look }) {
             <Bookmark size={19} />
           </IconButton>
         </div>
+        <button
+          className="outfit-price-button"
+          aria-label={"Shop " + look.title + " at this price"}
+          aria-describedby={priceId}
+          onClick={() => go("/look/" + look.id)}
+        >
+          <PriceTicket
+            id={priceId}
+            amount={look.total}
+            label="Look subtotal"
+            className="outfit-price-ticket"
+          />
+        </button>
       </div>
       <div className="look-footer">
         <div className="creator-strip">
@@ -143,8 +161,12 @@ function OutfitCard({ look }: { look: Look }) {
           </button>
         </div>
         <h3>{look.title}</h3>
-        <button className="fit-cta" onClick={() => go("/look/" + look.id)}>
-          Get this fit <span>·</span> {money(look.total)}
+        <button
+          className="fit-cta"
+          aria-describedby={priceId}
+          onClick={() => go("/look/" + look.id)}
+        >
+          Get this fit
           <ArrowUpRight size={16} />
         </button>
       </div>
@@ -154,13 +176,6 @@ function OutfitCard({ look }: { look: Look }) {
 export function HomeHub() {
   const { data, go } = useApp();
   const [search, setSearch] = useState("");
-  const products = publicPieces(data.products);
-  const featured = products
-    .filter((product) => available(product) > 0)
-    .slice(0, 4);
-  const categories = [
-    ...new Set(products.map((product) => product.category)),
-  ].slice(0, 6);
   return (
     <>
       <header className="hub-header">
@@ -195,21 +210,49 @@ export function HomeHub() {
           <i>✳</i>
           <span>SEE IT.</span>
         </div>
+        <PhotoShoppingStory />
+        <section className="hub-section" aria-labelledby="outfits-title">
+          <div className="hub-section-heading">
+            <div>
+              <span className="eyebrow">A LITTLE INSPIRATION</span>
+              <h2 id="outfits-title">
+                Start with a look.
+                <br />
+                <em>Make it your own.</em>
+              </h2>
+            </div>
+            <button onClick={() => go("/explore")}>
+              Discover outfits
+              <ArrowUpRight size={16} />
+            </button>
+          </div>
+          <div className="hub-outfit-grid">
+            {data.looks.slice(0, 3).map((look) => (
+              <OutfitCard key={look.id} look={look} />
+            ))}
+          </div>
+          {!data.looks.length && (
+            <Empty
+              title="Your next inspiration is on its way"
+              detail="Browse individual pieces while creators prepare their next looks."
+            />
+          )}
+        </section>
         <section
           className="home-discovery-tools"
           id="home-discovery"
           aria-labelledby="home-search-title"
         >
           <div>
-            <span className="eyebrow">A WORLD OF INDIVIDUAL STYLE</span>
+            <span className="eyebrow">SOMETHING SPECIFIC IN MIND?</span>
             <h2 id="home-search-title">
-              Your taste.
+              Just that
               <br />
-              <span>Your terms.</span>
+              <span>one piece?</span>
             </h2>
           </div>
           <div className="home-search-wrap">
-            <p>Know what you’re looking for? Make your move.</p>
+            <p>Search by name, or let your photo do the talking.</p>
             <form
               className="hub-search"
               onSubmit={(event) => {
@@ -236,94 +279,8 @@ export function HomeHub() {
             </form>
           </div>
         </section>
-        <section
-          className="hub-section hub-categories"
-          aria-labelledby="categories-title"
-        >
-          <div className="hub-section-heading">
-            <h2 id="categories-title">Follow your instinct.</h2>
-            <button onClick={() => go("/shop")}>
-              Shop everything
-              <ArrowUpRight size={16} />
-            </button>
-          </div>
-          <div className="category-tiles">
-            {categories.map((category) => {
-              const product = products.find(
-                (value) => value.category === category,
-              )!;
-              return (
-                <button
-                  key={category}
-                  onClick={() =>
-                    go("/shop?category=" + encodeURIComponent(category))
-                  }
-                >
-                  <img src={product.image} alt="" loading="lazy" />
-                  <span>{category}</span>
-                  <ArrowUpRight size={15} />
-                </button>
-              );
-            })}
-          </div>
-        </section>
-        <section className="hub-section" aria-labelledby="pieces-title">
-          <div className="hub-section-heading">
-            <div>
-              <span className="eyebrow">THE PIECES THAT MAKE IT PERSONAL</span>
-              <h2 id="pieces-title">
-                Good pieces.
-                <br />
-                <em>Great possibilities.</em>
-              </h2>
-            </div>
-            <button onClick={() => go("/shop")}>
-              View all pieces
-              <ArrowUpRight size={16} />
-            </button>
-          </div>
-          <div className="hub-piece-grid">
-            {featured.map((product) => (
-              <PieceCard key={product.id} product={product} />
-            ))}
-          </div>
-          {!featured.length && (
-            <Empty
-              title="New pieces are on their way"
-              detail="Explore looks or return when sellers add available stock."
-            />
-          )}
-        </section>
-        <PhotoShoppingStory />
-        <section className="hub-section" aria-labelledby="outfits-title">
-          <div className="hub-section-heading">
-            <div>
-              <span className="eyebrow">GOOD LOOKS, WORTH A CLOSER LOOK</span>
-              <h2 id="outfits-title">
-                Good style
-                <br />
-                <em>is contagious.</em>
-              </h2>
-            </div>
-            <button onClick={() => go("/explore")}>
-              Discover outfits
-              <ArrowUpRight size={16} />
-            </button>
-          </div>
-          <div className="hub-outfit-grid">
-            {data.looks.slice(0, 6).map((look) => (
-              <OutfitCard key={look.id} look={look} />
-            ))}
-          </div>
-          {!data.looks.length && (
-            <Empty
-              title="Your next inspiration is on its way"
-              detail="Browse individual pieces while creators prepare their next looks."
-            />
-          )}
-        </section>
         <section className="hub-bottom-note runway-signoff">
-          <span>INDEPENDENT SELLERS. INDIVIDUAL STYLE.</span>
+          <span>YOUR INSPIRATION. YOUR SIZE. YOUR BUDGET.</span>
           <p>
             Your next
             <br />

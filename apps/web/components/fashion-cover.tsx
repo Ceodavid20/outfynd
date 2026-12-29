@@ -1,19 +1,20 @@
 "use client";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Camera,
+  LockKeyhole,
   ScanLine,
 } from "lucide-react";
 import { available } from "@outfynd/domain";
 import { useApp } from "./context";
-import { useMarket } from "./market-context";
+import PriceTicket from "./price-ticket";
 
 export default function FashionCover() {
   const { data, go } = useApp();
-  const { money } = useMarket();
+  const priceId = useId();
   const [lookIndex, setLookIndex] = useState(0);
   const [pieceIndex, setPieceIndex] = useState(0);
   const frame = useRef<number | null>(null);
@@ -87,14 +88,14 @@ export default function FashionCover() {
       <div className="cover-topline">
         <span>
           <i />
-          THE OUTFYND EDIT
+          THE PHOTO-SHOPPING EXPERIENCE
         </span>
         <span>STYLE IS PERSONAL.</span>
       </div>
       <div className="cover-copy">
         <span className="cover-kicker">
           <span />
-          YOUR INSPIRATION. YOUR NEXT LOOK.
+          YOUR PHOTO. AI-ASSISTED DISCOVERY.
         </span>
         <h1 id="hub-title">
           See it.
@@ -103,7 +104,9 @@ export default function FashionCover() {
           <br />
           Wear it.
         </h1>
-        <p>For the look you can’t stop thinking about.</p>
+        <p>
+          Bring the photo. Let AI help find the pieces. Make the look yours.
+        </p>
         <div className="cover-actions">
           <button className="hub-photo-action" onClick={() => go("/find")}>
             <Camera size={19} aria-hidden="true" />
@@ -122,7 +125,7 @@ export default function FashionCover() {
         </div>
         <div className="cover-assurance">
           <ScanLine size={15} aria-hidden="true" />
-          <span>Bring a photo. Discover pieces. Choose your sizes.</span>
+          <span>Your photo → similar pieces → your sizes → one bag.</span>
         </div>
       </div>
       {look && (
@@ -168,21 +171,25 @@ export default function FashionCover() {
             <button
               className="cover-piece-card"
               aria-label={"Shop featured " + selected.product.name}
+              aria-describedby={priceId}
               onClick={() =>
                 go(`/look/${look.id}?piece=${selected.product.id}`)
               }
             >
               <span className="cover-piece-overline">
                 <span />
-                IN THIS LOOK
+                TAGGED INSPIRATION
                 <ArrowUpRight size={15} aria-hidden="true" />
               </span>
               <span className="cover-piece-body">
                 <img src={selected.product.image} alt="" />
                 <span>
                   <b>{selected.product.name}</b>
-                  <small>{selected.product.colour}</small>
-                  <strong>{money(selected.product.price)}</strong>
+                  <PriceTicket
+                    id={priceId}
+                    amount={selected.product.price}
+                    compact
+                  />
                 </span>
               </span>
               <span className="cover-piece-foot">
@@ -225,17 +232,17 @@ export default function FashionCover() {
       <button
         className="cover-scroll"
         onClick={() =>
-          document.getElementById("home-discovery")?.scrollIntoView({
+          document.getElementById("photo-shopping")?.scrollIntoView({
             behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
               .matches
-                  ? "auto"
+              ? "auto"
               : "smooth",
             block: "start",
           })
         }
       >
         <ArrowDown size={16} aria-hidden="true" />
-        EXPLORE YOUR NEXT FYND
+        HOW PHOTO SHOPPING WORKS
       </button>
     </section>
   );
@@ -245,7 +252,11 @@ export function PhotoShoppingStory() {
   const { data, go } = useApp();
   const inspiration = data.looks[1] || data.looks[0];
   return (
-    <section className="photo-story" aria-labelledby="photo-story-title">
+    <section
+      className="photo-story"
+      id="photo-shopping"
+      aria-labelledby="photo-story-title"
+    >
       <div className="photo-story-visual" aria-hidden="true">
         <div className="story-orbit" />
         <span className="story-outline-type">FYND</span>
@@ -290,14 +301,14 @@ export function PhotoShoppingStory() {
             <span>02</span>
             <div>
               <h3>Find your kind of pieces.</h3>
-              <p>Review similar listings from independent sellers.</p>
+              <p>Review AI suggestions against real seller listings.</p>
             </div>
           </li>
           <li>
             <span>03</span>
             <div>
               <h3>Make the final call.</h3>
-              <p>Choose every piece and confirm your exact sizes.</p>
+              <p>Confirm sizes and budget, then build one bag.</p>
             </div>
           </li>
         </ol>
@@ -307,6 +318,7 @@ export function PhotoShoppingStory() {
           <ArrowUpRight size={17} aria-hidden="true" />
         </button>
         <span className="story-privacy">
+          <LockKeyhole size={13} aria-hidden="true" />
           Your photo stays private. Suggestions stay yours to review.
         </span>
       </div>

@@ -52,25 +52,29 @@ test("country detection and saved preferences update real converted prices rathe
 }) => {
   await quotes(page);
   await page.goto(shopper + "/");
-  await expect(page.locator(".fit-cta").first()).toHaveText(
-    "Get this fit · ≈ $118.00",
-  );
+  await expect(
+    page.locator(".outfit-price-ticket .retail-ticket-amount").first(),
+  ).toHaveText("≈ $118.00");
   await expect(
     page
       .getByRole("button", { name: "Country and currency: United States, USD" })
       .filter({ visible: true }),
   ).toBeVisible();
   await changeCountry(page, "GB");
-  await expect(page.locator(".fit-cta").first()).toHaveText(
-    "Get this fit · ≈ £94.40",
-  );
+  await expect(
+    page.locator(".outfit-price-ticket .retail-ticket-amount").first(),
+  ).toHaveText("≈ £94.40");
   await page.reload();
-  await expect(page.locator(".fit-cta").first()).toHaveText(
-    "Get this fit · ≈ £94.40",
-  );
+  await expect(
+    page.locator(".outfit-price-ticket .retail-ticket-amount").first(),
+  ).toHaveText("≈ £94.40");
   await changeCountry(page, "JP");
-  await expect(page.locator(".fit-cta").first()).toContainText("11,800");
-  await expect(page.locator(".fit-cta").first()).not.toContainText("118,000");
+  await expect(
+    page.locator(".outfit-price-ticket .retail-ticket-amount").first(),
+  ).toContainText("11,800");
+  await expect(
+    page.locator(".outfit-price-ticket .retail-ticket-amount").first(),
+  ).not.toContainText("118,000");
   await page.screenshot({
     path: "docs/screenshots/international-shopper-mobile.png",
   });
@@ -153,6 +157,10 @@ test("unavailable exchange rates clearly retain the original currency", async ({
     ),
   ).toBeVisible();
   await page.goto(shopper + "/");
-  await expect(page.locator(".fit-cta").first()).toContainText("NGN");
-  await expect(page.locator(".fit-cta").first()).not.toContainText("$");
+  await expect(
+    page.locator(".outfit-price-ticket .retail-ticket-amount").first(),
+  ).toContainText("NGN");
+  await expect(
+    page.locator(".outfit-price-ticket .retail-ticket-amount").first(),
+  ).not.toContainText("$");
 });

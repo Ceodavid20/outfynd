@@ -1,4 +1,150 @@
 /* Outfynd's photographic cover and shoppable editorial sections. */
+.retail-price-ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  width: 132px;
+  max-width: 100%;
+  padding: 10px 11px;
+  color: var(--brand-wine);
+  background: linear-gradient(145deg, #f3ffa8, #e1ff53 55%, #d0e944);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 11px) 0,
+    100% 11px,
+    100% 100%,
+    7px 100%,
+    0 calc(100% - 7px)
+  );
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 #fff9;
+  text-align: left;
+  font-weight: 400;
+}
+.retail-ticket-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 6px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.retail-ticket-kicker > span:first-child {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  text-transform: lowercase;
+}
+.retail-ticket-amount {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.retail-ticket-barcode {
+  display: block;
+  width: 100%;
+  height: 9px;
+  opacity: 0.85;
+  background: repeating-linear-gradient(
+    90deg,
+    #3d0a20 0px,
+    #3d0a20 1px,
+    transparent 1px,
+    transparent 3px,
+    #3d0a20 3px,
+    #3d0a20 5px,
+    transparent 5px,
+    transparent 7px,
+    #3d0a20 7px,
+    #3d0a20 8px,
+    transparent 8px,
+    transparent 12px
+  );
+}
+.retail-ticket-long .retail-ticket-amount {
+  font-size: 18px;
+  letter-spacing: -0.045em;
+}
+.retail-ticket-compact {
+  width: 98px;
+  padding: 5px 7px;
+  gap: 3px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+.retail-ticket-compact .retail-ticket-kicker {
+  display: none;
+}
+.retail-ticket-compact .retail-ticket-amount {
+  font-size: 17px;
+  line-height: 1.05;
+  color: var(--brand-wine);
+}
+.retail-ticket-compact .retail-ticket-barcode {
+  height: 4px;
+}
+.retail-ticket-compact.retail-ticket-long .retail-ticket-amount {
+  font-size: 12px;
+}
+.shopper-app .catalogue-photo > .retail-price-ticket {
+  position: absolute;
+  z-index: 2;
+  right: 9px;
+  bottom: 11px;
+  transform: rotate(-5deg);
+}
+.shopper-app .catalogue-photo > .catalogue-unavailable {
+  inset: 10px 9px auto;
+  font-size: 9px;
+}
+.outfit-price-button {
+  position: absolute;
+  z-index: 2;
+  right: 13px;
+  bottom: 17px;
+  transform: rotate(-6deg);
+  padding: 0;
+  text-align: left;
+  border-radius: 2px;
+}
+.shopper-app .tile-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+}
+.shopper-app .tile-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.shopper-app .tile-photo > .retail-price-ticket {
+  position: absolute;
+  right: 9px;
+  bottom: 13px;
+  transform: rotate(-5deg);
+}
+.shopper-app .tile-caption > span:last-child > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.cover-piece-body > img {
+  flex-shrink: 0;
+}
+.cover-piece-body > span {
+  flex: 1;
+  min-width: 0;
+}
+.cover-piece-body .retail-price-ticket {
+  flex-shrink: 0;
+}
 .runway-home {
   background: var(--brand-wine);
 }
@@ -1083,6 +1229,34 @@
   }
 }
 @media (max-width: 649px) {
+  .shopper-app :is(.catalogue-photo, .tile-photo) > .retail-price-ticket {
+    width: 112px;
+    padding: 8px 9px;
+    gap: 5px;
+    right: 7px;
+    bottom: 10px;
+  }
+  .shopper-app
+    :is(.catalogue-photo, .tile-photo)
+    > .retail-price-ticket
+    .retail-ticket-amount {
+    font-size: 22px;
+  }
+  .shopper-app
+    :is(.catalogue-photo, .tile-photo)
+    > .retail-ticket-long
+    .retail-ticket-amount {
+    font-size: 14px;
+  }
+  .retail-ticket-kicker > span:first-child {
+    font-size: 8px;
+  }
+  .retail-ticket-kicker {
+    font-size: 5px;
+  }
+  .cover-piece-body b {
+    -webkit-line-clamp: 1;
+  }
   .cover-scroll,
   .cover-edition {
     display: none;

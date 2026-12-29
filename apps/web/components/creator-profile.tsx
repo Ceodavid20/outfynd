@@ -1,7 +1,5 @@
 "use client";
-import { useMarket } from "./market-context";
-
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -13,6 +11,7 @@ import {
 import { type Look } from "@outfynd/domain";
 import { useApp } from "./context";
 import { Header, Empty, Modal, Primary, Field, IconButton } from "./ui";
+import PriceTicket from "./price-ticket";
 
 export function RepostEditor({
   look,
@@ -92,7 +91,7 @@ export function RepostEditor({
 }
 
 export default function CreatorPage({ id }: { id: string }) {
-  const { money } = useMarket();
+  const priceId = useId();
   const { data, send, go } = useApp();
   const [tab, setTab] = useState<"originals" | "reposts">("originals"),
     [block, setBlock] = useState(false);
@@ -230,11 +229,18 @@ export default function CreatorPage({ id }: { id: string }) {
                 <button
                   className="tile-open"
                   aria-label={"Shop " + look.title}
+                  aria-describedby={`${priceId}-${look.id}`}
                   onClick={() => go("/look/" + look.id)}
                 >
-                  <img src={look.image} alt={look.title} loading="lazy" />
+                  <span className="tile-photo">
+                    <img src={look.image} alt={look.title} loading="lazy" />
+                    <PriceTicket
+                      id={`${priceId}-${look.id}`}
+                      amount={look.total}
+                      label="Look subtotal"
+                    />
+                  </span>
                   <div className="tile-caption">
-                    <b>{money(look.total)}</b>
                     <span>
                       {look.title}
                       <ArrowUpRight size={15} />
