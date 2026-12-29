@@ -10,7 +10,9 @@ The water-like glass treatment uses translucent burgundy gradients, actual backd
 
 ## Shopper
 
-The buyer home opens as a shoppable fashion cover: full-height photography, oversized brand typography, garment hotspots, a floating glass piece card and a manual three-look selector. A citron ribbon leads into catalogue search, photographic category panels, individual pieces, a larger photo-shopping feature and the outfit grid. The burgundy/citron palette and app dock remain shared with the seller studio.
+The buyer home prioritises AI-assisted photo shopping: bring a reference photo or look, review real suggestions or private approved-seller offers, confirm sizes and budget, and assemble one basket. The fashion cover keeps the photo action prominent alongside tagged creator inspiration. The next section explains the photo journey; three creator looks follow as inspiration. Catalogue search sits lower on the page, while product and category grids belong to Shop. The root `AGENTS.md` records this product priority for later work.
+
+The buyer canvas has a continuous burgundy background with sculpted translucent loops, citron edge reflections, warm highlights and a fine grid texture. These are decorative CSS layers behind the interface, with no stock imagery, motion or pointer interception. The same background carries from Home into Fynd and the other buyer screens. Glass headers and the upload panel let the backdrop remain visible; content and dialogs retain readable surfaces. Reduced-transparency users receive opaque headers and panels. Seller operations retain their separate workspace.
 
 The featured photos, tags, names and prices come from the actual public look and product data. Selecting a hotspot changes the piece card; opening it uses the tagged-look route so creator attribution survives the purchase. Whole-look shopping remains separate, and every size requires confirmation. There is no pretend AI result or confidence score on the cover. The photo-search actions open the existing private-photo workflow.
 
@@ -47,7 +49,9 @@ Photography is subdued on the seller sign-in page; authenticated business screen
 - `apps/web/app/palette.css`: the single brand palette imported by both websites.
 - `apps/web/app/buyer-theme.css`: buyer content, forms, purchase controls and photo-search surfaces.
 - `apps/web/app/liquid-glass.css`: shared water-like highlights, burgundy glass, citron icons and reduced-transparency presentation.
-- `apps/web/app/runway.css`: the buyer’s final composition layer, with the fashion cover, photographic categories, photo-shopping story and responsive product cards.
+- `apps/web/app/runway.css`: photographic composition, the fashion cover, photo-shopping story, retail tickets and responsive cards.
+- `apps/web/app/photo-world.css`: the final buyer backdrop, reflective curves, transparent canvas, photo-priority Home details and glass upload panel.
+- `apps/web/components/shopper-backdrop.tsx`: decorative, non-interactive background layers shared across the buyer routes.
 - `apps/web/components/fashion-cover.tsx`: real-data look switching, garment inspection, credited shopping links and the photo-shopping introduction.
 - `apps/web/components/price-ticket.tsx`: reusable retail tickets using the existing regional price formatter and accessible price descriptions.
 - `apps/web/app/shopper.css`: shopper composition and typography.
@@ -67,4 +71,4 @@ Some shared token names predate this design. Use the shared variables for compon
 
 Review both portals at mobile and desktop widths, including native dialogs, stock editing, regional preferences and page focus after navigation. Existing browser journeys exercise the product behavior; axe checks supplement visual inspection. A manual assistive-technology audit remains part of the production work.
 
-Current buyer captures use `runway-home-`, `runway-discovery-`, `runway-photo-story-`, `runway-prices-`, `runway-explore-` and `runway-outfit-ticket-` under `docs/screenshots`, each at mobile and desktop sizes. The `brand-` captures also record the shared palette, app menus and seller workspace. Earlier `glass-` captures show the preceding palette. The earlier `hub-`, `catalogue-`, `dashboard-`, `quiet-` and `studio-` captures record prior arrangements or additional content screens.
+Current Home and Fynd captures use `photo-first-home-`, `photo-first-journey-` and `photo-first-fynd-` under `docs/screenshots`, each at mobile and desktop sizes. The earlier `runway-` captures document the photographic composition and retail tickets before the photo-priority rearrangement. The `brand-` captures also record the shared palette, app menus and seller workspace. Earlier `glass-` captures show the preceding palette. The earlier `hub-`, `catalogue-`, `dashboard-`, `quiet-` and `studio-` captures record prior arrangements or additional content screens.

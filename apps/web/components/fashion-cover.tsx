@@ -301,7 +301,7 @@ export function PhotoShoppingStory() {
             <span>02</span>
             <div>
               <h3>Find your kind of pieces.</h3>
-              <p>Review AI suggestions against real seller listings.</p>
+              <p>Review AI suggestions or request private seller offers.</p>
             </div>
           </li>
           <li>
