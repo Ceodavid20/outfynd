@@ -5,6 +5,7 @@ import "./globals.css";
 import "./shopper.css";
 import "./regional.css";
 import "./discovery.css";
+import "./app-menu.css";
 export const metadata: Metadata = {
   title: "outfynd — See it. Fynd it. Wear it.",
   description: "Fynd the pieces. Make the look yours.",

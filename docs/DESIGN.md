@@ -1,6 +1,12 @@
 # outfynd visual direction
 
-The selected combination is **1: quiet luxury** for shoppers and **8: a focused product interface** for the separate seller website. [COS](https://www.cos.com/en-us) and [Linear](https://linear.app/) are visual references. Both websites retain outfynd's wordmark, the supplied DM Sans fonts and the existing fashion photography.
+The content surfaces retain **1: quiet luxury** for shoppers and **8: a focused product interface** for the separate seller website. The navigation follows the user's selected **iPhone Home Screen app icons with a dock**, with a further request for a glass effect. Both websites retain outfynd's wordmark, the supplied DM Sans fonts and the existing fashion photography.
+
+## Glass app navigation
+
+Both websites use rounded app icons, labels and a searchable launcher opened with the four-square Apps button. The desktop side panels arrange destinations in a two-column app grid. Mobile shoppers have Home, Shop, Fynd, Explore and Profile in a floating dock; sellers have their main daily destinations plus Apps. The full launcher provides the remaining destinations. Business and shopper apps remain on their separate websites, and staff see only destinations for their role.
+
+The glass treatment uses translucent gradients, actual backdrop blur and saturation, reflective inner edges and tinted icon surfaces. Light shopper navigation sits over a soft blue/lilac background; seller navigation uses dark glass. The dock floats over scrolling content. Scroll padding leaves room to reach the last controls above it. App labels and the active-page indication remain visible, and badges use accessible descriptions. Named native dialogs retain keyboard wrapping, Escape and opener focus. Reduced motion and reduced transparency preferences receive appropriate presentation.
 
 ## Shopper
 
@@ -8,7 +14,7 @@ An off-white canvas, charcoal/olive text, generous spacing, simple typography an
 
 The three discovery modes have distinct destinations. **Home** is the starting point, **Shop** (`/shop`) is a product catalogue with category, keyword, size, price, availability and sort controls, and **Explore** is an outfit grid with For you and Following feeds. **Fynd** stays directly accessible in navigation and at the top of Home. A catalogue piece opens its own `/product/:id` page; photo markers and whole outfits keep their existing look routes. Both buying paths require an explicit size. Standalone products do not invent creator attribution.
 
-On mobile, Home, Shop, Fynd, Explore and Profile form the main navigation. Saved looks are accessible from the Home header and Profile. The desktop navigation includes Saved. Outfit cards retain markers anchored to the photograph, creator/follow controls, private save/like actions and the actual whole-look price.
+Saved looks remain accessible from the Home header, Profile and the app launcher. The desktop app grid includes Saved, orders, bag, updates and addresses. Outfit cards retain markers anchored to the photograph, creator/follow controls, private save/like actions and the actual whole-look price.
 
 Explore, photo search, product/size selection, saved addresses, bag/review and account pages share neutral surfaces and restrained borders. Photo-search selection states use clear labels and outlined regions. Existing prices, conversions, confirmed billing currencies and delivery notices retain their functional meaning.
 
@@ -34,6 +40,9 @@ Photography is subdued on the seller sign-in page; authenticated business screen
 - `apps/web/app/globals.css`: shared layout, components and default light tokens.
 - `apps/web/app/shopper.css`: shopper composition and quiet-luxury treatment.
 - `apps/web/app/discovery.css`: scrolling home, catalogue, outfit cards and discovery navigation, loaded after the shared shopper styles.
+- `apps/web/app/app-menu.css`: shared glass icon, launcher, dock and sidebar styles, loaded last by both portals.
+- `apps/web/components/app-menu.tsx`: labelled destination tiles and searchable, portal-specific launchers.
+- `apps/web/components/app-menu-context.tsx`: shopper Apps controls in page headers.
 - `apps/web/components/discovery.tsx`: home sections, catalogue filtering and reusable product cards.
 - `apps/web/components/seller-overview.tsx`: seller task counts, preparation list and workspace shortcuts.
 - `apps/web/app/regional.css`: shared country/currency controls using theme tokens.
@@ -46,4 +55,4 @@ Some shared token names predate this design. Use the shared variables for compon
 
 Review both portals at mobile and desktop widths, including native dialogs, stock editing, regional preferences and page focus after navigation. Existing browser journeys exercise the product behavior; axe checks supplement visual inspection. A manual assistive-technology audit remains part of the production work.
 
-Current layout captures use `hub-home-{mobile,desktop}.png`, `catalogue-{mobile,desktop}.png`, `catalogue-product-{mobile,desktop}.png` and `dashboard-{mobile,desktop}.png` under `docs/screenshots`. Earlier `quiet-` captures record the previous composition; `studio-` captures also cover account access and inventory styling.
+Current navigation captures use `glass-shopper-{mobile,desktop}.png`, `glass-seller-{mobile,desktop}.png` and `glass-menu-{shopper,seller}-{mobile,desktop}.png` under `docs/screenshots`. The earlier `hub-`, `catalogue-`, `dashboard-`, `quiet-` and `studio-` captures record prior arrangements or additional content screens.

@@ -18,6 +18,7 @@ import {
   X,
   Bell,
   PlugZap,
+  LayoutGrid,
 } from "lucide-react";
 import type { Bootstrap, Command, CommandResult } from "@outfynd/domain";
 import { AppContext } from "../../web/components/context";
@@ -26,15 +27,20 @@ import Workspaces, { VendorWorkspace } from "../../web/components/workspaces";
 import ConnectedServices from "./connected-services";
 import { CountryButton, PriceNote } from "../../web/components/market-provider";
 import { LocationFields } from "../../web/components/regional-inputs";
-const navigation = [
-  { name: "Overview", path: "/", icon: BarChart3 },
-  { name: "Inventory", path: "/inventory", icon: Boxes },
-  { name: "Requests", path: "/requests", icon: ClipboardList },
-  { name: "Offers", path: "/offers", icon: ReceiptText },
-  { name: "Fulfilment", path: "/fulfilment", icon: Truck },
-  { name: "Returns", path: "/returns", icon: RotateCcw },
-  { name: "Payouts", path: "/payouts", icon: PackageCheck },
-  { name: "Application", path: "/application", icon: FileCheck2 },
+import {
+  AppLauncher,
+  AppTile,
+  type AppMenuItem,
+} from "../../web/components/app-menu";
+const navigation: AppMenuItem[] = [
+  { label: "Overview", path: "/", icon: BarChart3, tone: "violet" },
+  { label: "Inventory", path: "/inventory", icon: Boxes, tone: "green" },
+  { label: "Requests", path: "/requests", icon: ClipboardList, tone: "orange" },
+  { label: "Offers", path: "/offers", icon: ReceiptText, tone: "rose" },
+  { label: "Fulfilment", path: "/fulfilment", icon: Truck, tone: "blue" },
+  { label: "Returns", path: "/returns", icon: RotateCcw, tone: "sand" },
+  { label: "Payouts", path: "/payouts", icon: PackageCheck, tone: "teal" },
+  { label: "Application", path: "/application", icon: FileCheck2, tone: "ink" },
 ];
 export default function SellerApplication() {
   const router = useRouter(),
@@ -42,7 +48,9 @@ export default function SellerApplication() {
   const [data, setData] = useState<Bootstrap>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [toast, setToast] = useState("");
+    [toast, setToast] = useState(""),
+    [menu, setMenu] = useState(false);
+  useEffect(() => setMenu(false), [path]);
   const go = useCallback(
     (url: string) =>
       router.push(
@@ -140,6 +148,64 @@ export default function SellerApplication() {
   const user = data.user,
     vendor = data.vendors.find((v) => v.ownerId === user?.id),
     active = navigation.find((item) => item.path === path) || navigation[0];
+  const workApps: AppMenuItem[] =
+    user?.role === "vendor"
+      ? navigation.map((item) => ({
+          ...item,
+          ...(item.path === "/requests"
+            ? {
+                badge: data.requests.filter(
+                  (request) => request.status === "open",
+                ).length,
+                badgeLabel: "open requests",
+              }
+            : {}),
+        }))
+      : [
+          {
+            label: "Workspace",
+            accessibleLabel: "Your assigned workspace",
+            path: "/",
+            icon: ShieldCheck,
+            tone: "violet",
+          },
+        ];
+  const accountApps: AppMenuItem[] = [
+    ...(["admin", "vendor"].includes(user?.role || "")
+      ? [
+          {
+            label: "Services",
+            accessibleLabel: "Connected services",
+            path: "/services",
+            icon: PlugZap,
+            tone: "teal",
+          } as AppMenuItem,
+        ]
+      : []),
+    {
+      label: "Account",
+      accessibleLabel: "Business account",
+      path: "/account",
+      icon: Settings2,
+      tone: "ink",
+    },
+  ];
+  const updates: AppMenuItem = {
+    label: "Updates",
+    accessibleLabel: "Business updates",
+    path: "/activity",
+    icon: Bell,
+    tone: "orange",
+    badge: data.notices.filter((notice) => !notice.read).length,
+    badgeLabel: "unread updates",
+  };
+  const allApps = [...workApps, ...accountApps, updates];
+  const dockApps =
+    user?.role === "vendor"
+      ? workApps.filter((item) =>
+          ["/", "/inventory", "/requests", "/fulfilment"].includes(item.path),
+        )
+      : [...workApps, updates, accountApps[0]];
   return (
     <AppContext.Provider
       value={{
@@ -221,14 +287,26 @@ export default function SellerApplication() {
       ) : (
         <div className="seller-shell">
           <aside className="seller-sidebar">
-            <button
-              className="seller-brand"
-              onClick={() => go("/")}
-              aria-label="outfynd seller home"
-            >
-              <img src="/brand/wordmark.svg?v=2" alt="outfynd" />
-              <span>sellers</span>
-            </button>
+            <div className="menu-sidebar-top">
+              <button
+                className="seller-brand"
+                onClick={() => go("/")}
+                aria-label="outfynd seller home"
+              >
+                <img src="/brand/wordmark.svg?v=2" alt="outfynd" />
+                <span>sellers</span>
+              </button>
+              <button
+                type="button"
+                className="app-menu-trigger"
+                aria-label="Open app menu"
+                aria-haspopup="dialog"
+                aria-expanded={menu}
+                onClick={() => setMenu(true)}
+              >
+                <LayoutGrid size={21} aria-hidden="true" />
+              </button>
+            </div>
             <div className="seller-store-card">
               <span>
                 <Store size={20} />
@@ -241,54 +319,30 @@ export default function SellerApplication() {
               </div>
             </div>
             <span className="seller-nav-label">YOUR WORKSPACE</span>
-            <nav aria-label="Seller navigation">
-              {user.role === "vendor" ? (
-                navigation.map((item) => (
-                  <button
-                    key={item.path}
-                    aria-label={item.name}
-                    className={path === item.path ? "active" : ""}
-                    aria-current={path === item.path ? "page" : undefined}
-                    onClick={() => go(item.path)}
-                  >
-                    <item.icon size={19} />
-                    {item.name}
-                    {item.name === "Requests" &&
-                      data.requests.filter((r) => r.status === "open").length >
-                        0 && (
-                        <span className="seller-nav-count">
-                          {
-                            data.requests.filter((r) => r.status === "open")
-                              .length
-                          }
-                        </span>
-                      )}
-                  </button>
-                ))
-              ) : (
-                <button
-                  className={path === "/" ? "active" : ""}
-                  onClick={() => go("/")}
-                >
-                  <ShieldCheck size={19} />
-                  Your assigned workspace
-                </button>
-              )}
+            <nav className="seller-app-grid" aria-label="Seller navigation">
+              {workApps.map((item) => (
+                <AppTile
+                  key={item.path}
+                  item={item}
+                  active={path === item.path}
+                  onClick={() => go(item.path)}
+                />
+              ))}
             </nav>
             <div className="seller-sidebar-bottom">
-              {["admin", "vendor"].includes(user.role) && (
-                <button
-                  aria-label="Connected services"
-                  onClick={() => go("/services")}
-                >
-                  <PlugZap size={18} />
-                  Connected services
-                </button>
-              )}
-              <button onClick={() => go("/account")}>
-                <Settings2 size={18} />
-                Business account
-              </button>
+              <nav
+                className="seller-app-grid"
+                aria-label="Business account navigation"
+              >
+                {accountApps.map((item) => (
+                  <AppTile
+                    key={item.path}
+                    item={item}
+                    active={path === item.path}
+                    onClick={() => go(item.path)}
+                  />
+                ))}
+              </nav>
               <button onClick={() => void send({ action: "logout" })}>
                 <LogOut size={18} />
                 Sign out
@@ -312,7 +366,7 @@ export default function SellerApplication() {
                       : path === "/activity"
                         ? "Notifications"
                         : user.role === "vendor"
-                          ? active.name
+                          ? active.label
                           : "Business workspace"}
                 </h1>
               </div>
@@ -362,10 +416,11 @@ export default function SellerApplication() {
               ) : user.role === "vendor" ? (
                 <VendorWorkspace
                   key={user.id}
-                  activeTab={active.name}
+                  activeTab={active.label}
                   onTabChange={(tab) =>
                     go(
-                      navigation.find((item) => item.name === tab)?.path || "/",
+                      navigation.find((item) => item.label === tab)?.path ||
+                        "/",
                     )
                   }
                   showTabs={false}
@@ -379,7 +434,37 @@ export default function SellerApplication() {
               outfynd sellers <span>See it. Fynd it. Wear it.</span>
             </footer>
           </div>
+          <nav className="seller-mobile-dock app-dock" aria-label="Seller dock">
+            {dockApps.map((item) => (
+              <AppTile
+                key={item.path}
+                item={item}
+                active={path === item.path}
+                onClick={() => go(item.path)}
+              />
+            ))}
+            <AppTile
+              item={{
+                path: "#apps",
+                label: "Apps",
+                icon: LayoutGrid,
+                tone: "ink",
+              }}
+              opensMenu
+              expanded={menu}
+              onClick={() => setMenu(true)}
+            />
+          </nav>
         </div>
+      )}
+      {user && menu && (
+        <AppLauncher
+          items={allApps}
+          active={(item) => path === item}
+          navigate={go}
+          close={() => setMenu(false)}
+          business
+        />
       )}
       {toast && (
         <div className="toast" role="status">

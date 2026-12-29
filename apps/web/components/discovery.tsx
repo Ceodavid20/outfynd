@@ -25,6 +25,7 @@ import {
   Primary,
 } from "./ui";
 import { MoneyInput } from "./regional-inputs";
+import { AppMenuButton } from "./app-menu-context";
 
 function publicPieces(products: Product[]) {
   return products.filter(
@@ -164,9 +165,7 @@ export function HomeHub() {
     <>
       <header className="hub-header">
         <div>
-          <IconButton label="Search catalogue" onClick={() => go("/shop")}>
-            <Search size={21} />
-          </IconButton>
+          <AppMenuButton />
           <CountryButton compact />
         </div>
         <button
@@ -462,7 +461,7 @@ export function Catalogue({
             </button>
           )}
         </div>
-        <h2 className="sr-only">Catalogue pieces</h2>
+        <h2 className="visually-hidden">Catalogue pieces</h2>
         <PriceNote />
         {matches.length ? (
           <div className="catalogue-grid">

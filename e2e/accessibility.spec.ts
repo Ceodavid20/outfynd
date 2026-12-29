@@ -51,6 +51,17 @@ for (const width of [390, 1440]) {
       await page.goto(shopper + path);
       await expect(page.locator(selector).first()).toBeVisible();
       await audit(page);
+      if (path === "/") {
+        await page
+          .getByRole("button", { name: "Open app menu", exact: true })
+          .filter({ visible: true })
+          .click();
+        await expect(
+          page.getByRole("dialog", { name: "Your apps", exact: true }),
+        ).toBeVisible();
+        await audit(page);
+        await page.keyboard.press("Escape");
+      }
       if (path === "/shop") {
         await page
           .getByRole("button", { name: "Filters", exact: true })
@@ -164,6 +175,14 @@ test("seller account access and inventory support keyboard navigation and access
     await page.goto(seller + "/");
     await expect(page.locator(".dashboard-grid")).toBeVisible();
     await audit(page);
+    await page
+      .getByRole("button", { name: "Open app menu", exact: true })
+      .click();
+    await expect(
+      page.getByRole("dialog", { name: "Business apps", exact: true }),
+    ).toBeVisible();
+    await audit(page);
+    await page.keyboard.press("Escape");
     await page.goto(seller + "/inventory");
     await expect(page.locator(".inventory-product").first()).toBeVisible();
   }
@@ -183,7 +202,9 @@ test("seller account access and inventory support keyboard navigation and access
   await expect(dialog).not.toBeVisible();
   await expect(listing).toBeFocused();
 
-  const overview = page.getByRole("button", { name: "Overview", exact: true });
+  const overview = page
+    .getByRole("button", { name: "Overview", exact: true })
+    .filter({ visible: true });
   await overview.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(seller + "/");

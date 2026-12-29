@@ -30,6 +30,8 @@ Use **Profile → Delivery addresses** to save up to 10 private addresses and ch
 
 The shopper site uses quiet luxury: neutral surfaces, generous space and fashion photography. Home starts with catalogue search and **Fynd with a photo**, followed by category shortcuts, individual pieces and the outfit edit. **Shop** is a separate searchable, sortable catalogue with size, budget and stock filters; each piece opens its own product page. **Explore** has For you and Following outfit feeds. The separate graphite seller studio leads with a daily work queue, preparation tasks and inventory/request shortcuts. Both retain outfynd's identity. See [design notes](docs/DESIGN.md) for the palette, style files and screenshots.
 
+Navigation uses iPhone-inspired glass app icons: a desktop side grid, floating mobile docks and an **Apps** button that opens a searchable launcher. Choose a labelled icon to open its real page. Shopper and business menus stay separate; seller menus respect the signed-in business role. Keyboard access, Escape, active-page labels and reduced-transparency preferences are supported.
+
 Legacy catalogue locations below remain synthetic fixtures. Current payment and shipping adapters retain their configured country coverage; selecting a region does not enable unsupported international fulfilment. See [INTERNATIONAL.md](docs/INTERNATIONAL.md).
 
 ## Separate seller website

@@ -18,6 +18,7 @@ import {
   Check,
 } from "lucide-react";
 import { useApp } from "./context";
+import { AppMenuButton } from "./app-menu-context";
 export function IconButton({
   label,
   children,
@@ -78,6 +79,7 @@ export function Header({
           <ArrowLeft />
         </IconButton>
       )}
+      {!back && <AppMenuButton className="header-menu-trigger" />}
       <h1>{title}</h1>
       {children}
       {bag && <BagButton />}

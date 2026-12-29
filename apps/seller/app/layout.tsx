@@ -4,6 +4,7 @@ import MarketProvider from "../../web/components/market-provider";
 import "../../web/app/globals.css";
 import "../../web/app/regional.css";
 import "./studio.css";
+import "../../web/app/app-menu.css";
 export const metadata: Metadata = {
   title: "outfynd sellers — Your business, in good company.",
   description:
