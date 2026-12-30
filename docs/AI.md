@@ -18,6 +18,8 @@ The fit draft is stored in session storage under the signed-in owner and analysi
 
 Adding a fit sends one command for all chosen variants. Repeated variants are combined, and the current bag quantity is retained. The server rechecks approved inventory, available stock and each confirmed unit price in a transaction. A late failure rolls back the entire addition. A changed price requires another review rather than silently accepting the new value. Existing checkout approval and stock-reservation rules still apply.
 
+The Fynd studio shows Find pieces → Choose sizes → Review fit using the actual analysis and chosen variants. Review fit becomes current once all included pieces have a listing and size; the existing final review still checks stock and prices before Add to bag. The strip is an accessible ordered list, not an inference progress estimate. Real similar-result cards display localized retail tickets on their images. Missing models and analysis failures retain the manual crop/tag path; private source photos are distinguished from demo references. Mobile and desktop use the same selection and draft behavior.
+
 ## Models and provenance
 
 | Purpose            | Local model                                  | Pinned revision                          | Provenance                                                                                                                                                                              |

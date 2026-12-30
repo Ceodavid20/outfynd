@@ -1,7 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
+import { createRequire } from "node:module";
 import { modelsReady } from "../packages/ai/src/config";
 const origin = "http://127.0.0.1:3100";
+const axePath = createRequire(resolve("package.json")).resolve(
+  "axe-core/axe.min.js",
+);
 test("one private photo builds a complete confirmed outfit, survives refresh and reaches the delivery review", async ({
   page,
 }) => {
@@ -9,7 +13,7 @@ test("one private photo builds a complete confirmed outfit, survives refresh and
     !modelsReady(),
     "Install pinned models with npm run ai:setup to exercise real inference.",
   );
-  test.setTimeout(240000);
+  test.setTimeout(300000);
   const signedUp = await page.request.post("/api/command", {
     headers: { Origin: origin },
     data: {
@@ -34,10 +38,49 @@ test("one private photo builds a complete confirmed outfit, survives refresh and
   expect(analysis.status()).toBe(202);
   const { id } = await analysis.json();
   const panel = page.locator(".ai-photo-assistant"),
-    review = page.getByRole("region", { name: "Your photo fit", exact: true });
+    review = page.getByRole("region", { name: "Your photo fit", exact: true }),
+    progress = page.getByRole("list", { name: "Photo shopping progress" });
+  await expect(
+    progress.getByRole("listitem").filter({ hasText: "Find pieces" }),
+  ).toHaveAttribute("aria-current", "step");
   await expect(panel).toHaveAttribute("data-analysis-status", "completed", {
     timeout: 180000,
   });
+  await expect(
+    progress.getByRole("listitem").filter({ hasText: "Choose sizes" }),
+  ).toHaveAttribute("aria-current", "step");
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    await page.addScriptTag({ path: axePath });
+    const violations = await page.evaluate(async () => {
+      const { axe } = window as typeof window & {
+        axe: typeof import("axe-core");
+      };
+      const result = await axe.run(document, {
+        runOnly: {
+          type: "tag",
+          values: ["wcag2a", "wcag2aa", "wcag21aa", "best-practice"],
+        },
+      });
+      return result.violations.map((issue) => ({
+        id: issue.id,
+        targets: issue.nodes.map((node) => node.target),
+      }));
+    });
+    expect(violations, `Completed AI workspace at ${width}px`).toEqual([]);
+    const screen = width === 390 ? "mobile" : "desktop";
+    await panel.evaluate((node) => node.scrollIntoView({ block: "start" }));
+    await page.screenshot({
+      path: `docs/screenshots/fynd-studio-results-${screen}.png`,
+    });
+    await panel
+      .locator(".ai-stock-results")
+      .evaluate((node) => node.scrollIntoView({ block: "start" }));
+    await page.screenshot({
+      path: `docs/screenshots/fynd-studio-matches-${screen}.png`,
+    });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   const pieces = [
     {
       category: "Jackets",
@@ -76,12 +119,12 @@ test("one private photo builds a complete confirmed outfit, survives refresh and
         exact: true,
       })
       .click();
-    await page
-      .getByRole("button", {
-        name: "Choose " + piece.name + " from " + piece.seller,
-        exact: true,
-      })
-      .click();
+    const option = page.getByRole("button", {
+      name: "Choose " + piece.name + " from " + piece.seller,
+      exact: true,
+    });
+    await expect(option.locator(".retail-ticket-amount")).toBeVisible();
+    await option.click();
     const dialog = page.getByRole("dialog");
     await expect(
       dialog.getByRole("button", { name: "Use in my fit", exact: true }),
@@ -102,6 +145,11 @@ test("one private photo builds a complete confirmed outfit, survives refresh and
     await expect(page.getByTestId("photo-fit-subtotal")).toHaveText(
       pieces[index].subtotal,
     );
+    await expect(
+      progress
+        .getByRole("listitem")
+        .filter({ hasText: index === 3 ? "Review fit" : "Choose sizes" }),
+    ).toHaveAttribute("aria-current", "step");
     if (index === 1) {
       await page.reload();
       await expect(panel).toHaveAttribute("data-analysis-id", id);

@@ -26,6 +26,8 @@ Saved looks remain accessible from the Home header, Profile and the app launcher
 
 Explore, photo search, product/size selection, saved addresses, bag/review and account pages share burgundy surfaces, warm borders and citron selection states. Photo-search selection states use clear labels and outlined regions. Existing prices, conversions, confirmed billing currencies and delivery notices retain their functional meaning.
 
+Fynd’s photo studio connects the source, detected pieces, real similar listings and chosen outfit inside one rounded glass surface. A three-stage strip follows actual analysis and selection state: Find pieces, Choose sizes and Review fit. It advances to review only when every included piece has an explicit listing and variant choice; no inference percentage is shown. Uploaded photos and known demo references have different labels. The desktop layout keeps the photo beside the matches; mobile stacks the same controls. Results retain Similar labels and use compact retail tickets on their photographs. The final fit panel keeps confirmed sizes, current validation messages, merchandise subtotal and the existing Add to bag action together. Reduced motion disables the analysis spinner and smooth review scrolling.
+
 ## Seller studio
 
 The independent seller site uses the same burgundy canvas, cream text, fine borders and citron actions as the buyer site. Navigation and the store card give the workspace a stable hierarchy. Compact tables retain room for stock editing and visible focus. Forms, dialogs, service settings, business roles and recovery pages inherit the shared brand palette.
@@ -52,6 +54,7 @@ Photography is subdued on the seller sign-in page; authenticated business screen
 - `apps/web/app/runway.css`: photographic composition, the fashion cover, photo-shopping story, retail tickets and responsive cards.
 - `apps/web/app/photo-world.css`: the final buyer backdrop, reflective curves, transparent canvas, photo-priority Home details and glass upload panel.
 - `apps/web/components/shopper-backdrop.tsx`: decorative, non-interactive background layers shared across the buyer routes.
+- `apps/web/app/fynd-studio.css`: buyer AI workspace, state-based stage strip, similar-result cards and outfit-review surfaces.
 - `apps/web/components/fashion-cover.tsx`: real-data look switching, garment inspection, credited shopping links and the photo-shopping introduction.
 - `apps/web/components/price-ticket.tsx`: reusable retail tickets using the existing regional price formatter and accessible price descriptions.
 - `apps/web/app/shopper.css`: shopper composition and typography.
@@ -70,5 +73,7 @@ Some shared token names predate this design. Use the shared variables for compon
 ## Review
 
 Review both portals at mobile and desktop widths, including native dialogs, stock editing, regional preferences and page focus after navigation. Existing browser journeys exercise the product behavior; axe checks supplement visual inspection. A manual assistive-technology audit remains part of the production work.
+
+Fynd studio captures use `fynd-studio-idle-`, `fynd-studio-results-` and `fynd-studio-matches-` at mobile and desktop sizes. The latter two use a private synthetic test upload processed by the real local models. `photo-fit-` shows the selected outfit before adding it to the bag.
 
 Current Home and Fynd captures use `photo-first-home-`, `photo-first-journey-` and `photo-first-fynd-` under `docs/screenshots`, each at mobile and desktop sizes. The earlier `runway-` captures document the photographic composition and retail tickets before the photo-priority rearrangement. The `brand-` captures also record the shared palette, app menus and seller workspace. Earlier `glass-` captures show the preceding palette. The earlier `hub-`, `catalogue-`, `dashboard-`, `quiet-` and `studio-` captures record prior arrangements or additional content screens.

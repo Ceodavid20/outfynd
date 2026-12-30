@@ -1,7 +1,7 @@
 "use client";
 import { MoneyInput } from "./regional-inputs";
 import { useMarket } from "./market-context";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   Sparkles,
   RefreshCw,
@@ -9,6 +9,8 @@ import {
   LockKeyhole,
   ArrowUpRight,
   ShoppingBag,
+  ScanLine,
+  Ruler,
 } from "lucide-react";
 import {
   photoFitDraftSchema,
@@ -19,6 +21,7 @@ import {
 import { useApp } from "./context";
 import { CheckLabel, Field, Modal, Primary } from "./ui";
 import PhotoFitReview from "./photo-fit-review";
+import PriceTicket from "./price-ticket";
 type SearchRequest = { id: string; regions: Region[] };
 export default function AIPhotoAssistant({
   mediaId,
@@ -40,6 +43,7 @@ export default function AIPhotoAssistant({
   onApply: (regions: Region[], analysisId: string) => void;
 }) {
   const { money, currency } = useMarket();
+  const priceId = useId();
   const { data, signIn, go } = useApp();
   const [available, setAvailable] = useState<boolean | null>(null),
     [analysis, setAnalysis] = useState<AIAnalysis | null>(null),
@@ -279,6 +283,15 @@ export default function AIPhotoAssistant({
     garments =
       analysis?.status === "completed" ? analysis.result?.garments || [] : [],
     active = garments.find((g) => g.id === activeId) || garments[0];
+  const hasPieces = analysis?.status === "completed" && garments.length > 0;
+  const remainingChoices = selected.filter(
+    (id) => !fitChoices.some((choice) => choice.garmentId === id),
+  ).length;
+  const currentStep = !hasPieces
+    ? 0
+    : fitChoices.length > 0 && remainingChoices === 0
+      ? 2
+      : 1;
   const changeActive = (id: string) => {
     setActiveId(id);
     setSize("");
@@ -321,9 +334,13 @@ export default function AIPhotoAssistant({
     if (next) changeActive(next.id);
     else
       requestAnimationFrame(() =>
-        document
-          .querySelector(".ai-fit-review")
-          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        document.querySelector(".ai-fit-review")?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "auto"
+            : "smooth",
+          block: "center",
+        }),
       );
   }
   function apply() {
@@ -357,12 +374,12 @@ export default function AIPhotoAssistant({
       data-analysis-id={analysis?.id}
       data-analysis-status={analysis?.status}
     >
-      <div className="between">
-        <h3>
-          <Sparkles size={18} />
-          Fynd the pieces with AI
-        </h3>
-        <span>
+      <div className="between fynd-studio-heading">
+        <div>
+          <span className="eyebrow">YOUR PHOTO STUDIO</span>
+          <h3>Fynd the pieces with AI</h3>
+        </div>
+        <span className="fynd-private-badge">
           <LockKeyhole size={12} />
           Local & private
         </span>
@@ -371,6 +388,20 @@ export default function AIPhotoAssistant({
         Tap a piece in your photo. Explore similar stock, choose your size and
         make it yours. Shop one piece or put several together below.
       </p>
+      <ol className="fynd-progress" aria-label="Photo shopping progress">
+        {["Find pieces", "Choose sizes", "Review fit"].map((label, index) => (
+          <li
+            key={label}
+            aria-current={index === currentStep ? "step" : undefined}
+            data-complete={index < currentStep || undefined}
+          >
+            <span className="fynd-step-number" aria-hidden="true">
+              {index < currentStep ? <Check size={14} /> : `0${index + 1}`}
+            </span>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ol>
       <div
         className={
           "ai-interactive-layout " +
@@ -378,6 +409,10 @@ export default function AIPhotoAssistant({
         }
       >
         <div className="ai-source-panel">
+          <div className="fynd-photo-caption">
+            <span>Your inspiration</span>
+            <span>{mediaId ? "Private upload" : "Demo reference"}</span>
+          </div>
           <div className="ai-photo-stage">
             <img src={image} alt="Your reference photo for AI search" />
             {garments.map((garment, index) => (
@@ -454,6 +489,43 @@ export default function AIPhotoAssistant({
           )}
         </div>
         <div className="ai-shopping-panel">
+          {!hasPieces && analysis?.status !== "completed" && (
+            <div className="fynd-awaiting-results">
+              <span className="fynd-awaiting-icon" aria-hidden="true">
+                <ScanLine size={29} />
+              </span>
+              <span className="eyebrow">FROM INSPIRATION TO YOUR FIT</span>
+              <h4>
+                {working
+                  ? "A closer look at your photo."
+                  : available === false
+                    ? "Your photo, your way."
+                    : error || analysis?.error
+                      ? "Let’s take another look."
+                      : "Your photo. Your possibilities."}
+              </h4>
+              <p>
+                {working
+                  ? "Local AI is checking the garments and comparing real seller stock. Review the suggestions when they’re ready."
+                  : available === false
+                    ? "Local AI is unavailable here. Use the crop and tag tools below to describe your pieces and ask approved sellers."
+                    : error || analysis?.error
+                      ? "Retry the analysis, or use the crop and tag tools below. Your sizes and final choices are always yours to confirm."
+                      : "Analyse the photo, then review the suggested pieces. You choose the listings, the sizes and what goes in your bag."}
+              </p>
+              <div className="fynd-workspace-promises">
+                <span>
+                  <ScanLine size={16} /> Review each piece
+                </span>
+                <span>
+                  <Ruler size={16} /> Confirm your sizes
+                </span>
+                <span>
+                  <ShoppingBag size={16} /> Put your fit together
+                </span>
+              </div>
+            </div>
+          )}
           {analysis?.status === "completed" && analysis.result && (
             <div className="ai-analysis-results">
               <p className="ai-result-title">
@@ -530,7 +602,11 @@ export default function AIPhotoAssistant({
                         document
                           .querySelector(".ai-fit-review")
                           ?.scrollIntoView({
-                            behavior: "smooth",
+                            behavior: window.matchMedia(
+                              "(prefers-reduced-motion: reduce)",
+                            ).matches
+                              ? "auto"
+                              : "smooth",
                             block: "start",
                           })
                       }
@@ -634,12 +710,22 @@ export default function AIPhotoAssistant({
                                 (v) => v.id === product.vendorId,
                               )?.name || product.city)
                             }
+                            aria-describedby={`${priceId}-${product.id}`}
                             onClick={() => setProductId(product.id)}
                           >
-                            <img src={product.image} alt={product.name} />
-                            <span>Similar</span>
+                            <span className="fynd-product-photo">
+                              <img src={product.image} alt={product.name} />
+                              <span className="fynd-similar-label">
+                                Similar
+                              </span>
+                              <PriceTicket
+                                id={`${priceId}-${product.id}`}
+                                amount={product.price}
+                                label="Similar item price"
+                                compact
+                              />
+                            </span>
                             <b>{product.name}</b>
-                            <strong>{money(product.price)}</strong>
                             <small>
                               {product.colour} · {product.city}
                             </small>

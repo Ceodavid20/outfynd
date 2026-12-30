@@ -1,7 +1,7 @@
 "use client";
 import { useMarket } from "./market-context";
 import { useState } from "react";
-import { ShoppingBag, X } from "lucide-react";
+import { Check, ShoppingBag, X } from "lucide-react";
 import {
   reviewPhotoFit,
   type AIGarment,
@@ -39,15 +39,25 @@ export default function PhotoFitReview({
           <span className="eyebrow">PUT IT TOGETHER</span>
           <h4>Your photo fit</h4>
         </div>
-        <span className="ai-fit-count">{choices.length} chosen</span>
+        <span className="ai-fit-count" role="status" aria-atomic="true">
+          {choices.length} chosen
+        </span>
       </div>
       {!choices.length ? (
-        <p className="small-note">
-          Choose a listing and size for each piece you want. “Use in my fit”
-          keeps it here while you compare the rest.
-        </p>
+        <div className="fynd-empty-fit">
+          <ShoppingBag size={24} aria-hidden="true" />
+          <p>
+            Choose a listing and size for each piece you want. “Use in my fit”
+            keeps it here while you compare the rest.
+          </p>
+          <span>One piece or the whole look. You decide.</span>
+        </div>
       ) : (
         <>
+          <p className="fynd-size-assurance">
+            <Check size={14} aria-hidden="true" />
+            Every selected size was confirmed by you.
+          </p>
           <ul className="ai-fit-items">
             {review.rows.map(({ choice, product, variant, issue }) => {
               const garment = garments.find(

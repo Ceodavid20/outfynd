@@ -11,6 +11,7 @@ import "./buyer-theme.css";
 import "./liquid-glass.css";
 import "./runway.css";
 import "./photo-world.css";
+import "./fynd-studio.css";
 export const metadata: Metadata = {
   title: "outfynd — See it. Fynd it. Wear it.",
   description: "Fynd the pieces. Make the look yours.",

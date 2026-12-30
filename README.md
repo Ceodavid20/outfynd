@@ -50,6 +50,8 @@ The seller website now has **Connected services** at `http://127.0.0.1:3001/serv
 
 ## Local photo AI
 
+Fynd uses one photo studio for the reference image, similar listings and outfit review. Its Find pieces → Choose sizes → Review fit strip follows actual analysis and confirmed choices. Suggestions retain their Similar label, and retail price tickets sit on the product photos. The glass review panel keeps selected variants and the merchandise subtotal together.
+
 ```sh
 npm run ai:setup
 npm run dev
